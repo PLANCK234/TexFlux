@@ -18,12 +18,12 @@
 A flow-guided recursive filter removes the flicker, and much of the texture with it.<br>
 TexFlux asks where that texture goes, when removing it helps, and what no controller can fix.**
 
-<img src="texflux/figures/fig_budget.png" width="95%">
+<img src="texflux/figures/fig_budget.png" width="100%">
 
-<sub>Where the texture goes (400 frames of official Real-ESRGAN output, <i>a</i> = 0.8). Coherent texture is lost to
+<p><b>Where the texture goes</b> (400 frames of official Real-ESRGAN output, <i>a</i> = 0.8). Coherent texture is lost to
 re-interpolation (<b>transport dissipation</b>); incoherent texture is averaged away (<b>incoherent averaging</b> — this <i>is</i>
 the flicker reduction). Bilinear transport dissipates coherent texture, limited BFECC keeps it, and the upsampled-grid warp of
-DGAF-VSR (OGWM) keeps the least coherent texture and the most flicker.</sub>
+DGAF-VSR (OGWM) keeps the least coherent texture and the most flicker.</p>
 
 </div>
 
@@ -104,23 +104,27 @@ limited **BFECC** gives a second-order, range-bounded transport at **2.4 ms** pe
 
 The LPIPS gain is small in absolute terms but extremely consistent — and it comes with a measurable loss of fidelity, exactly as predicted.
 
-<table>
-<tr>
-<td width="50%"><img src="texflux/figures/fig_theory_checks.png"><br><sub><b>Theory checks.</b> Measured responses of the
-transports on a real generator vs. the closed forms; order of accuracy; correlated-texture law.</sub></td>
-<td width="50%"><img src="texflux/figures/fig_phase.png"><br><sub><b>Amplitude and phase</b> of the transports' per-frequency
-responses: bilinear dissipates, BFECC restores amplitude, OGWM disperses.</sub></td>
-</tr>
-<tr>
-<td colspan="2"><img src="texflux/figures/fig_frontier.png"><br><sub><b>Independent evaluation</b> (20 scenes, hard): LPIPS, PSNR
-and the ground-truth temporal error against the warp error under RAFT flow, for <i>a</i> ∈ {0.2, …, 0.9}.</sub></td>
-</tr>
-<tr>
-<td colspan="2"><img src="texflux/figures/fig_qualitative_typical.png"><br><sub><b>Typical scene</b> (hard, <i>a</i> = 0.8): crop,
-high band and an <i>x</i>–<i>t</i> slice. Bilinear smooths the generator's high band away; BFECC and Lanczos keep more of it; none
-recovers the ground-truth texture.</sub></td>
-</tr>
-</table>
+<p align="center"><img src="texflux/figures/fig_theory_checks.png" width="100%"></p>
+
+**Theory and measurement on 400 frames of official Real-ESRGAN output.** (a) Coherent gain |*R*(ω)|: closed form (lines) and
+measured (markers). (b) Incoherent energy kept, measured against the i.i.d. and AR(1) laws (*a* = 0.8, the hardest case).
+(c) Transport error at fixed CFL number: cubic and Lanczos-4 do not converge.
+
+<p align="center"><img src="texflux/figures/fig_phase.png" width="100%"></p>
+
+**When propagation helps fidelity (E8).** (a) Sign of the local criterion; markers are the frequency bands of the two controlled
+sequences, coloured by the measured optimal weight. (b) Luma PSNR to the ground truth for fixed weights, and for per-frequency weights
+chosen with knowledge of *g* and *b* (dashed) or from the observations only (dotted).
+
+<p align="center"><img src="texflux/figures/fig_frontier.png" width="100%"></p>
+
+**Independent evaluation** (20 scenes, hard degradation). LPIPS, PSNR and the ground-truth temporal error against the warp error
+under RAFT flow, for *a* ∈ {0.2, …, 0.9}; the star is no propagation.
+
+<p align="center"><img src="texflux/figures/fig_qualitative_typical.png" width="100%"></p>
+
+**Typical scene** (hard, *a* = 0.8): crop, high band and an *x*–*t* slice. Bilinear smooths the generator's high band away; BFECC
+and Lanczos keep more of it; none recovers the ground-truth texture.
 
 ### What we do **not** claim
 
