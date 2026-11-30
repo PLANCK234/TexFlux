@@ -1,8 +1,5 @@
 {
- "git_head": "806ae8be6b3762a7f78990dad60ad4ba02bb6b51",
- "texflux_dirty": true,
- "dirty_files": [
-  "M texflux/paper/main.pdf",
-  " M texflux/paper/main.tex"
- ]
+ "git_head": "a86fbd70e6519bbfaf7cebe4c30279d7e0189ce7",
+ "texflux_dirty": false,
+ "dirty_files": []
 }

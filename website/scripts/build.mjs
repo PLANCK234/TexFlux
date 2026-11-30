@@ -54,8 +54,8 @@ const NAV = [
 function layout({ title, description, page, body, toc }) {
   const nav = NAV.map(([href, label]) =>
     `<a href="${href}"${href.startsWith(page) ? ' aria-current="page"' : ''}>${label}</a>`).join('');
-  const tocHtml = toc ? `<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol>${toc
-    .map(([id, label]) => `<li><a href="#${id}">${label}</a></li>`).join('')}</ol></nav>` : '';
+  const tocHtml = toc ? `<nav class="toc" aria-label="On this page"><button class="toc-toggle" type="button" aria-expanded="false" aria-controls="toc-panel">☰ Contents</button><div class="toc-panel" id="toc-panel"><p class="toc-title">On this page</p><ol>${toc
+    .map(([id, label]) => `<li><a href="#${id}">${label}</a></li>`).join('')}</ol></div></nav>` : '';
   return `<!doctype html>
 <html lang="en" data-theme="auto">
 <head>

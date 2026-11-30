@@ -42,6 +42,15 @@ if (tocLinks.length) {
   setActive();
 }
 
+// ---------------------------------------------------------------- floating contents
+const tocBox = document.querySelector('.toc');
+const tocBtn = tocBox?.querySelector('.toc-toggle');
+const setToc = (open) => { tocBox.classList.toggle('open', open); tocBtn.setAttribute('aria-expanded', String(open)); };
+tocBtn?.addEventListener('click', (e) => { e.stopPropagation(); setToc(!tocBox.classList.contains('open')); });
+tocBox?.addEventListener('click', (e) => { if (e.target.closest('a')) setToc(false); });
+document.addEventListener('click', (e) => { if (tocBox && !tocBox.contains(e.target)) setToc(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && tocBox?.classList.contains('open')) { setToc(false); tocBtn.focus(); } });
+
 // ---------------------------------------------------------------- copy buttons
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-copy]');

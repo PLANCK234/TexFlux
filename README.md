@@ -4,6 +4,9 @@
 
 ### Understanding the Benefits and Limits of Temporal Propagation in Generative Video Super-Resolution
 
+**Project page: [planck234.github.io/TexFlux](https://planck234.github.io/TexFlux/)** · interactive figures, experiment explorer, Lean proof browser
+
+[![Project page](https://img.shields.io/badge/project-page-2f6fde.svg)](https://planck234.github.io/TexFlux/)
 [![Paper](https://img.shields.io/badge/paper-PDF-b31b1b.svg)](texflux/paper/main.pdf)
 [![Lean 4](https://img.shields.io/badge/proofs-Lean%204%20%2F%20Mathlib-6f42c1.svg)](formal/)
 [![Theorems](https://img.shields.io/badge/theorems-82%20checked%2C%200%20sorry-2ea44f.svg)](formal/Audit.lean)
