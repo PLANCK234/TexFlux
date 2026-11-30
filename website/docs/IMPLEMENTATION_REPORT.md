@@ -6,7 +6,7 @@ A static, dependency-light research website in `website/` (GitHub Pages ready, b
 
 | Page | Content |
 |---|---|
-| `index.html`, Paper | Hero with a live transport demonstration on a real REDS texture patch; 30-second summary; problem, mechanism (Props 1, 2, 3, 5), benefit criterion (Prop 6, local-not-global), limits of control (Theorem 1); evidence (E6–E9, Table 1 and Table 2 generated from data, paper figures); frame-accurate comparison studio; DGAF-VSR and cost; limitations and negative results; Direction-B story player; reproduction; BibTeX |
+| `index.html`, Paper | Hero with a live transport demonstration on a real REDS texture patch; 30-second summary; problem, mechanism (Props 1, 2, 3, 5), benefit criterion (Prop 6, local-not-global), limits of control (Theorem 1); evidence (E6–E9, Table 1 and Table 2 generated from data, paper figures); frame-accurate comparison studio; DGAF-VSR and cost; limitations and negative results; motivating-pipeline story player; reproduction; BibTeX |
 | `lab.html`, Interactive Lab | Transport sandbox (10 operators, 2-D, live theory vs measurement), Fourier lab (weights, q, φ, qᴺ, \|R\|, linked frequency), moment-defect lab (drift De/c vs grid size), convergence paradox (E7/E7b data), temporal statistics (AR(1)/AR(2), ACF, spectrum, Eqs. 16/19/21), E9 out-of-sample, benefit phase diagram (exact Lean closed form, E8 band presets), non-identifiability (stacked operator, singular values, ‖u‖²/4 bound) |
 | `results.html`, Experiments | Equal-warp headline tables; explorer over 5,460 per-scene rows with filters, aggregate/per-scene views, 95% CIs, metric directions, trade-off chart, scene inspection, column visibility, CSV/JSON export |
 | `proofs.html`, Lean Proofs | Counts and axioms (build-time, from sources and audit), verified/assumed/numerical/empirical scope, theorem-to-paper matrix, searchable explorer with highlighted statements and sources, GitHub links, dependency graph |
@@ -26,7 +26,7 @@ no inference) · `scripts/validate_data.mjs` (schema) · `scripts/build.mjs` (pa
 ## Real vs simulated
 
 - **From real experiments:** all tables, the explorer, convergence plots (E7/E7b), E9 panel, E8 band presets, studio clips (the paper's
-  own propagation code re-run at a = 0.8 on cached generator output of validation-6 clips 120/192/096), Direction-B panels (cached videos),
+  own propagation code re-run at a = 0.8 on cached generator output of validation-6 clips 120/192/096), Motivating-pipeline panels (cached videos),
   paper figures, hero texture patch (REDS ground truth).
 - **Theoretical:** Fourier lab, moment defect, phase diagram (closed forms; regression-tested against the paper and Lean).
 - **Simulations (labelled, fixed seeds, not evidence):** transport sandbox, stochastic texture explorer, null-space demo, hero animation.

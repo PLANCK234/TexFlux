@@ -301,7 +301,7 @@ def edvr_window(model, window_bgr, device, tile=0, tile_pad=16):
 
     ``tile`` > 0 processes LR tiles of that size with ``tile_pad`` pixels of
     context on each side (only the tile interior is kept), bounding GPU memory
-    for large inputs. Course benchmarks use full frames (``tile=0``).
+    for large inputs. The benchmarks here use full frames (``tile=0``).
     """
     x = to_tensor(window_bgr, device)
     h, w = x.shape[-2:]

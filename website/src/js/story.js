@@ -1,4 +1,4 @@
-// Direction-B story: cached 4-panel comparison videos split into their panels (6 fps, 42 frames).
+// Motivating pipeline: cached 4-panel comparison videos split into their panels (6 fps, 42 frames).
 import { mountPlayer } from './player.js';
 import { loadJSON } from './plot.js';
 

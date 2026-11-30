@@ -11,7 +11,7 @@
   {{table:leanStats}}
 </section>
 
-<section class="section" id="scope">
+<section class="section" id="scope" data-kind="theory">
   <p class="kicker"><span class="num">01</span>Scope</p>
   <h2>What is and is not verified</h2>
   <div class="limits-grid">
@@ -34,13 +34,13 @@
   </div>
 </section>
 
-<section class="section" id="trace">
+<section class="section" id="trace" data-kind="theory">
   <p class="kicker"><span class="num">02</span>Traceability</p>
   <h2>From paper item to Lean file</h2>
   {{table:leanMatrix}}
 </section>
 
-<section class="section" id="explorer">
+<section class="section" id="explorer" data-kind="theory">
   <p class="kicker"><span class="num">03</span>Theorem explorer</p>
   <h2>Search, read, follow dependencies</h2>
   <div data-module="proofs" data-src="data/lean.json" data-hash-target>
@@ -49,7 +49,7 @@
   <noscript><p>The explorer needs JavaScript; the sources are in <a href="{{repoUrl}}/tree/{{commit}}/formal">formal/</a>.</p></noscript>
 </section>
 
-<section class="section" id="graph">
+<section class="section" id="graph" data-kind="theory">
   <p class="kicker"><span class="num">04</span>Dependency graph</p>
   <h2>How the proofs build on each other</h2>
   <p class="prose">Columns are paper items; an edge means one declaration is used in another's proof (extracted from the sources, in-project
@@ -57,7 +57,7 @@
   <div class="graph" data-module="proofs-graph" data-src="data/lean.json"><p class="loading">Loading graph…</p></div>
 </section>
 
-<section class="section" id="verify">
+<section class="section" id="verify" data-kind="theory">
   <p class="kicker"><span class="num">05</span>Verify yourself</p>
   <div class="prose">
 <pre class="cmd">git clone {{repoUrl}}.git && cd TexFlux/formal

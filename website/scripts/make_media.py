@@ -4,7 +4,7 @@
    hard degradation, our pipeline's cached generator output `rdgcvt_hard`), run the paper's own recursion
    `texflux/eptp/eptp.propagate` at a = 0.8 with bilinear, limited BFECC and Lanczos-4, exactly as
    `texflux/tools/make_qualitative.py` does, and write every frame of GT / generator / transports as WebP.
-2. Direction-B story: split the cached 4-panel comparison videos (`texflux/videos/compare_*.mp4`) into their panels,
+2. Motivating-pipeline clips: split the cached 4-panel comparison videos (`texflux/videos/compare_*.mp4`) into their panels,
    dropping the burnt-in label bars (the site writes its own captions).
 
 usage: python make_media.py VAL6_DIR OUT_DIR

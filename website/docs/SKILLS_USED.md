@@ -12,7 +12,7 @@ user-level frontend, D3, Remotion, Manim, Three.js, GSAP or Playwright *skills* 
 | Node 26 `node:test` | numerical regression tests |
 | KaTeX 0.16 (npm) | build-time math rendering |
 | @fontsource packages (OFL) | self-hosted Source Serif 4, Inter, JetBrains Mono |
-| Python 3.11 (conda env `coursework`): NumPy, OpenCV | data extraction, media generation with the paper's own `texflux/eptp` code |
+| Python 3.11 (conda env): NumPy, OpenCV | data extraction, media generation with the paper's own `texflux/eptp` code |
 | Lean 4 / Lake (local elan) | `lake build`, `Audit.lean` axiom audit |
 
 Not used (not installed or not needed): Astro, React, Tailwind, D3, Observable, Plotly, TanStack Table, Shiki, Remotion, Manim, Three.js,

@@ -253,9 +253,9 @@ figcaption .fig-num, .caption .fig-num { font-weight: 650; color: var(--ink); ma
 .pipeline svg { width: 100%; height: auto; display: block; }
 .pipeline .box { fill: var(--surface); stroke: var(--border-strong); }
 .pipeline .box.hl { stroke: var(--accent); }
-.pipeline text { fill: var(--ink); font: 500 13px var(--sans); }
-.pipeline text.sub { fill: var(--muted); font-size: 11.5px; font-weight: 400; }
-.pipeline text.math { font-family: var(--serif); font-style: italic; font-size: 14px; }
+.pipeline text { fill: var(--strong, var(--ink)); font: 600 17px var(--sans); }
+.pipeline text.sub { fill: var(--ink-2); font-size: 14.5px; font-weight: 400; }
+.pipeline text.math { font-family: var(--serif); font-style: italic; font-size: 17px; font-weight: 400; }
 .pipeline .edge { stroke: var(--muted); fill: none; stroke-width: 1.4; }
 .pipeline .edge.coh { stroke: var(--transport); }
 .pipeline .edge.inc { stroke: var(--fidelity); }
@@ -461,3 +461,192 @@ pre.cmd { background: var(--surface); border: 1px solid var(--border); border-ra
   .site-header, .toc, .site-footer, .lab, .actions, .teaser { display: none !important; }
   .page-grid.has-toc { display: block; }
 }
+
+/* ==================================================================
+   v2 (2026-11-30): larger type, centred symmetric column, floating contents,
+   pure-black emphasis. Overrides the sizes above; nothing renders below ~14px.
+   ================================================================== */
+:root { --strong: #000; --measure: 46rem; --wide: 64rem; }
+:root[data-theme="dark"] { --strong: #fff; }
+@media (prefers-color-scheme: dark) { :root[data-theme="auto"] { --strong: #fff; } }
+html { font-size: 112.5%; }                       /* 18px base: every rem-sized element grows by 1/8 */
+body { line-height: 1.7; }
+strong, b, .finding p strong { color: var(--strong); font-weight: 700; }
+h1, h2, h3, h4 { color: var(--strong); }
+.fig-num, figcaption .fig-num, .caption .fig-num { color: var(--strong); font-weight: 700; }
+figcaption b.lead, .caption b.lead { color: var(--strong); font-weight: 700; }
+
+/* minimum sizes for former "small print" */
+.small, small { font-size: .9rem; }
+.kicker { font-size: .8rem; }
+.pill { font-size: .8rem; }
+.tag { font-size: .72rem; }
+.lean-badge { font-size: .78rem; }
+.callout { font-size: 1rem; }
+.callout .callout-title { font-size: .8rem; }
+figure.fig figcaption, .caption { font-size: .95rem; color: var(--ink-2); }
+.source { font-size: .8rem; }
+.finding p { font-size: 1rem; }
+.finding .stat-label, .finding a.more { font-size: .9rem; }
+.teaser figcaption { font-size: .86rem; }
+.teaser figcaption b { font-size: .92rem; }
+.teaser .readout, .teaser-bar { font-size: .86rem; }
+.eq-tag { font-size: .9rem; }
+.thm-head .name { font-size: 1rem; }
+.ctl label, .ctl .lbl, .check { font-size: .9rem; }
+.ctl output { font-size: .86rem; }
+.ctl .hint { font-size: .82rem; }
+.controls .group-title { font-size: .78rem; }
+select, input[type=search], input[type=text] { font-size: .92rem; }
+.seg button, .icon-btn { font-size: .86rem; }
+.panel figcaption { font-size: .86rem; }
+.readout-cell .k { font-size: .8rem; }
+.readout-cell .v small { font-size: .8rem; }
+.lab-foot, .loading, .legend, .chart-sub, .frame-no, .clip-meta { font-size: .86rem; }
+.clip-meta dt { font-size: .8rem; }
+.chart-title { font-size: .95rem; }
+.tooltip { font-size: .86rem; }
+table.data { font-size: .92rem; }
+table.data thead th { font-size: .86rem; }
+table.data caption { font-size: .88rem; }
+.wins { font-size: .82rem; }
+.studio-cell .cell-label { font-size: .8rem; }
+.proof-list li button { font-size: .9rem; }
+.proof-list .nm { font-size: .84rem; }
+.proof-list .it { font-size: .8rem; }
+pre.lean, pre.bib, pre.cmd { font-size: .84rem; }
+.stat-row .k { font-size: .86rem; }
+.chip { font-size: .82rem; }
+.filter-bar .ctl label, .explorer-actions { font-size: .86rem; }
+.limit p { font-size: .95rem; }
+.trace { font-size: .86rem; }
+.trace b { font-size: .76rem; }
+.footer-inner { font-size: .88rem; }
+.site-nav a { font-size: .95rem; }
+
+/* SVG text is in user units: set it explicitly */
+.chart .tick text { font-size: 12.5px; }
+.chart .axis-label { font-size: 13px; }
+.chart .title { font-size: 14px; }
+.chart .label { font-size: 12.5px; }
+.graph .node text { font-size: 12px; }
+.graph .col-label { font-size: 12px; }
+
+/* centred single column */
+.page-grid, .page-grid.has-toc { display: block; max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; }
+main { max-width: var(--wide); margin: 0 auto; }
+.section { text-align: left; }
+.section > .kicker, .section > .section-head > .kicker { text-align: center; }
+.kicker { text-align: center; }
+.section-head { max-width: var(--measure); margin-left: auto; margin-right: auto; }
+.section-head h2 { text-align: center; }
+.section-head > p, .prose > p { text-align: justify; hyphens: auto; }
+.section-head > .lede { text-align: center; }
+.section > .prose, .prose { max-width: var(--measure); margin-left: auto; margin-right: auto; }
+.wide, .lab, .table-wrap, .findings, .two-col, .limits-grid, .chart-grid, .stat-row { margin-left: auto; margin-right: auto; }
+figure.fig { margin-left: auto; margin-right: auto; }
+figure.fig figcaption, .caption { margin-left: auto; margin-right: auto; }
+figure.pipeline { max-width: var(--wide); margin: 2.4rem auto; }
+figure.pipeline figcaption { max-width: var(--measure); }
+.thm, details.derivation, .callout { margin-left: auto; margin-right: auto; }
+
+/* hero: centred like a project page */
+.hero { text-align: center; padding-top: 3rem; }
+.hero-eyebrow, .actions { justify-content: center; }
+.hero .paper-title { margin-left: auto; margin-right: auto; max-width: 48rem; color: var(--strong); font-weight: 600; }
+.hero .authors { font-size: 1.05rem; color: var(--ink-2); }
+.teaser { text-align: left; }
+.btn { font-size: .95rem; padding: .6rem 1.05rem; border-radius: 999px; }
+
+/* floating table of contents (bottom right) */
+.toc { position: fixed; right: 1.2rem; bottom: 1.2rem; top: auto; z-index: 45; padding: 0; max-height: none; overflow: visible; display: block; }
+.toc-toggle { display: inline-flex; align-items: center; gap: .45rem; border: 1px solid var(--border-strong); background: var(--surface); color: var(--strong);
+  font: 600 .9rem var(--sans); padding: .55rem .95rem; border-radius: 999px; box-shadow: var(--shadow); cursor: pointer; }
+.toc-panel { display: none; position: absolute; right: 0; bottom: calc(100% + .6rem); width: 17rem; max-height: 70vh; overflow: auto;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); padding: .9rem 1rem; }
+.toc.open .toc-panel { display: block; }
+.toc-title { font-size: .78rem; }
+.toc a { font-size: .95rem; padding: .32rem 0 .32rem .85rem; }
+@media (max-width: 1100px) { .toc { display: block; } }
+@media print { .toc { display: none !important; } }
+.tag { font-size: .78rem; }
+.finding { display: flex; flex-direction: column; }
+.finding .kicker { text-align: left; }
+.finding .stat { margin-top: auto; padding-top: .9rem; }
+/* centred sub-headings that sit directly in a section or wide block */
+.section > h2, .section > h3, .section > h4, .wide > h3, .wide > h4, .prose > h3, .prose > h4, .section-head > h3 {
+  text-align: center; max-width: var(--measure); margin-left: auto; margin-right: auto; }
+/* tables: let text columns wrap so nothing is cut off at the larger size */
+table.data th, table.data td { white-space: normal; padding: .5rem .65rem; }
+table.data td:not(:first-child):not(.l) { white-space: nowrap; }
+.trace div { overflow-wrap: anywhere; }
+pre.cmd { font-size: .8rem; }
+.footer-inner { text-align: center; }
+.footer-inner p { margin-left: auto; margin-right: auto; }
+
+/* ==================================================================
+   v3 colour key: every colour means one thing, on every page.
+     black  = general / overview          green  = theory, proofs (Lean)
+     blue   = empirical, measured          indigo = simulation (illustration, not evidence)
+     violet = caveat, post hoc             coral  = limitation, negative result
+   Plot colours for methods (bilinear, BFECC, cubic, Lanczos) are separate and unchanged.
+   ================================================================== */
+:root {
+  --bg: #FFFFFF; --surface: #FFFFFF; --surface-2: #F3F6FB; --border: #E1E7EF; --border-strong: #C9D3E0; --grid: #EBF0F6;
+  --k-general: #111111; --k-theory: #23875A; --k-empirical: #2F6FDE; --k-sim: #5560C8; --k-caveat: #7A4FD6; --k-limit: #D9583B;
+  --kt-general: #F5F7FA; --kt-theory: #EEF8F2; --kt-empirical: #EFF4FE; --kt-sim: #F1F2FC; --kt-caveat: #F5F1FD; --kt-limit: #FDF1EE;
+  --band: #F6F8FC;
+  --caution: var(--k-caveat); --caution-soft: var(--kt-caveat);
+  --verified: var(--k-theory); --verified-soft: var(--kt-theory);
+  --error: var(--k-limit); --error-soft: var(--kt-limit);
+  --accent: var(--k-empirical); --accent-soft: var(--kt-empirical);
+}
+:root[data-theme="dark"] {
+  --k-general: #FFFFFF; --k-theory: #5CC488; --k-empirical: #6E9DF0; --k-sim: #8E96EC; --k-caveat: #A586EE; --k-limit: #F08A6E;
+  --kt-general: #1A1E25; --kt-theory: #14231A; --kt-empirical: #151C2B; --kt-sim: #181A2E; --kt-caveat: #1E1933; --kt-limit: #2A1A16;
+  --band: #161A21;
+}
+@media (prefers-color-scheme: dark) { :root[data-theme="auto"] {
+  --k-general: #FFFFFF; --k-theory: #5CC488; --k-empirical: #6E9DF0; --k-sim: #8E96EC; --k-caveat: #A586EE; --k-limit: #F08A6E;
+  --kt-general: #1A1E25; --kt-theory: #14231A; --kt-empirical: #151C2B; --kt-sim: #181A2E; --kt-caveat: #1E1933; --kt-limit: #2A1A16;
+  --band: #161A21; } }
+
+/* section accent from its kind */
+.section { --sec: var(--k-general); border-top: 0; padding-bottom: 3rem; }
+.section[data-kind="theory"] { --sec: var(--k-theory); }
+.section[data-kind="empirical"] { --sec: var(--k-empirical); }
+.section[data-kind="sim"] { --sec: var(--k-sim); }
+.section[data-kind="limit"] { --sec: var(--k-limit); }
+/* regular alternation of a neutral cool band (every second section) */
+.section:nth-of-type(even) { background: var(--band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); }
+.kicker { color: var(--sec, var(--k-general)); }
+.kicker .num { display: inline-block; color: var(--bg); background: var(--sec, var(--k-general)); border-radius: 999px; padding: .05rem .5rem; margin-right: .55em; }
+.section-head h2::after { content: ''; display: block; width: 3.2rem; height: 3px; border-radius: 3px; margin: .8rem auto 0; background: var(--sec, var(--k-general)); }
+.thm { border-left-color: var(--k-theory); }
+.lab-head { border-top: 3px solid var(--sec, var(--k-general)); }
+.tag.sim { background: var(--kt-sim); color: var(--k-sim); border: 1px dashed color-mix(in srgb, var(--k-sim) 50%, transparent); }
+.tag.posthoc { background: var(--kt-caveat); color: var(--k-caveat); }
+.tag.empirical { background: var(--kt-empirical); color: var(--k-empirical); }
+.tag.theory, .tag.prereg { background: var(--kt-theory); color: var(--k-theory); }
+.callout.sim { border-color: color-mix(in srgb, var(--k-sim) 35%, var(--border)); background: var(--kt-sim); }
+.callout.sim .callout-title { color: var(--k-sim); }
+
+/* hero */
+.hero h1 em { color: var(--ink-2); }
+.btn.primary { background: var(--k-general); border-color: var(--k-general); color: var(--bg); }
+.pill.caution .dot { background: var(--k-caveat); }
+
+/* colour key under the hero */
+.colour-key { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1.1rem; margin: -.8rem 0 1.8rem; font-size: .88rem; color: var(--ink-2); }
+.colour-key span { display: inline-flex; align-items: center; gap: .4rem; }
+.colour-key i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+/* findings: card colour = kind of claim */
+.findings { background: transparent; border: 0; gap: 1rem; overflow: visible; }
+.finding { border: 1px solid var(--border); border-radius: 12px; border-top: 4px solid var(--fc); box-shadow: var(--shadow); }
+.finding:nth-child(1) { --fc: var(--k-theory); } .finding:nth-child(2) { --fc: var(--k-empirical); } .finding:nth-child(3) { --fc: var(--k-limit); }
+.finding .kicker, .finding .stat { color: var(--fc); }
+.limit { border-top: 3px solid var(--k-limit); }
+.toc-toggle { background: var(--k-general); color: var(--bg); border-color: var(--k-general); }
+.site-header { border-bottom: 0; box-shadow: 0 1px 0 var(--border); }
+.site-footer { background: var(--band); }
