@@ -1,0 +1,48 @@
+# Build, test and (on main) deploy the TexFlux website to GitHub Pages.
+# Pages must be enabled with "Source: GitHub Actions" in the repository settings before the deploy job can publish.
+name: website
+on:
+  push:
+    branches: [main]
+    paths: ['website/**', 'texflux/results/**', 'texflux/paper/**', 'texflux/figures/**', 'formal/**', '.github/workflows/website.yml']
+  pull_request:
+    paths: ['website/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: website } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: website/package-lock.json }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: npm ci
+      - name: Extract data from the result files and the Lean sources
+        run: npm run data
+      - run: npm run validate
+      - name: Numerical regression tests (browser engine vs paper references)
+        run: npm test
+      - name: Build and verify the claim registry
+        run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Browser tests (served under /TexFlux/)
+        run: npm run e2e
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: website/dist }
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.deployment.outputs.page_url }}' }
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,5 +1,5 @@
 /-
-TexFlux — Proposition 6 (stability), split as the review asked into three different properties:
+TexFlux — stability (Prop. 6 of an earlier draft; not numbered in the current paper), split as the review asked into three different properties:
   (i)   range boundedness: a discrete maximum principle for any flow (bilinear or limited transports, fusion weights in [0,1]);
   (ii)  norm bound for general transports/corrections (BIBO with ρ = γ a w);
   (iii) error contraction between two trajectories, which needs the Lipschitz constant L and holds when aL < 1
@@ -31,7 +31,7 @@ theorem clamp_mem {m M o lo hi : ℝ} (hlo : m ≤ lo) (hlh : lo ≤ hi) (hhi : 
   · exact le_min (le_trans hlo (le_max_right _ _)) (le_trans hlo hlh)
   · exact le_trans (min_le_right _ _) hhi
 
-/-- **Discrete maximum principle (Prop. 6 (i)).** Let every transport output stay in the range of its input
+/-- **Discrete maximum principle (stability (i)).** Let every transport output stay in the range of its input
 (`hT`, true for bilinear remap and for any limited transport), every fusion weight lie in [0,1], and inputs and the initial
 state lie in [m, M]. Then every state lies in [m, M], for any flow and any a ≤ 1 (no a < 1 needed). -/
 theorem max_principle {P : Type*} (T : ℕ → (P → ℝ) → (P → ℝ)) (w : ℕ → P → ℝ) (x s : ℕ → P → ℝ) {m M : ℝ}
@@ -47,7 +47,7 @@ theorem max_principle {P : Type*} (T : ℕ → (P → ℝ) → (P → ℝ)) (w :
     rw [hs]
     exact convex_mem (hw n p).1 (hw n p).2 (hx (n + 1) p) (hT n (s n) ih p)
 
-/-- **Norm recursion (Prop. 6 (ii)).** If e_{t+1} ≤ ρ e_t + γ b_{t+1} with ρ ≥ 0, then
+/-- **Norm recursion (stability (ii)).** If e_{t+1} ≤ ρ e_t + γ b_{t+1} with ρ ≥ 0, then
 e_t ≤ ρ^t e_0 + γ Σ_{k<t} ρ^{t-1-k} b_{k+1}. (Used with e = ‖s_t‖, ρ = γ a w; and with e = ‖s_t - s'_t‖, ρ = aL for (iii).) -/
 theorem norm_recursion (e b : ℕ → ℝ) {ρ γ : ℝ} (hρ : 0 ≤ ρ) (h : ∀ t, e (t + 1) ≤ ρ * e t + γ * b (t + 1)) (t : ℕ) :
     e t ≤ ρ ^ t * e 0 + γ * ∑ k ∈ Finset.range t, ρ ^ (t - 1 - k) * b (k + 1) := by

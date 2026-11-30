@@ -198,7 +198,7 @@ Details and arguments: [`texflux/README.md`](texflux/README.md).
 ```bibtex
 @misc{texflux2026,
   title  = {TexFlux: Understanding the Benefits and Limits of Temporal Propagation in Generative Video Super-Resolution},
-  author = {Anonymous},
+  author = {Tang, Guofu and Lai, Jiaxing},
   year   = {2026},
   url    = {https://github.com/PLANCK234/TexFlux}
 }

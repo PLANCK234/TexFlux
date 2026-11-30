@@ -1,0 +1,479 @@
+<!-- {
+  "title": "TexFlux — Benefits and Limits of Temporal Propagation in Generative Video Super-Resolution",
+  "description": "Where flow-guided recursive filtering removes texture from generated video, when that helps fidelity, and why the ideal control cannot be read from the observations. Interactive figures, pre-registered experiments and Lean 4 proofs.",
+  "toc": [["overview","Overview"],["summary","In 30 seconds"],["problem","The problem"],["mechanism","Mechanism"],["benefit","When propagation helps"],["control","Limits of control"],["evidence","Evidence"],["studio","Visual comparison"],["dgaf","DGAF-VSR and cost"],["limitations","Limitations"],["story","How we got here"],["reproduce","Reproduce"],["cite","Cite"]]
+} -->
+<section class="hero" id="overview">
+  <div class="hero-eyebrow">
+    <span class="pill caution"><span class="dot"></span>{{statusShort}}</span>
+    <a class="pill verified" href="proofs.html"><span class="dot"></span>82 theorems machine-checked in Lean 4</a>
+    <span class="pill"><span class="dot"></span>Pre-registered validation on 60 unseen scenes</span>
+  </div>
+  <h1>Better transport.<br><em>Not always better fidelity.</em></h1>
+  <p class="paper-title">{{paperTitle}}</p>
+  <p class="authors">{{authorsHtml}} · <span class="muted">{{authorNote}}</span></p>
+  <div class="actions">
+    <a class="btn primary" href="{{paperPdf}}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L13 5v9.5H4z M9.5 1.5V5H13" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>Paper (PDF)</a>
+    <a class="btn" href="{{repoUrl}}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4 2 8l3.5 4M10.5 4 14 8l-3.5 4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>Code</a>
+    <a class="btn" href="lab.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8c2-5 4-5 6.5 0s4.5 5 6.5 0" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>Interactive Lab</a>
+    <a class="btn" href="results.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2v12h12M5 10l3-3 2 2 4-5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>Experiments</a>
+    <a class="btn" href="proofs.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Lean proofs</a>
+  </div>
+
+  <div class="teaser" data-module="teaser" data-patch="media/patch_120.png" role="group" aria-labelledby="teaser-cap">
+    <div class="teaser-grid"></div>
+    <div class="teaser-bar">
+      <span class="step" data-step>step 0 / 64</span>
+      <button class="icon-btn" type="button" data-play aria-pressed="false">Play</button>
+      <button class="icon-btn" type="button" data-stepbtn>Step</button>
+      <button class="icon-btn" type="button" data-reset>Reset</button>
+      <span id="teaser-cap">Live numerical demonstration: a real ground-truth texture patch (REDS, validation-6 clip 120) moved by
+      (0.30, 0.15) px per step, up to 64 steps, with pure transport (no generator, no averaging; periodic grid). Bilinear blurs the
+      texture away. BFECC keeps it. OpenCV's cubic drifts, as its first-moment defect predicts, and slightly amplifies mid
+      frequencies (Proposition 1). "Energy" is the high-band energy relative to the exact translation.</span>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="summary">
+  <p class="kicker"><span class="num">01</span>In 30 seconds</p>
+  <div class="section-head">
+    <h2>Removing flicker removes texture. Removing texture can still help fidelity, but where the degradation erases detail, nothing that sees only the video can reliably know when.</h2>
+    <p class="lede">Generative video super-resolution invents texture frame by frame, so the texture flickers. The simplest fix, a
+    flow-guided recursive filter, removes the flicker and much of the texture with it. TexFlux asks where that texture goes and when
+    removing it helps.</p>
+  </div>
+  <div class="findings">
+    <article class="finding">
+      <p class="kicker">Understanding</p>
+      <h3>The loss has two sources</h3>
+      <p><strong>Transport dissipation</strong>: re-interpolating the previous state attenuates coherent texture, predictably.
+      <strong>Incoherent averaging</strong>: averaging away frame-to-frame differences <em>is</em> the flicker reduction. Generated
+      texture is strongly correlated in time, so averaging removes less than an i.i.d. model predicts.</p>
+      <p class="stat">4×10<sup>−4</sup></p>
+      <p class="stat-label">max. deviation of the closed-form steady state from 400 frames of real Real-ESRGAN output (E6)</p>
+      <a class="more" href="#mechanism">Mechanism →</a>
+    </article>
+    <article class="finding">
+      <p class="kicker">Predicting</p>
+      <h3>A more accurate transport can lower fidelity</h3>
+      <p>A large part of the generator's <em>stable</em> texture is not the true texture. Dissipation filters this persistent
+      hallucination along with true detail. Limited BFECC keeps more texture (better LPIPS) and so slightly lowers PSNR, as
+      predicted before the data existed.</p>
+      <p class="stat">59–60 / 60</p>
+      <p class="stat-label">scenes with the predicted PSNR cost (0.055–0.068 dB), alongside LPIPS gains in 59–60/60 (validation 6, our pipeline)</p>
+      <a class="more" href="#benefit">When propagation helps →</a>
+    </article>
+    <article class="finding">
+      <p class="kicker">Limits</p>
+      <h3>The ideal control is not observable</h3>
+      <p>Choosing the propagation weight per frequency with knowledge of the truth gains about 0.9 dB over the best single weight.
+      Computed from the observations alone, the same rule gains nothing: two scenes that differ only where every degradation erases
+      detail cannot be told apart.</p>
+      <p class="stat">26.00 vs 25.10 dB</p>
+      <p class="stat-label">per-frequency oracle vs observation-only rule (best fixed weight: 25.12 dB; E8, controlled sequence v1)</p>
+      <a class="more" href="#control">Limits of control →</a>
+    </article>
+  </div>
+</section>
+
+<section class="section" id="problem">
+  <p class="kicker"><span class="num">02</span>The problem</p>
+  <div class="section-head">
+    <h2>A filter that removes flicker, and texture with it</h2>
+    <p>The flow-guided recursive filter that underlies temporal antialiasing, motion-compensated denoising and recurrent VSR blends
+    each generated frame \(x_t\) with the previous output moved along the estimated flow:</p>
+    <div class="eq">\[ s_t = (1-m_t)\,x_t + m_t\,T_t(s_{t-1}), \]<span class="eq-tag">(1)</span></div>
+    <p>with \(m_t=a\) outside detected occlusions and \(0\) inside.
+    In coordinates that move with the scene, each spatial frequency \(\omega\) obeys a scalar recursion. Everything that follows
+    is about the complex number \(\Hr(\omega)\), the response of one transport step relative to the exact shift.</p>
+    <div class="eq">\[ \Hr(\omega) = H_\delta(\omega)\,e^{i\omega\delta} = q\,e^{i\phi}, \]</div>
+    <div class="eq">\[ S_t = x\,S_{t-1} + (1-a)\,X_t, \qquad x = a\Hr . \]</div>
+    <p class="small muted">\(q<1\): dissipation; \(q>1\): amplification; \(\phi\neq 0\): dispersion (position error).</p>
+  </div>
+
+  <figure class="pipeline wide" aria-labelledby="pipe-cap">
+    <svg viewBox="0 0 1000 250" role="img" aria-labelledby="pipe-title pipe-desc">
+      <title id="pipe-title">Analysis pipeline</title>
+      <desc id="pipe-desc">Low-resolution video goes through a frozen generator, producing frames x_t. The recursive filter blends x_t with the
+      transported previous state. Its effect splits into coherent texture (transport dissipation) and incoherent texture (averaging),
+      which are evaluated for fidelity, perception, stability and temporal truthfulness.</desc>
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>
+      <rect class="box" x="4" y="92" width="128" height="66" rx="6"/><text x="68" y="120" text-anchor="middle">Low-res video</text><text class="sub" x="68" y="140" text-anchor="middle">L_t = D_t g_t</text>
+      <path class="edge" d="M132 125 H168" marker-end="url(#ah)"/>
+      <rect class="box" x="170" y="92" width="138" height="66" rx="6"/><text x="239" y="120" text-anchor="middle">Frozen generator</text><text class="sub" x="239" y="140" text-anchor="middle">Real-ESRGAN family</text>
+      <path class="edge" d="M308 125 H344" marker-end="url(#ah)"/>
+      <rect class="box" x="346" y="92" width="118" height="66" rx="6"/><text x="405" y="118" text-anchor="middle" class="math">x_t = g + b + n_t</text><text class="sub" x="405" y="140" text-anchor="middle">truth + bias + random</text>
+      <path class="edge" d="M464 125 H500" marker-end="url(#ah)"/>
+      <rect class="box hl" x="502" y="80" width="182" height="90" rx="6"/><text x="593" y="108" text-anchor="middle">Recursive propagation</text>
+      <text x="593" y="132" text-anchor="middle" class="math">s_t = (1−a) x_t + a T(s_{t−1})</text><text class="sub" x="593" y="154" text-anchor="middle">transport T: bilinear, BFECC, cubic, …</text>
+      <path class="edge coh" d="M684 110 C720 110 720 52 756 52" marker-end="url(#ah)"/>
+      <path class="edge inc" d="M684 140 C720 140 720 198 756 198" marker-end="url(#ah)"/>
+      <rect class="box" x="758" y="20" width="238" height="64" rx="6" style="stroke:var(--transport)"/><text x="877" y="45" text-anchor="middle">Coherent texture</text><text class="sub" x="877" y="66" text-anchor="middle">transport dissipation, set by Ĥ(ω)</text>
+      <rect class="box" x="758" y="166" width="238" height="64" rx="6" style="stroke:var(--fidelity)"/><text x="877" y="191" text-anchor="middle">Incoherent texture</text><text class="sub" x="877" y="212" text-anchor="middle">averaging = flicker removed, set by C(d)</text>
+      <text class="sub" x="877" y="125" text-anchor="middle">evaluated as fidelity (PSNR) · perception (LPIPS, DISTS)</text>
+      <text class="sub" x="877" y="141" text-anchor="middle">stability (warp error) · truthfulness (E_temp)</text>
+    </svg>
+    <figcaption id="pipe-cap" class="caption"><span class="fig-num">Figure 1.</span>The object of study. The generator is frozen; only
+    the propagation step changes. Its effect on the energy of the generated texture splits exactly into a coherent part, attenuated by the
+    transport, and an incoherent part, removed by averaging.</figcaption>
+  </figure>
+
+  <figure class="fig" style="max-width:36rem">
+    <img class="paper-fig" src="figures/fig_budget.png" alt="Bar chart of the share of the generator's energy per frequency band that is kept or lost, split into coherent and incoherent parts, for bilinear, BFECC and OGWM transports at a = 0.8." loading="lazy" width="1200" height="800">
+    <figcaption><span class="fig-num">Figure 2.</span>Where the texture goes (\(a=0.8\)). Share of the generator's energy per band that is
+    kept or lost, split into coherent and incoherent parts. Bilinear loses coherent texture to transport, BFECC keeps it, OGWM keeps the
+    least coherent texture and the most flicker. <span class="tag empirical">empirical</span>
+    <span class="source">paper Fig. 2 · <a href="figures/fig_budget.pdf">PDF</a> · texflux/figures/fig_budget.png</span></figcaption>
+  </figure>
+</section>
+
+<section class="section" id="mechanism">
+  <p class="kicker"><span class="num">03</span>Mechanism</p>
+  <div class="section-head">
+    <h2>What one transport step does, and what a recursion makes of it</h2>
+    <p>Under uniform translation on a periodic grid, every claim below is a statement about \(\Hr\). Each comes with the Lean 4
+    theorems that prove it. The <a href="lab.html#transport">Transport Laboratory</a> and the
+    <a href="lab.html#fourier">Fourier Laboratory</a> let you change every parameter.</p>
+  </div>
+  <div class="prose">
+    <div class="thm" id="prop2">
+      <div class="thm-head"><span class="name">Proposition 2 <i>recursive and joint response</i></span>
+        <a class="lean-badge" href="proofs.html#resp_tendsto">Lean: resp_tendsto</a><a class="lean-badge" href="proofs.html#dispersion_dissipates">dispersion_dissipates</a></div>
+      <p>For \(|x|<1\) the recursion converges to the steady-state coherent gain</p>
+      \[ R = \frac{1-a}{1-a\Hr} = \frac{1}{1+\kappa(1-\Hr)},\quad \kappa=\frac{a}{1-a},\qquad |R|^2 = \frac{(1-a)^2}{1-2aq\cos\phi+a^2q^2}. \]
+      <p>Even pure dispersion (\(q=1,\ \phi\neq0\)) loses coherent energy in steady state. For bilinear transport, to second order
+      \(R\) is a Gaussian blur of variance \(\kappa\,\delta(1-\delta)\).</p>
+    </div>
+    <div class="thm" id="prop3">
+      <div class="thm-head"><span class="name">Proposition 3 <i>BFECC</i></span>
+        <a class="lean-badge" href="proofs.html#norm_bfecc">Lean: norm_bfecc</a><a class="lean-badge" href="proofs.html#abs_f_le_one">abs_f_le_one</a><a class="lean-badge" href="proofs.html#arg_bfecc">arg_bfecc</a></div>
+      \[ \hat B = \Hr\cdot\frac{3-|\Hr|^2}{2},\qquad |\hat B| = |f(|\Hr|)|,\quad f(r)=\tfrac12 r(3-r^2),\qquad f(1-\varepsilon) = 1-\tfrac32\varepsilon^2+\tfrac12\varepsilon^3 . \]
+      <p>The amplitude error becomes second order, and for \(0<|\Hr|<\sqrt3\) BFECC keeps the phase of the underlying interpolator: it
+      adds no dispersion, but removes none either. These statements concern the linear scheme; the min–max limiter makes it nonlinear.</p>
+    </div>
+    <div class="thm" id="prop1">
+      <div class="thm-head"><span class="name">Proposition 1 <i>moments and consistency</i></span>
+        <a class="lean-badge" href="proofs.html#cubic_first_moment">Lean: cubic_first_moment</a><a class="lean-badge" href="proofs.html#zero_order_drift">zero_order_drift</a></div>
+      <p>A transport moves content by its first moment \(M_1=\sum_k k\,w_k\) per step. For the Keys cubic kernel (OpenCV: \(A=-0.75\))</p>
+      \[ M_1-\delta = -(2A+1)\,\delta(1-\delta)(1-2\delta), \]
+      <p>which vanishes for every \(\delta\) only for Catmull–Rom (\(A=-0.5\)). At fixed displacement \(D\) and CFL number \(c\), the
+      drift \(De/c\) does not shrink with the grid: OpenCV's cubic and Lanczos-4 transports have <strong>order of accuracy zero</strong>.</p>
+    </div>
+    <div class="thm" id="prop5">
+      <div class="thm-head"><span class="name">Proposition 5 <i>incoherent averaging with correlated texture</i></span>
+        <a class="lean-badge" href="proofs.html#ar1_variance">Lean: ar1_variance</a><a class="lean-badge" href="proofs.html#correlated_variance">correlated_variance</a></div>
+      <p>For AR(1) texture with lag-one correlation \(\rho\) and exact transport, the kept incoherent energy is</p>
+      \[ \frac{\E|\nu_t|^2}{C(0)} = \frac{1-a}{1+a}\cdot\frac{1+a\rho}{1-a\rho}. \]
+      <p>Positive correlation limits what averaging can remove: at \(a=0.8,\ \rho=0.6\) the kept energy is 2.85 times the i.i.d. value.
+      The energy removed from incoherent texture <em>is</em> the flicker removed, so restoring it restores the flicker.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="benefit">
+  <p class="kicker"><span class="num">04</span>When propagation helps</p>
+  <div class="section-head">
+    <h2>Dissipation is also a hallucination filter</h2>
+    <p>Split the generated coherent texture into the true texture \(g\) and a persistent generator bias \(b\): \(x_t = g+b+n_t\).
+    The steady output is \(R(g+b)+\nu_t\), so the error to the truth has a static and a random part:</p>
+    <div class="eq">\[ s_t-g = \underbrace{(R-1)\,g+R\,b}_{\text{static}} + \nu_t . \]<span class="eq-tag">(19)</span></div>
+    <p>Persistent errors affect fidelity but not the ground-truth-relative temporal error, which sees only \(\nu_t-\nu_{t-1}\). A video
+    can be stable while stably keeping wrong texture.</p>
+  </div>
+  <div class="prose">
+    <div class="thm" id="prop6">
+      <div class="thm-head"><span class="name">Proposition 6 <i>local benefit criterion</i></span>
+        <a class="lean-badge" href="proofs.html#small_weight_helps">Lean: small_weight_helps</a><a class="lean-badge" href="proofs.html#small_weight_hurts">small_weight_hurts</a></div>
+      <p>If the random part \(\nu_t\) has zero mean, the error to the truth is \(|(R-1)g+Rb|^2+\E|\nu_t|^2\). For a single frequency
+      with real transport amplitude \(h\le1\) acting on the coherent texture, bias \(b=\beta g+b_\perp\) with \(b_\perp\perp g\),
+      and AR(1) random texture with variance \(\sigma^2\) and lag-one correlation \(\rho\) whose kept energy follows the exact-transport
+      law, let</p>
+      \[ \Lambda = (1-h)\bigl(\beta(1+\beta)|g|^2+|b_\perp|^2\bigr) + (1-\rho)\,\sigma^2 . \]
+      <p>If \(\Lambda>0\), every sufficiently small weight \(a>0\) lowers the error to the truth; if \(\Lambda<0\), every sufficiently
+      small weight raises it, which requires \(-1<\beta<0\). (If the transport also attenuated the random texture by \(h\), the last term would read
+      \((1-h\rho)\,\sigma^2\).) With exact transport, propagation never increases the error.</p>
+    </div>
+    <div class="callout caveat" id="local-not-global">
+      <p class="callout-title">Local, not global</p>
+      <p>Proposition 6 concerns the slope at \(a=0\) only. With \(g=b=1\), \(h=0.5\) and no random texture, \(\Lambda>0\) and the
+      error \((2R(a)-1)^2\) vanishes at \(a=2/3\), then grows again (Lean: <a href="proofs.html#local_is_not_global">local_is_not_global</a>).
+      The best weight comes from a one-dimensional search over the closed form. Explore it in the
+      <a href="lab.html#phase">phase diagram</a>.</p>
+    </div>
+    <p>On the controlled sequences (400 frames of official Real-ESRGAN output, E8) the closed form predicts the error to the truth within
+    0.7% for every weight. Luma PSNR is 24.24 dB without propagation and 25.12 dB with the best single weight (\(a=0.8\)). At high
+    frequencies the generator's stable texture has little component along the truth (\(\beta=-0.66\) to \(-0.98\)), so the ideal weight
+    is large there (0.9–0.95) and small at low frequencies (0–0.5).</p>
+  </div>
+  <figure class="fig wide">
+    <img class="paper-fig" src="figures/fig_phase.png" alt="Left: sign of the local benefit criterion with markers for ten frequency bands of two sequences, coloured by the measured optimal weight. Right: luma PSNR against the fixed propagation weight, with oracle and observation-only per-frequency weights." loading="lazy">
+    <figcaption><span class="fig-num">Figure 3.</span>When propagation helps fidelity (E8). (a) Sign of the local criterion; markers are the
+    ten frequency bands of the two sequences, coloured by the measured optimal weight. (b) Luma PSNR to the ground truth for fixed weights
+    and for per-frequency weights chosen with knowledge of \(g,b\) (dashed) or from observations only (dotted).
+    <span class="tag empirical">empirical</span> <span class="tag posthoc">post hoc</span>
+    <span class="source">paper Fig. 3 · texflux/results/longseq/E8_benefit.json</span></figcaption>
+  </figure>
+</section>
+
+<section class="section" id="control">
+  <p class="kicker"><span class="num">05</span>Limits of control</p>
+  <div class="section-head">
+    <h2>Two scenes, one observation</h2>
+    <p>The headroom sits in the band that every frame's degradation suppresses, which is exactly where the generator hallucinates.
+    There, the observations cannot separate true texture from bias.</p>
+  </div>
+  <div class="prose">
+    <div class="thm" id="thm1">
+      <div class="thm-head"><span class="name">Theorem 1 <i>indistinguishable scenes</i></span>
+        <a class="lean-badge" href="proofs.html#controller_lower_bound">Lean: controller_lower_bound</a><a class="lean-badge" href="proofs.html#minimax_lower_bound">minimax_lower_bound</a></div>
+      <p>Let each frame be observed as \(L_t=D_t\,g\) with linear degradations \(D_t\), and let the generator and the controller output
+      \(y\) be any functions of the observations. If \(D_t u=0\) for all \(t\), the scenes \(g\) and \(g+u\) produce identical
+      observations, and</p>
+      \[ \max\bigl(\|y-g\|^2,\ \|y-(g+u)\|^2\bigr) \;\ge\; \tfrac14\,\|u\|^2 . \]
+    </div>
+    <p>This is a worst-case statement over scenes the observations cannot separate. It does not say every training-free controller fails,
+    and it says nothing about scenes outside the joint null space. Multiple frames with sub-pixel motion shrink that space; how large it is
+    for realistic blurs and motion is not quantified in the paper. Try both effects in the
+    <a href="lab.html#nullspace">non-identifiability demonstration</a>.</p>
+    <div class="callout negative">
+      <p class="callout-title">Negative result: no adaptive controller</p>
+      <p>Choosing the best transport per scene improves on the best fixed transport by almost nothing (LPIPS −0.0090 vs −0.0089 for
+      limited Lanczos; PSNR −0.036 vs −0.037 dB for MacCormack), because the scenes agree on the ranking. Together with E8, this is why the
+      paper stops at a choice of transport and weight and does not build an adaptive controller.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="evidence">
+  <p class="kicker"><span class="num">06</span>Evidence</p>
+  <div class="section-head">
+    <h2>Theory checked on a real generator, then pre-registered on new scenes</h2>
+    <p>For an exact test, a REDS4 region is translated by sub-pixel velocities for 400 frames, degraded, regenerated with the official
+    Real-ESRGAN and measured in scene-aligned Fourier coordinates (periodic boundaries).</p>
+  </div>
+  <div class="prose">
+    <ul class="clean">
+      <li><strong>E6, steady state</strong> <span class="tag prereg">pre-registered</span>: measured coherent gain matches the closed
+      form to \(4\times10^{-4}\) for bilinear, cubic, Lanczos and OGWM, and the transient to \(10^{-8}\). <strong>Two predictions
+      failed</strong>: limited cubic BFECC deviates by 0.093 (bilinear BFECC: 0.020) because the limiter clips cubic overshoot, and DIS
+      flow did not add the predicted dissipation.</li>
+      <li><strong>E6b, correlated texture</strong> <span class="tag prereg">pre-registered</span>: the AR(1) law beats the i.i.d. law in
+      all 144 pre-registered cells (median relative error 40.3% → 3.5%).</li>
+      <li><strong>E9, out-of-sample</strong> <span class="tag posthoc">post hoc</span>: fitting on frames 100–199 and predicting 200–399,
+      the median error of the kept incoherent energy is 41% (i.i.d.), 3.0% (AR(1)), 2.8% (AR(2)) and 0.8% (empirical autocovariance);
+      statistics transferred across velocities predict less well (14–15% for the kept energy, 22–24% for the temporal error). <a href="lab.html#temporal">Explore E9 →</a></li>
+      <li><strong>E7 and E7b, consistency</strong>: at fixed CFL, bilinear converges at order 0.98, limited BFECC at 2.01, limited
+      MacCormack at 2.00; OpenCV's cubic and Lanczos-4 do not converge. Moment-corrected kernels converge at order 1 but still amplify
+      slightly (\(q\) up to 1.03). <a href="lab.html#convergence">Convergence plot →</a></li>
+    </ul>
+  </div>
+  <figure class="fig wide">
+    <img class="paper-fig" src="figures/fig_theory_checks.png" alt="Three panels: coherent gain closed form vs measured markers; incoherent energy kept, measured vs i.i.d. and AR(1) laws; transport error vs grid size at fixed CFL for several transports." loading="lazy">
+    <figcaption><span class="fig-num">Figure 4.</span>Theory and measurement on 400 frames of official Real-ESRGAN output. (a) Coherent gain,
+    closed form (lines) and measured (markers). (b) Incoherent energy kept, measured vs the i.i.d. and AR(1) laws (\(a=0.8\), the hardest
+    case). (c) Transport error at fixed CFL. <span class="tag empirical">empirical</span>
+    <span class="source">paper Fig. 1 · texflux/results/longseq/E6*.json, texflux/results/theory/convergence_order.json</span></figcaption>
+  </figure>
+
+  <h3 id="val6">Pre-registered validation under synthetic realistic degradations</h3>
+  <p class="prose">Plans, verdict scripts, code and checkpoints were hashed before any frame existed. Transports are compared at
+  <em>equal warp error</em>: each clip's frontier over \(a\) is interpolated and averaged over the overlapping range. All five hypotheses
+  held, including the two predicted costs. The LPIPS gain (0.005–0.009) is small in absolute terms, comparable to the seed-to-seed spread
+  of a diffusion sampler, but very consistent across scenes.</p>
+  {{table:val6}}
+
+  <h3 id="indep">Evaluation with an independent flow estimator</h3>
+  <p class="prose">Warp error computed with the kind of flow the filter uses could reward the filter for agreeing with itself. On 20
+  validation-6 scenes the evaluation was repeated under RAFT flow on the ground truth, with DISTS and the ground-truth-relative temporal
+  error \(\Et\). The flow estimator changes no conclusion: every comparison keeps its sign and nearly its size. Click a column to sort.</p>
+  {{table:indep}}
+  <div class="prose">
+    <div class="callout negative">
+      <p class="callout-title">Three notions of temporal quality</p>
+      <p>Propagation as such improves temporal truthfulness markedly (\(\Et\) 7.13 without propagation, 6.02 at \(a=0.4\)). But between
+      transports, every "more accurate" transport is slightly <em>worse</em> than bilinear on \(\Et\) (0/20 scenes, at most 0.05 on about
+      5.5), which the paper attributes to flow errors and occlusions the model does not cover. Perceptual quality, stability and
+      truthfulness are different things.</p>
+    </div>
+  </div>
+  <figure class="fig wide">
+    <img class="paper-fig" src="figures/fig_frontier.png" alt="LPIPS, PSNR and E_temporal against RAFT warp error for several transports and propagation weights." loading="lazy">
+    <figcaption><span class="fig-num">Figure 5.</span>Independent-flow evaluation (20 scenes, hard, our pipeline): LPIPS, PSNR and \(\Et\)
+    against the warp error under RAFT flow on the ground truth, \(a\in\{0.2,\dots,0.9\}\) right to left; star: no propagation.
+    <span class="tag empirical">empirical</span> <span class="tag posthoc">post hoc</span>
+    <span class="source">paper Fig. 4 · texflux/results/indep/</span></figcaption>
+  </figure>
+  <p><a class="btn" href="results.html">Open the Experiment Explorer: 5,460 per-scene results, filters, CSV/JSON export →</a></p>
+</section>
+
+<section class="section" id="studio">
+  <p class="kicker"><span class="num">07</span>Visual comparison</p>
+  <div class="section-head">
+    <h2>Same frames, same flow, different transport</h2>
+    <p>Three validation-6 scenes (hard degradation, our pipeline) chosen in the paper by the per-scene LPIPS gain of BFECC over bilinear:
+    the typical, the best and the worst. Every layer was produced with the paper's own propagation code at \(a=0.8\) from cached
+    generator output. All layers share one frame clock, so playback is frame-accurate.</p>
+  </div>
+  <div class="lab" data-module="studio" data-media="media/media.json" id="studio-lab">
+    <div class="lab-head"><h3>Comparison studio</h3><span class="small muted">Drag on a frame to move the zoom window · keys: space, ←/→</span></div>
+    <div class="lab-main"><p class="loading">Loading frames…</p></div>
+  </div>
+  <figure class="fig wide">
+    <img class="paper-fig" src="figures/fig_qualitative_typical.png" alt="Crops, high band and x-t slices of ground truth, generator, bilinear, BFECC, Lanczos-4 and OGWM for clip 120." loading="lazy">
+    <figcaption><span class="fig-num">Figure 6.</span>Static version (paper Fig. 5): crop, high band (\(\sigma=1.5\), ×4) and \(x\)–\(t\)
+    slice. Bilinear smooths the generator's high band away, BFECC and Lanczos keep more of it, and none recovers the ground truth's
+    texture at this degradation. <span class="tag empirical">empirical</span>
+    <span class="source">texflux/figures/fig_qualitative_typical.png · best/worst: <a href="figures/fig_qualitative_best_worst.png">fig_qualitative_best_worst</a></span></figcaption>
+  </figure>
+</section>
+
+<section class="section" id="dgaf">
+  <p class="kicker"><span class="num">08</span>DGAF-VSR and cost</p>
+  <div class="section-head">
+    <h2>A fair comparison is an operator comparison</h2>
+    <p>A system-level ranking would be unfair in both directions: DGAF-VSR is trained on REDS train, which contains the validation-6 scenes,
+    and for bicubic input only. Both comparisons below are post hoc.</p>
+  </div>
+  <div class="prose">
+    <p><strong>Operators.</strong> With correct coordinates and block-centre down-sampling, DGAF-VSR's upsampled-grid warp (OGWM)
+    is exactly a two-tap transport with weight \(\lambda_c(r)=\operatorname{clip}(4r-1.5,0,1)\); the released code's top-left
+    down-sampling gives \(\lambda_t(r)=\min(1,4r)\) and also samples at \(xW/(W-1)-0.5\) (Proposition 4; Lean:
+    <a href="proofs.html#ogwm_centred">ogwm_centred</a>, <a href="proofs.html#ogwm_torch">ogwm_torch</a>). The centred version
+    trades dissipation for dispersion, which a recursion turns back into dissipation. Inside the same recursion, limited BFECC outperforms
+    the isolated OGWM operator at equal warp on LPIPS (48–60/60 scenes), PSNR (50–60/60) and ground-truth correlation (42–60/60). This says
+    nothing about OGWM inside DGAF-VSR's trained network.</p>
+    <p><strong>Plug-in on REDS4.</strong> With the released weights the reported RGB PSNR 28.17 and LPIPS 0.095 were reproduced exactly per
+    clip. Limited BFECC is the best recursion on its output, but any pixel-level recursion trades DGAF-VSR's perceptual quality for
+    stability: at \(a=0.4\) warp error drops from 5.00 to 3.20 and PSNR rises by 0.7 dB, while LPIPS rises from 0.095 to 0.114 and tLPIPS
+    and tOF worsen. <strong>A model with strong temporal modelling should not be post-filtered.</strong></p>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th class="l" scope="col">Per 720p frame, one RTX A6000</th><th scope="col">Time</th><th scope="col">Memory / compute</th></tr></thead>
+      <tbody>
+        <tr><td class="l">Limited BFECC transport (GPU)</td><td>2.4 ms</td><td>76 MiB · ≈0.1 GFLOPs</td></tr>
+        <tr><td class="l">Bilinear transport (GPU)</td><td>0.36 ms</td><td>—</td></tr>
+        <tr><td class="l">Released OGWM (warps the 4× grid)</td><td>3.3 ms</td><td>450 MiB</td></tr>
+        <tr><td class="l">DIS optical flow, both directions + occlusion check (16-thread desktop CPU)</td><td>113 ms</td><td>dominates propagation</td></tr>
+        <tr><td class="l">Real-ESRGAN generator</td><td>175 ms</td><td>2.1 TFLOPs</td></tr>
+        <tr><td class="l">EDVR restorer</td><td>324 ms</td><td>5.0 TFLOPs</td></tr>
+        <tr><td class="l">DGAF-VSR</td><td>17–22 s</td><td>≈292 TFLOPs · 12.9 GiB</td></tr>
+      </tbody>
+      <caption>Cost (paper §5.5). GPU and network rows: RTX A6000; the DIS-flow row was timed separately on a 16-thread desktop CPU, as the paper states. <span class="source">source: texflux/results/cost/*.json</span></caption>
+    </table></div>
+  </div>
+</section>
+
+<section class="section" id="limitations">
+  <p class="kicker"><span class="num">09</span>Limitations and negative results</p>
+  <div class="section-head">
+    <h2>What this study does not show</h2>
+    <p>Reported with the same care as the positive results. Every item below is stated in the paper or its result files.</p>
+  </div>
+  <div class="limits-grid">
+    <div class="limit"><h4>One data source</h4><p>REDS only, with synthetic degradations from the authors' simulator, not genuine real-world
+    degradations. No public benchmark beyond REDS4, and no user study.</p></div>
+    <div class="limit"><h4>Narrow generator family</h4><p>Generators that share the Real-ESRGAN architecture, plus one diffusion model
+    (DGAF-VSR) on four clips. Natural clips of at most 100 frames (400 for the controlled experiments).</p></div>
+    <div class="limit"><h4>Linear model, uniform motion</h4><p>The theory analyses one frequency under uniform translation on a periodic grid.
+    Real flow is non-uniform, estimated (DIS inside the filter) and occluded; the min–max limiter is nonlinear.</p></div>
+    <div class="limit"><h4>Post hoc analyses</h4><p>The independent-flow evaluation, the DGAF-VSR comparison, E8 and E9 were not
+    pre-registered.</p></div>
+    <div class="limit"><h4>Statistics depend on motion</h4><p>Temporal statistics fitted at one velocity predict the other velocity's kept
+    energy with a median error of 14–15% (temporal error: 22–24%), versus 0.8–3% within a velocity.</p></div>
+    <div class="limit"><h4>Bias is invisible to temporal differences</h4><p>Persistent generator bias does not appear in the
+    ground-truth-relative temporal error at all (Eq. 20), and in the band the degradations erase it cannot be separated from true texture.</p></div>
+    <div class="limit"><h4>Oracle ≠ controller</h4><p>The 0.9 dB per-frequency headroom needs the truth; the observation-only rule gets 25.10 dB
+    vs 25.12 dB for the best fixed weight. Scene-level transport selection gains almost nothing.</p></div>
+    <div class="limit"><h4>Small practical gains</h4><p>The LPIPS gain of limited BFECC is 0.005–0.009, comparable to diffusion seed-to-seed
+    spread, and it comes with a PSNR cost and lower correlation with the ground-truth high band.</p></div>
+    <div class="limit"><h4>Failed predictions kept</h4><p>E6 P2 (limited cubic BFECC, off by 0.093) and P4 (DIS flow did not add dissipation)
+    failed and are reported. Error contraction of limited BFECC is guaranteed only for \(a&lt;0.5\).</p></div>
+  </div>
+</section>
+
+<section class="section" id="story">
+  <p class="kicker"><span class="num">10</span>How we got here</p>
+  <div class="section-head">
+    <h2>From "consistent enhancement of a diffusion prior" to a dissipation problem</h2>
+    <p>The study began as a course project direction: restore with a multi-frame regressor (EDVR fine-tuned on the synthetic degradations),
+    re-sample, generate texture with a Real-ESRGAN generator, fuse frequency bands, and stabilise with the recursive filter (bilinear,
+    \(a=0.4\)). In pre-registered tests on REDS it beat STAR with the best temporal LoRA adapter at mild degradation on PSNR, LPIPS and warp
+    error (27.09 / 0.275 / 2.93 vs 26.13 / 0.330 / 4.10), tied on warp error at hard degradation and lost at an unseen one, and its output
+    visibly lost texture. The paper asks why.</p>
+  </div>
+  <div class="lab" data-module="story" data-media="media/media.json">
+    <div class="lab-head"><h3>Direction-B pipeline on REDS validation clips (hard degradation)</h3><span class="small muted">6 fps · 42 frames · cached outputs</span></div>
+    <div class="lab-main"><p class="loading">Loading frames…</p></div>
+  </div>
+  <p class="small muted prose">REDS <em>val</em> clips 015 and 003 from the earlier pre-registered round; the panels are cropped from the cached
+  comparison videos (texflux/videos/compare_*.mp4) with their burnt-in labels removed. The STAR panel is not pixel-aligned with the others in
+  these cached videos.</p>
+</section>
+
+<section class="section" id="reproduce">
+  <p class="kicker"><span class="num">11</span>Reproduce</p>
+  <div class="section-head">
+    <h2>From claim to file</h2>
+    <p>The tables, interactive figures and the explorer read their numbers from the repository's result files at build or load time;
+    numbers quoted in the prose are checked against the paper and those files by <code>scripts/verify_claims.mjs</code> (see the
+    <a href="data/claim_registry.json">claim registry</a>). The machine-readable
+    <a href="data/provenance.json">provenance manifest</a> lists each data file with its source path and git blob hash.</p>
+  </div>
+  <div class="trace" aria-label="Traceability chain">
+    <div><b>Claim</b>LPIPS ↓ with BFECC, 59/60 scenes (hard)</div>
+    <div><b>Paper</b>Table 1, H1, §5.2</div>
+    <div><b>Source data</b>results/stats/hypothesis_stats.json</div>
+    <div><b>Script</b>experiments/stats/hypothesis_stats.py</div>
+    <div><b>Shown as</b>Table on this page · Explorer</div>
+  </div>
+  <div class="two-col">
+    <div>
+      <h4>Experiments</h4>
+<pre class="cmd">cd texflux
+python experiments/synthetic/synth.py results/synthetic --gt FRAME1.png FRAME2.png  # E1–E5 (CPU)
+python experiments/theory_checks/convergence_order.py results/theory/convergence_order.json  # E7
+python experiments/theory_checks/moments.py      # E7b
+python preregistration/val_verdict6.py results/val6
+python experiments/stats/hypothesis_stats.py</pre>
+      <h4>Lean proofs</h4>
+<pre class="cmd">cd formal
+lake build                    # Lean {{leanToolchain}}
+lake env lean Audit.lean      # prints the axioms of all 82 theorems</pre>
+    </div>
+    <div>
+      <h4>This website</h4>
+<pre class="cmd">cd website
+npm ci
+python scripts/extract_data.py      # results → public/data
+node scripts/extract_lean.mjs AUDIT.txt
+npm test                            # numerics vs paper references
+npm run build &amp;&amp; npm run e2e</pre>
+      <h4>Not distributed</h4>
+      <ul class="clean small">
+        <li>REDS data (obtain from the official source).</li>
+        <li>Fine-tuned checkpoints (<code>ft_edvr_v.pt</code>, <code>ft_rdgv_s0.pt</code>, <code>ft_rrdb.pt</code>).</li>
+        <li>Full-resolution frame dumps; the site ships only WebP presentation frames of five clips.</li>
+      </ul>
+      <p class="small">Commit: <a href="{{repoUrl}}/commit/{{commit}}"><code>{{commitShort}}</code></a>. Pre-registration hashes verify on
+      the snapshot commit of the repository.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="cite">
+  <p class="kicker"><span class="num">12</span>Cite</p>
+  <div class="prose">
+    <p>The manuscript has not been published or peer-reviewed; please cite the repository until a public version exists.</p>
+    <div style="position:relative">
+<pre class="bib" id="bibtex">@misc{texflux2026,
+  title  = {{TexFlux}: Understanding the Benefits and Limits of Temporal
+            Propagation in Generative Video Super-Resolution},
+  author = {Tang, Guofu and Lai, Jiaxing},
+  year   = {2026},
+  note   = {Manuscript in preparation},
+  howpublished = {\url{https://github.com/PLANCK234/TexFlux}}
+}</pre>
+      <button class="icon-btn copy-btn" type="button" data-copy="#bibtex">Copy</button>
+    </div>
+  </div>
+</section>

@@ -1,5 +1,5 @@
 /-
-TexFlux — Proposition 7 (when does propagation reduce the error to the ground truth?).
+TexFlux — Proposition 6 (when does propagation reduce the error to the ground truth?).
 
 Per frequency, scene-aligned: x_t = g + b + n_t (true texture g, persistent generator bias b, zero-mean random texture n_t).
 The steady output is R(g + b) + ν_t, so its error to the truth is (R-1)g + Rb + ν_t.

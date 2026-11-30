@@ -1,0 +1,91 @@
+{
+ "studio": [
+  {
+   "clip": "120",
+   "label": "typical",
+   "frames": 50,
+   "width": 640,
+   "height": 336,
+   "a": 0.8,
+   "generator": "rdgcvt_hard (our pipeline, hard degradation)",
+   "layers": [
+    "gt",
+    "generator",
+    "bilinear",
+    "bfecc",
+    "lanczos"
+   ]
+  },
+  {
+   "clip": "192",
+   "label": "best",
+   "frames": 50,
+   "width": 640,
+   "height": 336,
+   "a": 0.8,
+   "generator": "rdgcvt_hard (our pipeline, hard degradation)",
+   "layers": [
+    "gt",
+    "generator",
+    "bilinear",
+    "bfecc",
+    "lanczos"
+   ]
+  },
+  {
+   "clip": "096",
+   "label": "worst",
+   "frames": 50,
+   "width": 640,
+   "height": 336,
+   "a": 0.8,
+   "generator": "rdgcvt_hard (our pipeline, hard degradation)",
+   "layers": [
+    "gt",
+    "generator",
+    "bilinear",
+    "bfecc",
+    "lanczos"
+   ]
+  }
+ ],
+ "story": [
+  {
+   "id": "compare_01_015_hard",
+   "frames": 42,
+   "fps": 6,
+   "width": 640,
+   "height": 336,
+   "layers": [
+    "input",
+    "star_lora",
+    "rdgs",
+    "gt"
+   ]
+  },
+  {
+   "id": "compare_23_003_hard",
+   "frames": 42,
+   "fps": 6,
+   "width": 640,
+   "height": 336,
+   "layers": [
+    "input",
+    "star_lora",
+    "rdgs",
+    "gt"
+   ]
+  }
+ ],
+ "patch": {
+  "clip": "120",
+  "frame": 40,
+  "window": [
+   256,
+   228,
+   64
+  ],
+  "size": 128,
+  "mirror": true
+ }
+}

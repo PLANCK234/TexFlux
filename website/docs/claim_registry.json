@@ -1,0 +1,392 @@
+{
+ "description": "Numbers quoted in the website prose, each tied to the paper source and (where one exists) to a value in a result file. Checked by scripts/verify_claims.mjs: `paper` must occur in texflux/paper/main.tex or numbers.tex (working copy), `site` must occur in the built page, and `data` (JSON file + path, optional transform) must round to `value` at `digits` decimals.",
+ "claims": [
+  {
+   "id": "e6-steady-gain",
+   "site": "4×10<sup>−4</sup>",
+   "page": "index.html",
+   "paper": "to $4\\times10^{-4}$ for bilinear",
+   "data": {
+    "file": "texflux/results/longseq/E6_verdict.json",
+    "path": "P1.detail.max_absdiff"
+   },
+   "value": 0.0004,
+   "digits": 4,
+   "kind": "empirical, pre-registered",
+   "experiment": "E6"
+  },
+  {
+   "id": "e6-p2-fail",
+   "site": "deviates by 0.093",
+   "page": "index.html",
+   "paper": "by 0.093",
+   "data": {
+    "file": "texflux/results/longseq/E6_verdict.json",
+    "path": "P2.detail.max_absdiff"
+   },
+   "value": 0.093,
+   "digits": 3,
+   "kind": "empirical, pre-registered (failed prediction)",
+   "experiment": "E6"
+  },
+  {
+   "id": "e6-rho-range",
+   "site": "0.23–0.83",
+   "page": "index.html",
+   "paper": "0.23--0.83",
+   "kind": "empirical",
+   "experiment": "E6",
+   "siteOptional": true,
+   "note": "shown in data-driven figures, not prose"
+  },
+  {
+   "id": "e6b-iid",
+   "site": "40.3% → 3.5%",
+   "page": "index.html",
+   "paper": "from 40.3\\% to 3.5\\%",
+   "kind": "empirical, pre-registered",
+   "experiment": "E6b"
+  },
+  {
+   "id": "e9-iid",
+   "site": "41% (i.i.d.)",
+   "page": "index.html",
+   "paper": "41\\% for the i.i.d.",
+   "data": {
+    "file": "texflux/results/longseq/E9_oos.json",
+    "path": "summary.out_of_sample/iid.median_err_V",
+    "scale": 100
+   },
+   "value": 41,
+   "digits": 0,
+   "kind": "empirical, post hoc",
+   "experiment": "E9"
+  },
+  {
+   "id": "e9-ar1",
+   "site": "3.0% (AR(1))",
+   "page": "index.html",
+   "paper": "3.0\\% for AR(1)",
+   "data": {
+    "file": "texflux/results/longseq/E9_oos.json",
+    "path": "summary.out_of_sample/ar1.median_err_V",
+    "scale": 100
+   },
+   "value": 3,
+   "digits": 1,
+   "kind": "empirical, post hoc",
+   "experiment": "E9"
+  },
+  {
+   "id": "e9-ar2",
+   "site": "2.8% (AR(2))",
+   "page": "index.html",
+   "paper": "2.8\\% for AR(2)",
+   "data": {
+    "file": "texflux/results/longseq/E9_oos.json",
+    "path": "summary.out_of_sample/ar2.median_err_V",
+    "scale": 100
+   },
+   "value": 2.8,
+   "digits": 1,
+   "kind": "empirical, post hoc",
+   "experiment": "E9"
+  },
+  {
+   "id": "e9-emp",
+   "site": "0.8% (empirical autocovariance)",
+   "page": "index.html",
+   "paper": "0.8\\% for the empirical",
+   "data": {
+    "file": "texflux/results/longseq/E9_oos.json",
+    "path": "summary.out_of_sample/emp.median_err_V",
+    "scale": 100
+   },
+   "value": 0.8,
+   "digits": 1,
+   "kind": "empirical, post hoc",
+   "experiment": "E9"
+  },
+  {
+   "id": "e9-transfer-V",
+   "site": "14–15% for the kept energy",
+   "page": "index.html",
+   "paper": "14--24",
+   "data": {
+    "file": "texflux/results/longseq/E9_oos.json",
+    "path": "summary.transfer/ar1.median_err_V",
+    "scale": 100
+   },
+   "value": 14,
+   "digits": 0,
+   "kind": "empirical, post hoc",
+   "experiment": "E9"
+  },
+  {
+   "id": "e7-bilinear",
+   "site": "order 0.98",
+   "page": "index.html",
+   "paper": "order 0.98",
+   "data": {
+    "file": "texflux/results/theory/convergence_order.json",
+    "path": "orders.bilinear.3"
+   },
+   "value": 0.98,
+   "digits": 2,
+   "kind": "empirical",
+   "experiment": "E7"
+  },
+  {
+   "id": "e7-bfecc",
+   "site": "limited BFECC at 2.01",
+   "page": "index.html",
+   "paper": "limited BFECC at 2.01",
+   "data": {
+    "file": "texflux/results/theory/convergence_order.json",
+    "path": "orders.BFECC bilinear + limiter.3"
+   },
+   "value": 2.01,
+   "digits": 2,
+   "kind": "empirical",
+   "experiment": "E7"
+  },
+  {
+   "id": "e7-maccormack",
+   "site": "MacCormack at 2.00",
+   "page": "index.html",
+   "paper": "limited MacCormack at 2.00",
+   "data": {
+    "file": "texflux/results/theory/convergence_order.json",
+    "path": "orders.MacCormack + limiter.3"
+   },
+   "value": 2,
+   "digits": 2,
+   "kind": "empirical",
+   "experiment": "E7"
+  },
+  {
+   "id": "e7b-keys-defect",
+   "site": "0.048",
+   "page": "lab.html",
+   "paper": "up to 0.048",
+   "data": {
+    "file": "texflux/results/theory/moments.json",
+    "path": "moments.keys(-0.75).max_first_moment_defect"
+   },
+   "value": 0.048,
+   "digits": 3,
+   "kind": "theory, numerical",
+   "experiment": "E7b",
+   "siteOptional": true,
+   "note": "shown in data-driven figures, not prose"
+  },
+  {
+   "id": "e7b-lanczos-defect",
+   "site": "0.015",
+   "page": "proofs.html",
+   "paper": "up to 0.015",
+   "data": {
+    "file": "texflux/results/theory/moments.json",
+    "path": "moments.lanczos4.max_first_moment_defect"
+   },
+   "value": 0.015,
+   "digits": 3,
+   "kind": "theory, numerical",
+   "experiment": "E7b",
+   "siteOptional": true
+  },
+  {
+   "id": "e7b-gain",
+   "site": "up to 1.03",
+   "page": "index.html",
+   "paper": "$q$ up to 1.03",
+   "data": {
+    "file": "texflux/results/theory/moments.json",
+    "path": "max_gain.keys(-0.75)_mc"
+   },
+   "value": 1.03,
+   "digits": 2,
+   "kind": "theory, numerical",
+   "experiment": "E7b"
+  },
+  {
+   "id": "e8-none",
+   "site": "24.24 dB without propagation",
+   "page": "index.html",
+   "paper": "24.24\\,dB without",
+   "data": {
+    "file": "texflux/results/longseq/E8_benefit.json",
+    "path": "results.v1.psnr_no_propagation"
+   },
+   "value": 24.24,
+   "digits": 2,
+   "kind": "empirical, post hoc",
+   "experiment": "E8"
+  },
+  {
+   "id": "e8-best-fixed",
+   "site": "25.12 dB",
+   "page": "index.html",
+   "paper": "25.12\\,dB with the best single",
+   "data": {
+    "file": "texflux/results/longseq/E8_benefit.json",
+    "path": "results.v1.psnr_fixed_a.16"
+   },
+   "value": 25.12,
+   "digits": 2,
+   "kind": "empirical, post hoc",
+   "experiment": "E8",
+   "note": "result file 25.1247 rounds to 25.12; paper and site corrected from 25.13 on 2026-11-30."
+  },
+  {
+   "id": "e8-oracle",
+   "site": "26.00",
+   "page": "index.html",
+   "paper": "reaches 26.00\\,dB",
+   "data": {
+    "file": "texflux/results/longseq/E8_benefit.json",
+    "path": "results.v1.psnr_oracle_per_freq"
+   },
+   "value": 26,
+   "digits": 2,
+   "kind": "empirical, post hoc",
+   "experiment": "E8"
+  },
+  {
+   "id": "e8-plugin",
+   "site": "25.10",
+   "page": "index.html",
+   "paper": "gives 25.10\\,dB",
+   "data": {
+    "file": "texflux/results/longseq/E8_benefit.json",
+    "path": "results.v1.psnr_plugin_per_freq"
+   },
+   "value": 25.1,
+   "digits": 2,
+   "kind": "empirical, post hoc",
+   "experiment": "E8"
+  },
+  {
+   "id": "val6-h1-mild",
+   "site": "60/60",
+   "page": "index.html",
+   "paper": "ours, mild & 60/60",
+   "data": {
+    "file": "texflux/results/stats/hypothesis_stats.json",
+    "path": "round6.0.wins"
+   },
+   "value": 60,
+   "digits": 0,
+   "kind": "empirical, pre-registered",
+   "experiment": "val6"
+  },
+  {
+   "id": "val6-psnr-cost",
+   "site": "0.055–0.068 dB",
+   "page": "index.html",
+   "paper": ".055--.068\\,dB",
+   "kind": "empirical, pre-registered",
+   "experiment": "val6"
+  },
+  {
+   "id": "indep-etemp",
+   "site": "7.13 without propagation, 6.02 at",
+   "page": "index.html",
+   "paper": "7.13 without",
+   "data": {
+    "file": "texflux/results/indep/analysis.json",
+    "path": "rdgcvt_hard.means_at_a.in.e_temporal"
+   },
+   "value": 7.13,
+   "digits": 2,
+   "kind": "empirical, post hoc",
+   "experiment": "indep"
+  },
+  {
+   "id": "indep-oracle-lpips",
+   "site": "−0.0090 vs −0.0089",
+   "page": "index.html",
+   "paper": "$-0.0090$ vs.\\ $-0.0089$",
+   "data": {
+    "file": "texflux/results/indep/analysis.json",
+    "path": "rdgcvt_hard.oracle.lpips.oracle_mean"
+   },
+   "value": -0.009,
+   "digits": 4,
+   "kind": "empirical, post hoc",
+   "experiment": "indep"
+  },
+  {
+   "id": "ar1-ratio",
+   "site": "2.85 times the i.i.d. value",
+   "page": "index.html",
+   "paper": "$2.85$ times the i.i.d.",
+   "kind": "theory (closed form, checked in tests/numerics.test.mjs)"
+  },
+  {
+   "id": "dgaf-repro",
+   "site": "28.17 and LPIPS 0.095",
+   "page": "index.html",
+   "paper": "PSNR 28.17 and LPIPS 0.095",
+   "kind": "empirical, post hoc",
+   "experiment": "DGAF-VSR plug-in"
+  },
+  {
+   "id": "dgaf-postfilter",
+   "site": "from 0.095 to 0.114",
+   "page": "index.html",
+   "paper": "from 0.095",
+   "kind": "empirical, post hoc",
+   "experiment": "DGAF-VSR plug-in"
+  },
+  {
+   "id": "cost-bfecc",
+   "site": "2.4 ms",
+   "page": "index.html",
+   "paper": "BFECC takes 2.4\\,ms",
+   "kind": "empirical",
+   "experiment": "cost"
+  },
+  {
+   "id": "story",
+   "site": "27.09 / 0.275 / 2.93 vs 26.13 / 0.330 / 4.10",
+   "page": "index.html",
+   "paper": "27.09/0.275/2.93 vs.\\ 26.13/0.330/4.10",
+   "kind": "empirical, pre-registered (earlier round)"
+  },
+  {
+   "id": "lean-count",
+   "site": "82 theorems",
+   "page": "index.html",
+   "paper": "82 theorems",
+   "data": {
+    "file": "website/public/data/lean.json",
+    "path": "counts.theorems"
+   },
+   "value": 82,
+   "digits": 0,
+   "kind": "formal"
+  },
+  {
+   "id": "lean-sorry",
+   "site": "unproved",
+   "page": "proofs.html",
+   "paper": "no proof is left open",
+   "data": {
+    "file": "website/public/data/lean.json",
+    "path": "counts.sorry"
+   },
+   "value": 0,
+   "digits": 0,
+   "kind": "formal"
+  },
+  {
+   "id": "ogwm-ops",
+   "site": "48–60/60",
+   "page": "index.html",
+   "paper": "48--60/60",
+   "kind": "empirical, post hoc",
+   "experiment": "DGAF-VSR operators"
+  }
+ ]
+}

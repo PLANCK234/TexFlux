@@ -1,0 +1,70 @@
+<!-- {
+  "title": "Lean 4 Proof Explorer — TexFlux",
+  "description": "Every proposition of the TexFlux paper is machine-checked in Lean 4 with Mathlib. Search the 82 theorems, read their statements and proofs, and trace them to the paper.",
+  "toc": [["formal","Formal mathematics"],["scope","What is and is not verified"],["trace","Traceability"],["explorer","Theorem explorer"],["graph","Dependency graph"],["verify","Verify yourself"]]
+} -->
+<section class="hero" id="formal" style="padding-bottom:1rem">
+  <p class="kicker">Lean 4 Proof Explorer</p>
+  <h1 style="font-size:clamp(2rem,1.3rem+2.6vw,3.2rem)">Machine-checked foundations.</h1>
+  <p class="lede prose">Every lemma, proposition and theorem of the paper's theory section is proved in Lean 4 with Mathlib, together with the
+  supporting algebra. Each depends only on Lean's standard axioms, and no proof is left open.</p>
+  {{table:leanStats}}
+</section>
+
+<section class="section" id="scope">
+  <p class="kicker"><span class="num">01</span>Scope</p>
+  <h2>What is and is not verified</h2>
+  <div class="limits-grid">
+    <div class="limit" style="border-color:color-mix(in srgb,var(--verified) 40%,var(--border))"><h4><span class="lean-badge">machine-checked</span></h4>
+      <p>The mathematical statements: kernel responses and moments, the recursive and joint response, the BFECC multiplier, the OGWM weights,
+      the averaging laws, the error decomposition, the local benefit criterion and its counterexample, the minimax lower bound, and the
+      stability bounds.</p></div>
+    <div class="limit"><h4><span class="tag posthoc" style="margin:0">assumed modelling steps</span></h4>
+      <ul class="clean small" style="margin:0" data-assumed>
+        <li>A translation-invariant operator on a periodic grid is diagonal in the Fourier basis.</li>
+        <li>The stationary second moments of the processes satisfy the linear recursions used in Proposition 5 and Eq. (21).</li>
+        <li>OpenCV implements the kernels analysed (checked numerically in E1 and E7b, not formally).</li>
+      </ul></div>
+    <div class="limit"><h4><span class="tag sim" style="margin:0">numerical implementation</span></h4>
+      <p>The Python propagation code (<code>texflux/eptp/</code>) and this website's JavaScript engine are <strong>not</strong> verified. They are
+      tested against closed forms and float64 references.</p></div>
+    <div class="limit"><h4><span class="tag empirical" style="margin:0">empirical validation</span></h4>
+      <p>Whether real generators, flows and videos behave like the model is an experimental question (E6–E9, validations 5 and 6), not a theorem.
+      The VSR system as a whole is not formally verified.</p></div>
+  </div>
+</section>
+
+<section class="section" id="trace">
+  <p class="kicker"><span class="num">02</span>Traceability</p>
+  <h2>From paper item to Lean file</h2>
+  {{table:leanMatrix}}
+</section>
+
+<section class="section" id="explorer">
+  <p class="kicker"><span class="num">03</span>Theorem explorer</p>
+  <h2>Search, read, follow dependencies</h2>
+  <div data-module="proofs" data-src="data/lean.json" data-hash-target>
+    <p class="loading">Loading theorems…</p>
+  </div>
+  <noscript><p>The explorer needs JavaScript; the sources are in <a href="{{repoUrl}}/tree/{{commit}}/formal">formal/</a>.</p></noscript>
+</section>
+
+<section class="section" id="graph">
+  <p class="kicker"><span class="num">04</span>Dependency graph</p>
+  <h2>How the proofs build on each other</h2>
+  <p class="prose">Columns are paper items; an edge means one declaration is used in another's proof (extracted from the sources, in-project
+  names only). Select a theorem in the explorer, or click a node, to highlight its dependencies and dependants.</p>
+  <div class="graph" data-module="proofs-graph" data-src="data/lean.json"><p class="loading">Loading graph…</p></div>
+</section>
+
+<section class="section" id="verify">
+  <p class="kicker"><span class="num">05</span>Verify yourself</p>
+  <div class="prose">
+<pre class="cmd">git clone {{repoUrl}}.git && cd TexFlux/formal
+lake exe cache get        # Mathlib build cache
+lake build                # compiles all 8 files
+lake env lean Audit.lean  # prints '... depends on axioms: [propext, Classical.choice, Quot.sound]' for each theorem</pre>
+    <p class="small muted">The site's counts and axiom lists are regenerated from these files by <code>website/scripts/extract_lean.mjs</code>
+    (<code>npm run data</code>) before each build. The axiom list comes from the committed audit output <code>website/data-src/lean_audit.txt</code>; the extractor marks it stale if its theorem names no longer match the sources.</p>
+  </div>
+</section>

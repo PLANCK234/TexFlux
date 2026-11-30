@@ -1,0 +1,58 @@
+<!-- {
+  "title": "Experiment Explorer — TexFlux",
+  "description": "Filter, aggregate and export 5,460 per-scene results of TexFlux's validation-6 and independent-flow evaluations. Not a leaderboard.",
+  "toc": [["ex-intro","About"],["headline","Headline comparisons"],["explorer","Explorer"],["protocols","Protocols"]]
+} -->
+<section class="hero" id="ex-intro" style="padding-bottom:1rem">
+  <p class="kicker">Experiment Explorer</p>
+  <h1 style="font-size:clamp(2rem,1.3rem+2.6vw,3.2rem)">Every scene, every weight, every transport.</h1>
+  <div class="prose">
+    <p class="lede">This is not a leaderboard. The study compares propagation operators applied to the same frozen generators, and every
+    "better" comes with a cost on another metric. Inspect the per-scene numbers behind the paper's tables, with the direction of
+    improvement next to every metric.</p>
+    <div class="callout caveat">
+      <p class="callout-title">Fixed weights are not the paper's comparison</p>
+      <p>The explorer shows results at <em>fixed</em> propagation weights \(a\). The paper's hypotheses compare transports at
+      <em>equal warp error</em>: each clip's frontier over \(a\) is interpolated and averaged over the overlapping range, because a
+      transport that blurs less also stabilises less at the same \(a\). The headline tables below are those equal-warp comparisons.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="headline">
+  <p class="kicker"><span class="num">01</span>Headline comparisons</p>
+  <h2>Equal-warp comparisons from the paper</h2>
+  <h3 style="margin-top:1rem">Validation 6 <span class="tag prereg">pre-registered</span></h3>
+  {{table:val6}}
+  <h3>Independent flow estimator <span class="tag posthoc">post hoc</span></h3>
+  {{table:indep}}
+</section>
+
+<section class="section" id="explorer">
+  <p class="kicker"><span class="num">02</span>Explorer</p>
+  <h2>Per-scene results at fixed weights</h2>
+  <div class="lab" data-module="explorer" data-src="data/explorer.json">
+    <div class="lab-main"><p class="loading">Loading 5,460 rows…</p></div>
+  </div>
+  <noscript><p>The explorer needs JavaScript. The raw data are in <a href="data/explorer.json">data/explorer.json</a>.</p></noscript>
+</section>
+
+<section class="section" id="protocols">
+  <p class="kicker"><span class="num">03</span>Protocols</p>
+  <div class="prose">
+    <h2>Where the rows come from</h2>
+    <ul class="clean">
+      <li><strong>val6</strong> <span class="tag prereg">pre-registered</span>: 60 REDS train scenes never used for training (every third of
+      021–198), 50 frames, centre 640×336, three synthetic degradations (mild, hard, unseen) and three generators (seven generator/degradation cells: our pipeline at all three levels, the two Real-ESRGAN variants at mild and hard). Transports: bilinear,
+      limited BFECC, cubic BFECC and cubic with energy correction at \(a\in\{0.4,0.6,0.8\}\). Warp error under DIS flow; PSNR is RGB
+      (BasicSR convention). Source: <code>texflux/results/val6/val6_*.json</code>.</li>
+      <li><strong>indep</strong> <span class="tag posthoc">post hoc</span>: 20 of those scenes (every third), hard degradation, our pipeline and
+      the official Real-ESRGAN, \(a\in\{0.2,0.4,0.6,0.8,0.9\}\), adding Lanczos-4 with and without the limiter, limited MacCormack, OGWM and an exploratory
+      adaptive BFECC; warp error under DIS and under RAFT flow on the ground truth, DISTS and \(\Et\). Source:
+      <code>texflux/results/indep/*_A.json, *_B.json</code>.</li>
+      <li>Missing values (for example DISTS in val6) are shown as "—" and never filled in. "No propagation" rows have \(a = 0\).</li>
+      <li>Confidence intervals in the aggregate view are normal approximations (mean ± 1.96·SD/√n) across scenes; the paper's
+      intervals come from its own bootstrap and sign tests.</li>
+    </ul>
+  </div>
+</section>

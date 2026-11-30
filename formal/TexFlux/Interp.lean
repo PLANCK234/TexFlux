@@ -1,5 +1,5 @@
 /-
-TexFlux — interpolation responses (Lemma 1, the low-frequency form used in Prop. 1, and the facts about OpenCV's cubic kernel).
+TexFlux — interpolation responses (Lemma 1, the low-frequency form used in Prop. 2, and the facts about OpenCV's cubic kernel).
 
 Conventions: sampling at n - δ (content moved by +δ), taps f[n-k] with weight w_k(δ);
 two-tap (bilinear) response  H = (1-δ) + δ e^{-iω};  relative response  Ĥ = H e^{iωδ}.
