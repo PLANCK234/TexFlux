@@ -4,7 +4,7 @@ TexFlux — limits of control and the remaining propositions of the revision.
 * `minimax_lower_bound`, `controller_lower_bound`, `nullspace_indistinguishable`: if two scenes produce the same observations
   (e.g. they differ by u in the joint null space of every frame's degradation operator, and the generator is a function of
   the low-resolution frames), then any controller that sees only the observations has worst-case squared error ≥ ‖u‖²/4.
-* `local_is_not_global`: Prop. 7 is a local criterion — a concrete scene where small weights help but large weights hurt.
+* `local_is_not_global`: Prop. 6 is a local criterion — a concrete scene where small weights help but large weights hurt.
 * `moment_correction`: the minimal correction w + α + βk restores both moment conditions.
 * `zero_order_drift`: a per-step position defect e accumulates to (T/c)·e, independent of the grid size h.
 * `temporal_error_static_part`, `temporal_difference_energy`, `geometric_cross_sum`: the ground-truth-relative temporal error
@@ -42,7 +42,7 @@ theorem nullspace_indistinguishable {E F X : Type*} [AddCommGroup E] [Module ℝ
   have : (fun t => D t (g + u)) = fun t => D t g := by funext t; rw [map_add, hu t, add_zero]
   rw [this]
 
-/-- Prop. 7 is local: g = 1, b = 1, h = 1/2, no random texture. The local criterion holds, the error vanishes at a = 2/3,
+/-- Prop. 6 is local: g = 1, b = 1, h = 1/2, no random texture. The local criterion holds, the error vanishes at a = 2/3,
 and at a = 0.95 it is larger again (exceeds the a = 2/3 optimum; the error is (2R(a) - 1)², R(a) = (1-a)/(1-a/2)). -/
 theorem local_is_not_global :
     let R : ℝ → ℝ := fun a => (1 - a) / (1 - a / 2)

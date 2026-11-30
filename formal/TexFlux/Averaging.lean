@@ -1,6 +1,6 @@
 /-
-TexFlux — fusion energy (Lemma 2), incoherent averaging (Prop. 4) and its generalisation to temporally correlated
-(AR(1)) generated texture (Prop. 5, new after review), and the conditions under which the coherent/incoherent decomposition
+TexFlux — fusion energy (not numbered in the current paper), incoherent averaging (i.i.d. case of Prop. 5) and its generalisation to temporally correlated
+(AR(1)) generated texture (Prop. 5), and the conditions under which the coherent/incoherent decomposition
 of the output energy is exact.
 
 Stochastic statements are proved at the level that the derivation uses: geometric series (i.i.d. case) and the linear
@@ -13,14 +13,14 @@ open Complex
 
 namespace TexFlux
 
-/-- **Lemma 2 (fusion energy).** -/
+/-- **Fusion energy** (earlier draft: Lemma 2). -/
 theorem fusion_energy {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (α : ℝ) (u v : E) :
     ‖α • u + (1 - α) • v‖ ^ 2 = α * ‖u‖ ^ 2 + (1 - α) * ‖v‖ ^ 2 - α * (1 - α) * ‖u - v‖ ^ 2 := by
   rw [norm_add_sq_real, norm_sub_sq_real, norm_smul, norm_smul, real_inner_smul_left, real_inner_smul_right,
     Real.norm_eq_abs, Real.norm_eq_abs, mul_pow, mul_pow, sq_abs, sq_abs]
   ring
 
-/-- **Prop. 4 (i.i.d. incoherent texture, exact transport):** Σ_k ((1-a) a^k)² = (1-a)/(1+a). -/
+/-- **Prop. 5, i.i.d. case (exact transport):** Σ_k ((1-a) a^k)² = (1-a)/(1+a). -/
 theorem iid_variance {a : ℝ} (h0 : 0 ≤ a) (h1 : a < 1) :
     ∑' k : ℕ, ((1 - a) * a ^ k) ^ 2 = (1 - a) / (1 + a) := by
   have h : ∀ k : ℕ, ((1 - a) * a ^ k) ^ 2 = (1 - a) ^ 2 * (a ^ 2) ^ k := fun k => by ring

@@ -1,5 +1,5 @@
 /-
-TexFlux — Proposition 3 (DGAF-VSR's OGWM as a transport), 1-D, from the operator definition.
+TexFlux — Proposition 4 (DGAF-VSR's OGWM as a transport), 1-D, from the operator definition.
 
 OGWM (Xu et al., CVPR 2026): nearest ×4 up-sampling, bilinear warp on the ×4 grid, nearest ×1/4 down-sampling.
 Target pixel n, content displaced by r ∈ [0,1): sample x at n - r. On the ×4 grid this is position 4(n - r) + c, where c is the
@@ -27,7 +27,7 @@ noncomputable def lamT (r : ℝ) : ℝ := min 1 (4 * r)
 lemma up_block (x : ℤ → ℝ) {m n : ℤ} (h0 : 4 * n ≤ m) (h1 : m ≤ 4 * n + 3) : upNearest x m = x n := by
   unfold upNearest; congr 1; omega
 
-/-- **Prop. 3 (centred down-sampling).** -/
+/-- **Prop. 4 (centred down-sampling).** -/
 theorem ogwm_centred (x : ℤ → ℝ) {r : ℝ} (h0 : 0 ≤ r) (h1 : r < 1) (n : ℤ) :
     ogwm (3 / 2) x r n = (1 - lamC r) * x n + lamC r * x (n - 1) := by
   unfold ogwm sampleLin
@@ -64,7 +64,7 @@ theorem ogwm_centred (x : ℤ → ℝ) {r : ℝ} (h0 : 0 ≤ r) (h1 : r < 1) (n 
         rw [heq] at this ⊢; push_cast at this ⊢; linarith
       rw [hq0]; ring
 
-/-- **Prop. 3 (torch's top-left down-sampling, the released code).** -/
+/-- **Prop. 4 (torch's top-left down-sampling, the released code).** -/
 theorem ogwm_torch (x : ℤ → ℝ) {r : ℝ} (h0 : 0 ≤ r) (h1 : r < 1) (n : ℤ) :
     ogwm 0 x r n = (1 - lamT r) * x n + lamT r * x (n - 1) := by
   unfold ogwm sampleLin

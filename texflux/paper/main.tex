@@ -1,6 +1,7 @@
-% TexFlux -- ICCV author kit (iccv.sty, ICCV 2025 release). For an anonymous submission use \usepackage[review]{iccv}.
+% TexFlux -- ICCV author kit (iccv.sty, ICCV 2025 release), REVIEW layout with author names shown (preprint; not accepted).
 \documentclass[10pt,twocolumn,letterpaper]{article}
-\usepackage[pagenumbers]{iccv}
+\usepackage[review]{iccv}  % review layout (line numbers, review header)
+\toggletrue{iccvfinal}  % ...but print the author block instead of "Anonymous submission"
 \usepackage{graphicx,amsmath,amssymb,amsthm,mathtools,booktabs,microtype,xcolor,bm}
 \definecolor{iccvblue}{rgb}{0.21,0.49,0.74}
 \usepackage[pagebackref,breaklinks,colorlinks,allcolors=iccvblue]{hyperref}
@@ -21,7 +22,9 @@
 \input{numbers}
 
 \title{TexFlux: Understanding the Benefits and Limits of Temporal Propagation\\in Generative Video Super-Resolution}
-\author{Anonymous Authors}
+\author{Guofu Tang\qquad Jiaxing Lai\\
+The Hong Kong University of Science and Technology (Guangzhou)\\
+{\tt\small \{gtang794, jlai822\}@connect.hkust-gz.edu.cn}}
 
 \begin{document}
 \maketitle
@@ -245,13 +248,15 @@ If $\nu_t$ has zero mean, the error to the truth is
 against $|b|^2+C(0)$ without propagation.
 \begin{enumerate}
 \item With exact transport, propagation never increases this error.
-\item Consider a single frequency with real transport amplitude $h\le1$, bias $b=\beta g+b_\perp$ with $b_\perp\perp g$, variance $\sigma^2$
-  and lag-one correlation $\rho$, and let
+\item Consider a single frequency with real transport amplitude $h\le1$ acting on the coherent texture, bias $b=\beta g+b_\perp$ with
+  $b_\perp\perp g$, and AR(1) random texture with variance $\sigma^2$ and lag-one correlation $\rho$ whose kept energy follows the
+  exact-transport law \eqref{eq:ar1}, and let
   \begin{equation}\label{eq:benefit}
     \Lambda = (1-h)\,\bigl(\beta(1+\beta)\,|g|^2+|b_\perp|^2\bigr) + (1-\rho)\,\sigma^2 .
   \end{equation}
   If $\Lambda>0$, every sufficiently small weight $a>0$ lowers the error; if $\Lambda<0$, every sufficiently small weight raises it. The
-  bracket equals $\Re\langle b,\,g+b\rangle$, and $\Lambda<0$ requires $-1<\beta<0$.
+  bracket equals $\Re\langle b,\,g+b\rangle$, and $\Lambda<0$ requires $-1<\beta<0$. (If the transport also attenuated the random
+  texture by $h$, the last term would read $(1-h\rho)\,\sigma^2$.)
 \end{enumerate}
 \end{proposition}
 The criterion is local. With $g=b=1$, $h=0.5$ and no random texture, $\Lambda>0$, and the error $(2R(a)-1)^2$ vanishes at $a=2/3$ and
@@ -305,7 +310,7 @@ the library. The first-moment defect explains it: up to 0.048\,px per step for K
 order 2, and the moment-corrected cubic and Lanczos kernels converge at order 1, although they still amplify slightly ($q$ up to 1.03).
 
 \textbf{E8, when propagation helps fidelity.} On the same sequences the closed form of Prop.~\ref{prop:benefit} predicts the error to the
-truth within 0.7\% for every weight (Fig.~\ref{fig:phase}). Luma PSNR is 24.24\,dB without propagation and 25.13\,dB with the best single
+truth within 0.7\% for every weight (Fig.~\ref{fig:phase}). Luma PSNR is 24.24\,dB without propagation and 25.12\,dB with the best single
 weight ($a=0.8$). A per-frequency weight chosen with knowledge of $g$ and $b$ reaches 26.00\,dB, while the same rule computed from the
 observations alone (assuming $b=0$) gives 25.10\,dB. At high frequencies the generator's stable texture has little component along the
 truth ($\beta=-0.66$ to $-0.98$), so the ideal weight is large there (0.9--0.95) and small at low frequencies (0--0.5): the headroom
@@ -391,7 +396,8 @@ to 0.114 and tLPIPS and tOF worsen. A model with strong temporal modelling shoul
 \subsection{Cost and qualitative results}\label{sec:exp-cost}
 On one RTX~A6000, per 720p frame, limited BFECC takes 2.4\,ms on the GPU (76\,MiB, about 0.1\,GFLOPs; bilinear 0.36\,ms; the released OGWM,
 which warps the full $4\times$ grid, 3.3\,ms and 450\,MiB), the Real-ESRGAN generator 175\,ms (2.1\,TFLOPs), the EDVR restorer 324\,ms
-(5.0\,TFLOPs), and DGAF-VSR about 292\,TFLOPs, 17--22\,s and 12.9\,GiB. DIS flow on the CPU (113\,ms) dominates the propagation.
+(5.0\,TFLOPs), and DGAF-VSR about 292\,TFLOPs, 17--22\,s and 12.9\,GiB. DIS flow in both directions with the occlusion check, timed separately on a 16-thread desktop CPU, takes
+113\,ms and dominates the propagation.
 Fig.~\ref{fig:qual} shows a typical scene: bilinear smooths the generator's high band away, BFECC and Lanczos keep more of it, and none
 recovers the ground truth's texture at this degradation.
 

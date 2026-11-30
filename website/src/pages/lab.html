@@ -1,0 +1,159 @@
+<!-- {
+  "title": "Interactive Research Lab — TexFlux",
+  "description": "Numerical transport sandbox, Fourier analysis of interpolation kernels, measured convergence orders, temporal statistics and out-of-sample prediction, the propagation-benefit phase diagram and a non-identifiability demonstration.",
+  "toc": [["lab-intro","About the lab"],["transport","Transport laboratory"],["fourier","Fourier laboratory"],["moments","Moment defect"],["convergence","Convergence paradox"],["temporal","Temporal statistics"],["e9","Out-of-sample (E9)"],["phase","Benefit phase diagram"],["nullspace","Non-identifiability"]]
+} -->
+<section class="hero" id="lab-intro" style="padding-bottom:1rem">
+  <p class="kicker">Interactive Research Lab</p>
+  <h1 style="font-size:clamp(2rem,1.3rem+2.6vw,3.2rem)">Change the parameters, watch the mathematics.</h1>
+  <p class="lede prose">Every instrument on this page computes the paper's operators and closed forms directly in your browser. The
+  numerical engine is regression-tested against the paper's float64 reference results (moment defects, convergence errors, E1 responses)
+  and against the Lean model of Proposition 6.</p>
+  <div class="prose">
+    <p class="small"><span class="tag theory">theory</span> closed forms from the paper ·
+    <span class="tag sim">simulation</span> educational simulations with fixed seeds, <em>not</em> new evidence ·
+    <span class="tag empirical">empirical</span> measured results read from the repository.</p>
+  </div>
+</section>
+
+<section class="section" id="transport">
+  <p class="kicker"><span class="num">01</span>Transport laboratory <span class="tag sim">simulation</span></p>
+  <div class="section-head">
+    <h2>Transport a texture, step by step</h2>
+    <p>A texture on a periodic grid is moved by a constant sub-pixel velocity. Each operator really interpolates; no blur filter is used to
+    imitate anything. With weight \(a=1\) this is pure repeated transport. With \(a&lt;1\) it is the recursion of Eq. (1), whose input
+    each step is the exactly translated texture (optionally with fresh random texture). The reference is the exact Fourier shift.</p>
+  </div>
+  <div class="lab" data-module="lab-transport" data-patch="media/patch_120.png">
+    <div class="lab-head"><h3>Numerical transport sandbox</h3><span class="small muted">periodic grid · separable kernels · deterministic</span></div>
+    <div class="lab-body"><div class="controls"></div><div class="lab-main"><p class="loading">Loading…</p></div></div>
+    <div class="lab-foot">Limiter: 3×3 min–max of the previous state at the departure point (as in <code>texflux/eptp/transports_more.py</code>).
+    Positions are exact floats; OpenCV quantises sub-pixel positions to 1/32 px.</div>
+  </div>
+</section>
+
+<section class="section" id="fourier">
+  <p class="kicker"><span class="num">02</span>Fourier laboratory <span class="tag theory">theory</span></p>
+  <div class="section-head">
+    <h2>Every kernel is a complex number per frequency</h2>
+    <p>For a uniform translation by \(\delta\) pixels, an interpolator with taps \(w_k(\delta)\) has the response
+    \(H_\delta(\omega)=\sum_k w_k(\delta)e^{-i\omega k}\). Relative to the exact shift, \(\Hr(\omega)=H_\delta(\omega)e^{i\omega\delta}=q\,e^{i\phi}\).
+    The amplitude \(q\) says how much texture survives one step; the phase \(\phi\) says how far it moved in the wrong place.
+    Hover a plot to read the values at one frequency; the same frequency is marked in every panel.</p>
+  </div>
+  <div class="lab" data-module="lab-fourier">
+    <div class="lab-head"><h3>Kernel response explorer</h3><span class="small muted">Lemma 1 · Propositions 1–3</span></div>
+    <div class="lab-body"><div class="controls"></div><div class="lab-main"><p class="loading">Loading…</p></div></div>
+  </div>
+</section>
+
+<section class="section" id="moments">
+  <p class="kicker"><span class="num">03</span>Moment defect <span class="tag theory">theory</span></p>
+  <div class="section-head">
+    <h2>Why sharp kernels can fail to converge</h2>
+    <p>A transport step moves content by its first moment \(M_1=\sum_k k\,w_k\). If \(M_1\neq\delta\), every step adds a small position
+    error \(e=M_1-\delta\). Refining the grid at a fixed CFL number \(c\) multiplies the number of steps exactly as it shrinks the pixel,
+    so the drift \(De/c\) stays put: the scheme is <strong>consistent only if</strong> \(M_0=1\) and \(M_1=\delta\).</p>
+    <ul class="clean small">
+      <li><b>Consistency</b>: the one-step error vanishes as the grid is refined. It fails for OpenCV cubic and Lanczos-4.</li>
+      <li><b>Stability</b>: errors do not grow without bound. Here \(\sum|w_k|\le 1.375\) and \(q\) slightly above 1 are the warning signs.</li>
+      <li><b>Convergence</b> needs both. The moment correction restores consistency (order 1), but the corrected kernels still amplify
+      slightly (\(q\) up to 1.03), so <strong>it does not guarantee stability</strong>.</li>
+    </ul>
+  </div>
+  <div class="lab" data-module="lab-moments">
+    <div class="lab-head"><h3>Requested vs effective displacement</h3><span class="small muted">Proposition 1, items 1–3</span></div>
+    <div class="lab-body"><div class="controls"></div><div class="lab-main"><p class="loading">Loading…</p></div></div>
+  </div>
+</section>
+
+<section class="section" id="convergence">
+  <p class="kicker"><span class="num">04</span>The convergence paradox <span class="tag empirical">empirical</span></p>
+  <div class="section-head">
+    <h2>Sharper kernels, zero order of accuracy</h2>
+    <p>A smooth periodic field is translated at fixed CFL while the grid is refined (E7: 2-D, OpenCV remap; E7b: 1-D float64 reference
+    kernels). Bilinear is first order, limited BFECC and MacCormack second order. OpenCV's cubic and Lanczos-4 level off: refining the
+    grid does not reduce their error. Float64 reference kernels reproduce the OpenCV errors exactly, so this is a property of the kernels,
+    not of the library.</p>
+  </div>
+  <div class="lab" data-module="lab-convergence">
+    <div class="lab-head"><h3>Measured error vs grid size</h3><span class="small muted">texflux/results/theory/convergence_order.json · moments.json</span></div>
+    <div class="lab-body no-side"><div class="lab-main"><p class="loading">Loading…</p></div></div>
+  </div>
+</section>
+
+<section class="section" id="temporal">
+  <p class="kicker"><span class="num">05</span>Temporal statistics <span class="tag sim">simulation</span> <span class="tag theory">theory</span></p>
+  <div class="section-head">
+    <h2>Correlated hallucination is hard to average away</h2>
+    <p>Per frequency, in scene-aligned coordinates, the generated texture is modelled as \(x_t = g + b + n_t\): true texture \(g\),
+    persistent generator bias \(b\) and random texture \(n_t\) with autocovariance \(C(d)\). The recursion keeps the coherent part
+    \(g+b\) with gain \(R\) and the random part with energy</p>
+    <div class="eq">\[ \E|\nu_t|^2 = \frac{(1-a)^2}{1-|x|^2}\Bigl[\,C(0)+2\Re\sum_{d\ge1}C(d)\,\bar x^{\,d}\Bigr],\qquad x=a\Hr . \]<span class="eq-tag">(16)</span></div>
+    <p>The simulation draws one realisation with a fixed seed and compares its sample statistics with this closed form.</p>
+  </div>
+  <div class="lab" data-module="lab-temporal">
+    <div class="lab-head"><h3>Stochastic texture explorer</h3><span class="small muted">single frequency · real transport amplitude h</span></div>
+    <div class="lab-body"><div class="controls"></div><div class="lab-main"><p class="loading">Loading…</p></div></div>
+  </div>
+</section>
+
+<section class="section" id="e9">
+  <p class="kicker"><span class="num">06</span>Out-of-sample prediction (E9) <span class="tag empirical">empirical</span> <span class="tag posthoc">post hoc</span></p>
+  <div class="section-head">
+    <h2>Fitted on frames 100–199, predicted on 200–399</h2>
+    <p>On 400 frames of official Real-ESRGAN output for a translating REDS4 region, the texture statistics are estimated on frames 100–199
+    and used to predict the kept incoherent energy (Eq. 16) and the temporal error (Eq. 21) on frames 200–399, over 144 cells (two
+    velocities, three transports, three weights, eight bands). Transfer uses statistics from the other velocity. This is a temporal hold-out
+    on the same sequences, not a cross-dataset validation.</p>
+  </div>
+  <div class="lab" data-module="lab-e9">
+    <div class="lab-head"><h3>Relative prediction error by model</h3><span class="small muted">texflux/results/longseq/E9_oos.json</span></div>
+    <div class="lab-body no-side"><div class="lab-main"><p class="loading">Loading…</p></div></div>
+  </div>
+</section>
+
+<section class="section" id="phase">
+  <p class="kicker"><span class="num">07</span>Propagation benefit phase diagram <span class="tag theory">theory</span></p>
+  <div class="section-head">
+    <h2>When does propagation help fidelity?</h2>
+    <p>Single frequency, real transport amplitude \(h\le1\), bias \(b=\beta g+b_\perp\) with \(b_\perp\perp g\) (\(|g|=G,\ |b_\perp|=P\)), random texture with
+    variance \(\sigma^2\) and lag-one correlation \(\rho\). The error to the truth at weight \(a\) is exactly the closed form proved in
+    Lean (<a href="proofs.html#benefitF_deriv">benefitF</a>):</p>
+    <div class="eq">\[ \begin{aligned} \E|s-g|^2(a) &= \bigl((R-1+R\beta)G\bigr)^2 + (RP)^2 \\ &\quad + \sigma^2\,\frac{(1-a)(1+a\rho)}{(1+a)(1-a\rho)},\qquad R=\frac{1-a}{1-ah}. \end{aligned} \]</div>
+    <p>Its slope at \(a=0\) is \(-2\Lambda\), with \(\Lambda=(1-h)\bigl(\beta(1+\beta)G^2+P^2\bigr)+(1-\rho)\sigma^2\) (Proposition 6).
+    The map shows the <strong>actual</strong> change in error at the chosen weight, not just the sign of \(\Lambda\); the line marks
+    \(\Lambda=0\), where the local criterion switches.</p>
+    <div class="callout caveat">
+      <p class="callout-title">Read the model's assumptions</p>
+      <p>As in the formal model, the transport amplitude \(h\) acts on the coherent texture, and the random texture follows the
+      exact-transport AR(1) law (Eq. 17). Proposition 6 is a <strong>local</strong> criterion: \(\Lambda&gt;0\) guarantees that small
+      weights help, not that every weight does. Press <em>Counterexample</em> to see the error vanish at \(a=2/3\) and grow again.</p>
+    </div>
+  </div>
+  <div class="lab" data-module="lab-phase" data-e8="data/e8.json">
+    <div class="lab-head"><h3>Benefit map and error curve</h3><span class="small muted">Proposition 6 · E8 band summaries overlaid</span></div>
+    <div class="lab-body"><div class="controls"></div><div class="lab-main"><p class="loading">Loading…</p></div></div>
+  </div>
+</section>
+
+<section class="section" id="nullspace">
+  <p class="kicker"><span class="num">08</span>Non-identifiability <span class="tag theory">theory</span> <span class="tag sim">simulation</span></p>
+  <div class="section-head">
+    <h2>Two different scenes, identical observations</h2>
+    <p>A 1-D scene of 64 samples is observed through a periodic Gaussian blur followed by \(s\times\) sub-sampling, possibly in several frames
+    with different sub-pixel offsets. Any \(u\) in the joint null space (\(D_t u=0\) for all \(t\)) makes \(g\) and \(g+u\)
+    indistinguishable, so every estimate \(y\) built from the observations obeys Theorem 1:</p>
+    <div class="eq">\[ \max\bigl(\|y-g\|^2,\ \|y-(g+u)\|^2\bigr) \;\ge\; \tfrac14\|u\|^2 . \]<span class="eq-tag">(24)</span></div>
+    <p>The construction is deterministic: \(u\) is the eigenvector of \(\sum_t D_t^\top D_t\) with the smallest eigenvalue. Adding frames
+    with new sub-pixel offsets can shrink the null space. When it becomes empty, the closest pair of scenes still differs in the observations
+    by only \(\sqrt{\lambda_{\min}}\,\|u\|\), which noise can hide. More frames do not always remove the ambiguity.</p>
+  </div>
+  <div class="lab" data-module="lab-nullspace">
+    <div class="lab-head"><h3>Indistinguishable scenes</h3><span class="small muted">Theorem 1 · stacked observation operator</span></div>
+    <div class="lab-body"><div class="controls"></div><div class="lab-main"><p class="loading">Loading…</p></div></div>
+  </div>
+  <p class="small muted prose">This is a general reconstruction lower bound. The paper uses it to argue that the ideal per-frequency
+  propagation weight is not identifiable in the band every degradation suppresses; it does not state a separate propagation-specific regret
+  bound.</p>
+</section>

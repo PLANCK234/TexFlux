@@ -1,0 +1,26 @@
+{
+  "name": "texflux-website",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Research website for TexFlux (static, GitHub Pages)",
+  "type": "module",
+  "scripts": {
+    "data": "python scripts/extract_data.py && node scripts/extract_lean.mjs data-src/lean_audit.txt",
+    "media": "python scripts/make_media.py E:/data/val6 public/media",
+    "validate": "node scripts/validate_data.mjs",
+    "build": "node scripts/build.mjs && node scripts/verify_claims.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "e2e": "node tests/e2e/run.mjs",
+    "serve": "node scripts/serve.mjs dist 4173",
+    "check": "npm run validate && npm test && npm run build && npm run e2e"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.3.0",
+    "@fontsource-variable/source-serif-4": "5.3.1",
+    "@fontsource/jetbrains-mono": "5.3.0",
+    "katex": "0.16.47"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}

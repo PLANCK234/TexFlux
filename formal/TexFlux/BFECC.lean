@@ -1,5 +1,5 @@
 /-
-TexFlux — Proposition 2 (BFECC under uniform translation), corrected version.
+TexFlux — Proposition 3 (BFECC under uniform translation), corrected version.
 
 Paper statement (corrected after review):
   * the BFECC multiplier is  B = H (3 - |H|^2) / 2;

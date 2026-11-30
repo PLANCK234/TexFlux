@@ -1,5 +1,5 @@
 /-
-TexFlux — Proposition 1 (recursive steady state), its general amplitude/phase form, and the joint spatio-temporal response.
+TexFlux — Proposition 2 (recursive steady state), its general amplitude/phase form, and the joint spatio-temporal response.
 
 Per spatial frequency (uniform translation, periodic grid) the recursion s_t = (1-a) x_t + a T s_{t-1} acts on the response
 relative to the exact translation as  r_{t+1} = (1-a) + z r_t,  r_0 = 1,  z = a Ĥ(ω).
@@ -15,7 +15,7 @@ noncomputable def resp (a z : ℂ) : ℕ → ℂ
   | 0 => 1
   | t + 1 => (1 - a) + z * resp a z t
 
-/-- **Prop. 1, finite t:** r_t = (1-a) Σ_{k<t} z^k + z^t. -/
+/-- **Prop. 2, finite t:** r_t = (1-a) Σ_{k<t} z^k + z^t. -/
 theorem resp_eq (a z : ℂ) (t : ℕ) : resp a z t = (1 - a) * ∑ k ∈ Finset.range t, z ^ k + z ^ t := by
   induction t with
   | zero => simp [resp]
@@ -29,7 +29,7 @@ theorem resp_eq (a z : ℂ) (t : ℕ) : resp a z t = (1 - a) * ∑ k ∈ Finset.
     congr 1
     rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ => by ring
 
-/-- **Prop. 1, steady state:** for |z| < 1, r_t → R = (1-a)/(1-z). -/
+/-- **Prop. 2, steady state:** for |z| < 1, r_t → R = (1-a)/(1-z). -/
 theorem resp_tendsto (a z : ℂ) (hz : ‖z‖ < 1) :
     Tendsto (resp a z) atTop (𝓝 ((1 - a) / (1 - z))) := by
   have hs : Tendsto (fun t => ∑ k ∈ Finset.range t, z ^ k) atTop (𝓝 (1 - z)⁻¹) :=
