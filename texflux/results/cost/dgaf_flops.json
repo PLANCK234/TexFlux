@@ -1,0 +1,12 @@
+{
+ "GFLOPs_per_frame_per_step": 5495.037558784003,
+ "GFLOPs_per_frame_fixed": 17324.344711167996,
+ "GFLOPs_per_frame_50_steps": 292076.2226503681,
+ "input": "180x320 LR -> 720x1280",
+ "params_M": {
+  "unet": 472.37402,
+  "dgafnet": 277.052416,
+  "vae": 55.325927,
+  "text_encoder": 340.38784
+ }
+}

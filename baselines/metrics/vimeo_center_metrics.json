@@ -1,0 +1,26 @@
+{
+  "target": "<DATA_ROOT>/vimeo90k_test/target/00001/0266/im4.png",
+  "target_frame": "im4",
+  "output_frame_index": 4,
+  "crop_pixels_per_edge": 4,
+  "color_space": "RGB channel average",
+  "psnr_infinity": "null",
+  "methods": {
+    "Bicubic": {
+      "psnr_db": 29.09091118902267,
+      "ssim": 0.8884614656149273
+    },
+    "Lanczos": {
+      "psnr_db": 29.29778850361445,
+      "ssim": 0.8914036625661845
+    },
+    "Temporal": {
+      "psnr_db": 28.771386090789722,
+      "ssim": 0.8822433569826749
+    },
+    "EDSR": {
+      "psnr_db": 32.43359977967473,
+      "ssim": 0.9307819406171691
+    }
+  }
+}

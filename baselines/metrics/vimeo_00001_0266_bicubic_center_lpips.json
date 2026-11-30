@@ -1,0 +1,54 @@
+{
+  "protocol": {
+    "pairing": "lexically sorted position within each clip; verify frame correspondence",
+    "lpips_backbone": "alex",
+    "lpips_version": "0.1",
+    "color": "RGB",
+    "lpips_input_range": "[-1,1]",
+    "temporal_metric": "100 * abs(LPIPS(GT[t-1],GT[t]) - LPIPS(SR[t-1],SR[t]))",
+    "crop": "4 pixels each side",
+    "skip_ends": 0,
+    "device": "cuda",
+    "fid_feature": "torchmetrics torch-fidelity Inception v3, 2048",
+    "fid_sample_count_per_distribution": null,
+    "fid_warning": null,
+    "versions": {
+      "torch": "2.11.0+cu128",
+      "torchvision": "0.26.0+cu128",
+      "lpips": "0.1.4",
+      "torchmetrics": "1.9.0",
+      "torch-fidelity": "0.4.0"
+    }
+  },
+  "aggregate": {
+    "clips": 1,
+    "frames": 1,
+    "lpips_frame_weighted_mean": 0.3321566581726074,
+    "tlp100_pair_weighted_mean": null,
+    "fid_pooled": null
+  },
+  "clips": [
+    {
+      "sr_dir": "figure_inputs/vimeo_bicubic",
+      "gt_dir": "figure_inputs/vimeo_gt",
+      "frames": 1,
+      "first_sr": "im4.png",
+      "first_gt": "im4.png",
+      "last_sr": "im4.png",
+      "last_gt": "im4.png",
+      "original_hw": [
+        256,
+        448
+      ],
+      "crop_bounds_top_left_bottom_right": [
+        4,
+        4,
+        252,
+        444
+      ],
+      "lpips_mean": 0.3321566581726074,
+      "tlp100_mean": null,
+      "temporal_pairs": 0
+    }
+  ]
+}

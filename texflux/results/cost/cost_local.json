@@ -1,0 +1,92 @@
+{
+ "gpu": "NVIDIA GeForce RTX 5060",
+ "cpu_threads": 16,
+ "transports": {
+  "640x336": {
+   "cpu_ms": {
+    "DIS flow x2 + occlusion": 25.420800026040524,
+    "L": 1.0736499971244484,
+    "C": 1.2260999938007444,
+    "LZ": 3.8099500234238803,
+    "B": 10.786799975903705,
+    "BC": 11.452300008386374,
+    "OGWM (sampled, ours)": 16.698499995982274,
+    "blend (1-a)x + a T(s)": 1.6541500226594508
+   },
+   "gpu_ms": {
+    "L": 0.2263000060338527,
+    "B": 1.098350010579452,
+    "OGWM (as released, full 4x grid)": 1.2627500400412828
+   },
+   "gpu_peak_MiB": {
+    "L": 4.2109375,
+    "B": 19.6875,
+    "OGWM (as released, full 4x grid)": 106.25
+   }
+  },
+  "1280x720": {
+   "cpu_ms": {
+    "DIS flow x2 + occlusion": 113.1296000094153,
+    "L": 5.805099994176999,
+    "C": 7.079000002704561,
+    "LZ": 10.376299993367866,
+    "B": 54.23814998357557,
+    "BC": 58.18364999140613,
+    "OGWM (sampled, ours)": 73.70170002104715,
+    "blend (1-a)x + a T(s)": 8.157300006132573
+   },
+   "gpu_ms": {
+    "L": 0.3405500028748065,
+    "B": 2.197449968662113,
+    "OGWM (as released, full 4x grid)": 6.56425001216121
+   },
+   "gpu_peak_MiB": {
+    "L": 17.578125,
+    "B": 85.28125,
+    "OGWM (as released, full 4x grid)": 450.0
+   }
+  }
+ },
+ "networks": {
+  "640x336": {
+   "EDVR-V restorer (7 LR frames -> 1 HR)": {
+    "GFLOPs": 1161.0697728,
+    "ms": 112.26969998097047,
+    "peak_GiB": 0.6054797172546387,
+    "params_M": 20.699363
+   },
+   "RRDB generator (RDG, on re-degraded LR)": {
+    "GFLOPs": 481.87367424,
+    "ms": 67.16699997195974,
+    "peak_GiB": 0.4539666175842285,
+    "params_M": 16.697987
+   },
+   "Real-ESRGAN x4plus (official)": {
+    "GFLOPs": 481.87367424,
+    "ms": 67.14060000376776,
+    "peak_GiB": 0.4539666175842285,
+    "params_M": 16.697987
+   }
+  },
+  "1280x720": {
+   "EDVR-V restorer (7 LR frames -> 1 HR)": {
+    "GFLOPs": 4976.013312,
+    "ms": 526.3045000028796,
+    "peak_GiB": 1.8204345703125,
+    "params_M": 20.699363
+   },
+   "RRDB generator (RDG, on re-degraded LR)": {
+    "GFLOPs": 2065.1728896,
+    "ms": 319.57629998214543,
+    "peak_GiB": 1.1720285415649414,
+    "params_M": 16.697987
+   },
+   "Real-ESRGAN x4plus (official)": {
+    "GFLOPs": 2065.1728896,
+    "ms": 323.3329000067897,
+    "peak_GiB": 1.1720285415649414,
+    "params_M": 16.697987
+   }
+  }
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "n_cells": 144,
+ "Q1": {
+  "frac_ar1_better": 1.0,
+  "PASS": true
+ },
+ "Q2": {
+  "median_err_ar1": 0.0349291189913965,
+  "median_err_iid": 0.40308501332465324,
+  "PASS": true
+ },
+ "Q3": {
+  "min_energy_explained_linear": 0.9997125141876717,
+  "PASS": true
+ }
+}

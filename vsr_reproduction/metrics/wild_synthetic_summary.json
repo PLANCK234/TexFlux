@@ -1,0 +1,464 @@
+{
+ "dataset": "wild-synthetic-x4",
+ "lr_root": "~/work/edvr/results/wild/lr_bi",
+ "gt_root": "~/work/edvr/results/wild/hr",
+ "protocol": {
+  "part1": "RGB, 4 px crop per edge, PSNR peak 255, skimage SSIM (7x7 uniform, sample covariance)",
+  "basicsr_rgb": "BasicSR calculate_psnr/ssim, crop_border 0, RGB, 11x11 Gaussian sigma 1.5 SSIM (EDVR REDS4 protocol)",
+  "basicsr_y": "Same on BT.601 Y channel (EDVR Vimeo90K-T/Vid4 protocol)",
+  "lpips": "AlexNet LPIPS v0.1, RGB [-1,1], 4 px crop, frame mean",
+  "tlp100": "100*|LPIPS(GT[t-1],GT[t]) - LPIPS(SR[t-1],SR[t])|, pair mean, no cross-clip pairs",
+  "fid": "torchmetrics 2048-d Inception, all frames pooled, 4 px crop, float64",
+  "aggregation": "per-clip frame mean, then mean over clips",
+  "seconds_per_frame": "wall time of producing each SR frame incl. host-device copies; excludes I/O and metrics; shared GPU",
+  "edvr_configs": {
+   "edvr_reds": {
+    "num_feat": 128,
+    "num_frame": 5,
+    "deformable_groups": 8,
+    "num_extract_block": 5,
+    "num_reconstruct_block": 40,
+    "with_tsa": true
+   },
+   "edvr_vimeo": {
+    "num_feat": 128,
+    "num_frame": 7,
+    "deformable_groups": 8,
+    "num_extract_block": 5,
+    "num_reconstruct_block": 40,
+    "with_tsa": true
+   }
+  },
+  "versions": {
+   "torch": "2.11.0+cu128",
+   "torchvision": "0.26.0+cu128",
+   "lpips": "0.1.4",
+   "torchmetrics": "1.9.0",
+   "opencv-python-headless": "5.0.0.93",
+   "numpy": "2.5.4"
+  },
+  "gpu": "NVIDIA RTX A6000"
+ },
+ "clips": [
+  "day",
+  "night"
+ ],
+ "methods": {
+  "bicubic": {
+   "description": "Part 1: OpenCV bicubic x4",
+   "mean_over_clips": {
+    "part1_psnr_db": 32.44642639725487,
+    "part1_ssim": 0.9091813677569034,
+    "basicsr_rgb_psnr_db": 32.462798251284504,
+    "basicsr_rgb_ssim": 0.9104906171741044,
+    "basicsr_y_psnr_db": 33.93435393022946,
+    "basicsr_y_ssim": 0.9254006226137004,
+    "lpips": 0.1889672631278914,
+    "tlp100": 0.6061992303681805,
+    "tlp100_signed": -0.6053936817491603,
+    "tof": null,
+    "warp_error": null,
+    "seconds_per_frame": 0.006742043809786643
+   },
+   "fid": 5.917706973121852,
+   "per_clip": {
+    "day": {
+     "part1_psnr_db": 31.592973096975754,
+     "part1_ssim": 0.8855950432642027,
+     "basicsr_rgb_psnr_db": 31.616935050094593,
+     "basicsr_rgb_ssim": 0.88722848310122,
+     "basicsr_y_psnr_db": 32.99670743275851,
+     "basicsr_y_ssim": 0.9037546578221861,
+     "lpips": 0.2229123972853025,
+     "tlp100": 0.6936318200080808,
+     "tlp100_signed": -0.6920663641168453,
+     "tof": null,
+     "warp_error": null,
+     "frames": 300,
+     "temporal_pairs": 299,
+     "method_seconds": 2.268806873355061
+    },
+    "night": {
+     "part1_psnr_db": 33.29987969753399,
+     "part1_ssim": 0.932767692249604,
+     "basicsr_rgb_psnr_db": 33.30866145247442,
+     "basicsr_rgb_ssim": 0.9337527512469888,
+     "basicsr_y_psnr_db": 34.872000427700414,
+     "basicsr_y_ssim": 0.9470465874052147,
+     "lpips": 0.1550221289704803,
+     "tlp100": 0.5187666407282803,
+     "tlp100_signed": -0.5187209993814753,
+     "tof": null,
+     "warp_error": null,
+     "frames": 284,
+     "temporal_pairs": 283,
+     "method_seconds": 1.6685467115603387
+    }
+   }
+  },
+  "lanczos": {
+   "description": "Part 1: OpenCV Lanczos4 x4",
+   "mean_over_clips": {
+    "part1_psnr_db": 32.707105391212636,
+    "part1_ssim": 0.9125989540390431,
+    "basicsr_rgb_psnr_db": 32.72336008536819,
+    "basicsr_rgb_ssim": 0.913363767508617,
+    "basicsr_y_psnr_db": 34.20202543736908,
+    "basicsr_y_ssim": 0.9280230950608191,
+    "lpips": 0.18487705915711578,
+    "tlp100": 0.5800262287370841,
+    "tlp100_signed": -0.5783511469966398,
+    "tof": null,
+    "warp_error": null,
+    "seconds_per_frame": 0.023000422569329864
+   },
+   "fid": 3.0905149667147924,
+   "per_clip": {
+    "day": {
+     "part1_psnr_db": 31.92545121757894,
+     "part1_ssim": 0.8910447321619095,
+     "basicsr_rgb_psnr_db": 31.94918753317442,
+     "basicsr_rgb_ssim": 0.8918954851830521,
+     "basicsr_y_psnr_db": 33.331925046837526,
+     "basicsr_y_ssim": 0.9080036996602397,
+     "lpips": 0.2183635519941648,
+     "tlp100": 0.6779620169765506,
+     "tlp100_signed": -0.6753420579012789,
+     "tof": null,
+     "warp_error": null,
+     "frames": 300,
+     "temporal_pairs": 299,
+     "method_seconds": 7.671872208826244
+    },
+    "night": {
+     "part1_psnr_db": 33.48875956484633,
+     "part1_ssim": 0.9341531759161766,
+     "basicsr_rgb_psnr_db": 33.49753263756197,
+     "basicsr_rgb_ssim": 0.9348320498341821,
+     "basicsr_y_psnr_db": 35.072125827900635,
+     "basicsr_y_ssim": 0.9480424904613985,
+     "lpips": 0.15139056632006673,
+     "tlp100": 0.4820904404976176,
+     "tlp100_signed": -0.4813602360920008,
+     "tof": null,
+     "warp_error": null,
+     "frames": 284,
+     "temporal_pairs": 283,
+     "method_seconds": 5.760374571662396
+    }
+   }
+  },
+  "temporal": {
+   "description": "Part 1: bicubic then [1,2,1]/4 neighbour average, replicated ends, no motion compensation",
+   "mean_over_clips": {
+    "part1_psnr_db": 30.926191773865433,
+    "part1_ssim": 0.8893062878911985,
+    "basicsr_rgb_psnr_db": 30.941016327670887,
+    "basicsr_rgb_ssim": 0.8942831511486841,
+    "basicsr_y_psnr_db": 32.37682884255999,
+    "basicsr_y_ssim": 0.9118012986179533,
+    "lpips": 0.2236932326968707,
+    "tlp100": 2.42975478976346,
+    "tlp100_signed": -0.8238694265486667,
+    "tof": null,
+    "warp_error": null,
+    "seconds_per_frame": 0.12259384769107509
+   },
+   "fid": 11.40769562714111,
+   "per_clip": {
+    "day": {
+     "part1_psnr_db": 30.043051609683317,
+     "part1_ssim": 0.8569219045367341,
+     "basicsr_rgb_psnr_db": 30.06619456579817,
+     "basicsr_rgb_ssim": 0.8639124567912599,
+     "basicsr_y_psnr_db": 31.44290672605297,
+     "basicsr_y_ssim": 0.8839353458444307,
+     "lpips": 0.2716283257305622,
+     "tlp100": 2.0992172403353733,
+     "tlp100_signed": -0.6134050618798743,
+     "tof": null,
+     "warp_error": null,
+     "frames": 300,
+     "temporal_pairs": 299,
+     "method_seconds": 43.53018253669143
+    },
+    "night": {
+     "part1_psnr_db": 31.809331938047553,
+     "part1_ssim": 0.9216906712456628,
+     "basicsr_rgb_psnr_db": 31.815838089543607,
+     "basicsr_rgb_ssim": 0.9246538455061082,
+     "basicsr_y_psnr_db": 33.310750959067,
+     "basicsr_y_ssim": 0.9396672513914759,
+     "lpips": 0.17575813966317916,
+     "tlp100": 2.7602923391915466,
+     "tlp100_signed": -1.034333791217459,
+     "tof": null,
+     "warp_error": null,
+     "frames": 284,
+     "temporal_pairs": 283,
+     "method_seconds": 28.064624514896423
+    }
+   }
+  },
+  "edsr": {
+   "description": "Part 1: EDSR baseline (16 blocks, 64 ch), DIV2K-trained, frame-wise",
+   "mean_over_clips": {
+    "part1_psnr_db": 35.98616857620007,
+    "part1_ssim": 0.9484838892375835,
+    "basicsr_rgb_psnr_db": 36.006523810040676,
+    "basicsr_rgb_ssim": 0.9476063982886445,
+    "basicsr_y_psnr_db": 37.66334014042248,
+    "basicsr_y_ssim": 0.9588763742528102,
+    "lpips": 0.0873851671586679,
+    "tlp100": 0.40857417847390815,
+    "tlp100_signed": 0.4002006715126679,
+    "tof": null,
+    "warp_error": null,
+    "seconds_per_frame": 0.15402352221769422
+   },
+   "fid": 0.33220193069482207,
+   "per_clip": {
+    "day": {
+     "part1_psnr_db": 35.530632923388914,
+     "part1_ssim": 0.9384212088474374,
+     "basicsr_rgb_psnr_db": 35.55008352538737,
+     "basicsr_rgb_ssim": 0.9367896055878477,
+     "basicsr_y_psnr_db": 36.99580865585414,
+     "basicsr_y_ssim": 0.9482796226915976,
+     "lpips": 0.10376537658274174,
+     "tlp100": 0.6047044938409165,
+     "tlp100_signed": 0.5992590685014497,
+     "tof": null,
+     "warp_error": null,
+     "frames": 300,
+     "temporal_pairs": 299,
+     "method_seconds": 52.635352718643844
+    },
+    "night": {
+     "part1_psnr_db": 36.44170422901122,
+     "part1_ssim": 0.9585465696277298,
+     "basicsr_rgb_psnr_db": 36.46296409469399,
+     "basicsr_rgb_ssim": 0.9584231909894411,
+     "basicsr_y_psnr_db": 38.33087162499082,
+     "basicsr_y_ssim": 0.9694731258140229,
+     "lpips": 0.07100495773459405,
+     "tlp100": 0.21244386310689975,
+     "tlp100_signed": 0.2011422745238861,
+     "tof": null,
+     "warp_error": null,
+     "frames": 284,
+     "temporal_pairs": 283,
+     "method_seconds": 37.314384256489575
+    }
+   }
+  },
+  "edvr_vimeo": {
+   "description": "EDVR-L x4 official Vimeo90K model, 7-frame window, reflection_circle ends",
+   "mean_over_clips": {
+    "part1_psnr_db": 38.64880121396402,
+    "part1_ssim": 0.9698148031957949,
+    "basicsr_rgb_psnr_db": 38.663043040436136,
+    "basicsr_rgb_ssim": 0.9682132773224228,
+    "basicsr_y_psnr_db": 40.72271238521443,
+    "basicsr_y_ssim": 0.9774325218607713,
+    "lpips": 0.04878121194014317,
+    "tlp100": 0.32687691082563897,
+    "tlp100_signed": 0.21991951149705596,
+    "tof": null,
+    "warp_error": null,
+    "seconds_per_frame": 0.803313307803003
+   },
+   "fid": 0.11200802015230238,
+   "per_clip": {
+    "day": {
+     "part1_psnr_db": 38.570957802477174,
+     "part1_ssim": 0.966263090671171,
+     "basicsr_rgb_psnr_db": 38.58601964835445,
+     "basicsr_rgb_ssim": 0.9639027933992238,
+     "basicsr_y_psnr_db": 40.26583120937,
+     "basicsr_y_ssim": 0.9724356697780336,
+     "lpips": 0.05403721706320842,
+     "tlp100": 0.32203891599764206,
+     "tlp100_signed": 0.294776304664299,
+     "tof": null,
+     "warp_error": null,
+     "frames": 300,
+     "temporal_pairs": 299,
+     "method_seconds": 265.19772024825215
+    },
+    "night": {
+     "part1_psnr_db": 38.72664462545087,
+     "part1_ssim": 0.9733665157204188,
+     "basicsr_rgb_psnr_db": 38.740066432517814,
+     "basicsr_rgb_ssim": 0.9725237612456219,
+     "basicsr_y_psnr_db": 41.17959356105886,
+     "basicsr_y_ssim": 0.9824293739435089,
+     "lpips": 0.043525206817077916,
+     "tlp100": 0.3317149056536359,
+     "tlp100_signed": 0.14506271832981296,
+     "tof": null,
+     "warp_error": null,
+     "frames": 284,
+     "temporal_pairs": 283,
+     "method_seconds": 203.9372515087016
+    }
+   }
+  },
+  "edvr_reds": {
+   "description": "EDVR-L x4 official REDS model, 5-frame window, reflection_circle ends",
+   "mean_over_clips": {
+    "part1_psnr_db": 37.3543435583839,
+    "part1_ssim": 0.9633717879579752,
+    "basicsr_rgb_psnr_db": 37.36756629096416,
+    "basicsr_rgb_ssim": 0.9613879934768582,
+    "basicsr_y_psnr_db": 39.12992956459007,
+    "basicsr_y_ssim": 0.9705785078340889,
+    "lpips": 0.06417209995394582,
+    "tlp100": 0.46002653151157336,
+    "tlp100_signed": 0.42510229842110603,
+    "tof": null,
+    "warp_error": null,
+    "seconds_per_frame": 0.8732152003460015
+   },
+   "fid": 0.15950341092107578,
+   "per_clip": {
+    "day": {
+     "part1_psnr_db": 36.75050115988835,
+     "part1_ssim": 0.9572522538121028,
+     "basicsr_rgb_psnr_db": 36.76393257855268,
+     "basicsr_rgb_ssim": 0.954181171331626,
+     "basicsr_y_psnr_db": 38.254958157949794,
+     "basicsr_y_ssim": 0.9630569349585147,
+     "lpips": 0.07423221903542677,
+     "tlp100": 0.5884884435852467,
+     "tlp100_signed": 0.5534890334898245,
+     "tof": null,
+     "warp_error": null,
+     "frames": 300,
+     "temporal_pairs": 299,
+     "method_seconds": 322.18678190233186
+    },
+    "night": {
+     "part1_psnr_db": 37.95818595687945,
+     "part1_ssim": 0.9694913221038476,
+     "basicsr_rgb_psnr_db": 37.97120000337564,
+     "basicsr_rgb_ssim": 0.9685948156220904,
+     "basicsr_y_psnr_db": 40.00490097123034,
+     "basicsr_y_ssim": 0.978100080709663,
+     "lpips": 0.054111980872464854,
+     "tlp100": 0.3315646194379,
+     "tlp100_signed": 0.2967155633523876,
+     "tof": null,
+     "warp_error": null,
+     "frames": 284,
+     "temporal_pairs": 283,
+     "method_seconds": 187.77089509973302
+    }
+   }
+  },
+  "tecogan": {
+   "description": "TecoGAN official checkpoint (PyTorch port of the TF1 graph), recurrent, 5 reversed warm-up frames",
+   "mean_over_clips": {
+    "part1_psnr_db": 26.877860924963503,
+    "part1_ssim": 0.8377482467790791,
+    "basicsr_rgb_psnr_db": 26.891070338330948,
+    "basicsr_rgb_ssim": 0.844426676682418,
+    "basicsr_y_psnr_db": 28.27609414915525,
+    "basicsr_y_ssim": 0.8667377440805417,
+    "lpips": 0.09187997950284693,
+    "tlp100": 0.7232389317524357,
+    "tlp100_signed": 0.7185924955252305,
+    "tof": null,
+    "warp_error": null,
+    "seconds_per_frame": 0.49217912798017033
+   },
+   "fid": 3.7120229901499613,
+   "per_clip": {
+    "day": {
+     "part1_psnr_db": 25.964699085475214,
+     "part1_ssim": 0.7940738241670804,
+     "basicsr_rgb_psnr_db": 25.989058114562546,
+     "basicsr_rgb_ssim": 0.8026481558372908,
+     "basicsr_y_psnr_db": 27.362899503489714,
+     "basicsr_y_ssim": 0.8273495507417546,
+     "lpips": 0.10475891297062238,
+     "tlp100": 0.7012761441327282,
+     "tlp100_signed": 0.6919832716783179,
+     "tof": null,
+     "warp_error": null,
+     "frames": 300,
+     "temporal_pairs": 299,
+     "method_seconds": 244.05192654626444
+    },
+    "night": {
+     "part1_psnr_db": 27.791022764451792,
+     "part1_ssim": 0.8814226693910778,
+     "basicsr_rgb_psnr_db": 27.793082562099347,
+     "basicsr_rgb_ssim": 0.8862051975275451,
+     "basicsr_y_psnr_db": 29.189288794820783,
+     "basicsr_y_ssim": 0.9061259374193289,
+     "lpips": 0.07900104603507149,
+     "tlp100": 0.7452017193721433,
+     "tlp100_signed": 0.7452017193721433,
+     "tof": null,
+     "warp_error": null,
+     "frames": 284,
+     "temporal_pairs": 283,
+     "method_seconds": 43.38068419415504
+    }
+   }
+  },
+  "tecogan_phase": {
+   "description": "TecoGAN with the BI input resampled by +0.375 LR px (bicubic) to the [::4,::4] sampling phase of its BD training data (removes a 1.5 HR-px misalignment)",
+   "mean_over_clips": {
+    "part1_psnr_db": 31.28818292360428,
+    "part1_ssim": 0.8882508657941508,
+    "basicsr_rgb_psnr_db": 31.30606841009577,
+    "basicsr_rgb_ssim": 0.8884235879690926,
+    "basicsr_y_psnr_db": 32.761155178805126,
+    "basicsr_y_ssim": 0.9059373400089965,
+    "lpips": 0.13434242218662876,
+    "tlp100": 0.35969984355018697,
+    "tlp100_signed": -0.2265841601255884,
+    "tof": null,
+    "warp_error": null,
+    "seconds_per_frame": 0.3930627143693042
+   },
+   "fid": 5.108026986724511,
+   "per_clip": {
+    "day": {
+     "part1_psnr_db": 30.312807862379323,
+     "part1_ssim": 0.8579488981261255,
+     "basicsr_rgb_psnr_db": 30.3380470673224,
+     "basicsr_rgb_ssim": 0.8578050300025662,
+     "basicsr_y_psnr_db": 31.711154739227798,
+     "basicsr_y_ssim": 0.8773547436802435,
+     "lpips": 0.16140082562963168,
+     "tlp100": 0.39472801024468,
+     "tlp100_signed": -0.27768630616173745,
+     "tof": null,
+     "warp_error": null,
+     "frames": 300,
+     "temporal_pairs": 299,
+     "method_seconds": 186.36426081461832
+    },
+    "night": {
+     "part1_psnr_db": 32.263557984829234,
+     "part1_ssim": 0.9185528334621762,
+     "basicsr_rgb_psnr_db": 32.27408975286914,
+     "basicsr_rgb_ssim": 0.919042145935619,
+     "basicsr_y_psnr_db": 33.81115561838245,
+     "basicsr_y_ssim": 0.9345199363377495,
+     "lpips": 0.10728401874362582,
+     "tlp100": 0.3246716768556939,
+     "tlp100_signed": -0.1754820140894394,
+     "tof": null,
+     "warp_error": null,
+     "frames": 284,
+     "temporal_pairs": 283,
+     "method_seconds": 43.18436437705532
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "gpu": "NVIDIA RTX A6000",
+ "per_seq": {
+  "000": {
+   "frames": 100,
+   "seconds": 2226.019026994705,
+   "peak_alloc_GiB": 12.927801609039307,
+   "peak_reserved_GiB": 15.814453125
+  },
+  "011": {
+   "frames": 100,
+   "seconds": 2132.4918150901794,
+   "peak_alloc_GiB": 12.92654800415039,
+   "peak_reserved_GiB": 15.814453125
+  },
+  "015": {
+   "frames": 100,
+   "seconds": 2139.2113904953003,
+   "peak_alloc_GiB": 12.92433786392212,
+   "peak_reserved_GiB": 15.814453125
+  },
+  "020": {
+   "frames": 100,
+   "seconds": 1668.5807485580444,
+   "peak_alloc_GiB": 12.926371097564697,
+   "peak_reserved_GiB": 15.814453125
+  }
+ }
+}

@@ -1,0 +1,365 @@
+{
+ "note": "x_t = c_t + n_t, integer motion (no interpolation); lin transport; energy correction cap varies",
+ "rows": [
+  {
+   "incoherent_frac": 0.0,
+   "a": 0.4,
+   "cap": 1.0,
+   "coherent_gain": 1.0000000149011612,
+   "incoherent_energy_ratio": null,
+   "theory_incoherent_ratio": 0.4285714285714286,
+   "flicker_ratio": null,
+   "theory_flicker_ratio_no_correction": 0.2571428571428572
+  },
+  {
+   "incoherent_frac": 0.0,
+   "a": 0.4,
+   "cap": 1.3,
+   "coherent_gain": 1.0000000149011612,
+   "incoherent_energy_ratio": null,
+   "theory_incoherent_ratio": 0.4285714285714286,
+   "flicker_ratio": null,
+   "theory_flicker_ratio_no_correction": 0.2571428571428572
+  },
+  {
+   "incoherent_frac": 0.0,
+   "a": 0.4,
+   "cap": 1.6,
+   "coherent_gain": 1.0000000149011612,
+   "incoherent_energy_ratio": null,
+   "theory_incoherent_ratio": 0.4285714285714286,
+   "flicker_ratio": null,
+   "theory_flicker_ratio_no_correction": 0.2571428571428572
+  },
+  {
+   "incoherent_frac": 0.0,
+   "a": 0.4,
+   "cap": 10.0,
+   "coherent_gain": 1.0000000149011612,
+   "incoherent_energy_ratio": null,
+   "theory_incoherent_ratio": 0.4285714285714286,
+   "flicker_ratio": null,
+   "theory_flicker_ratio_no_correction": 0.2571428571428572
+  },
+  {
+   "incoherent_frac": 0.0,
+   "a": 0.6,
+   "cap": 1.0,
+   "coherent_gain": 1.0000000059604646,
+   "incoherent_energy_ratio": null,
+   "theory_incoherent_ratio": 0.25,
+   "flicker_ratio": null,
+   "theory_flicker_ratio_no_correction": 0.10000000000000002
+  },
+  {
+   "incoherent_frac": 0.0,
+   "a": 0.6,
+   "cap": 1.3,
+   "coherent_gain": 1.0000000059604646,
+   "incoherent_energy_ratio": null,
+   "theory_incoherent_ratio": 0.25,
+   "flicker_ratio": null,
+   "theory_flicker_ratio_no_correction": 0.10000000000000002
+  },
+  {
+   "incoherent_frac": 0.0,
+   "a": 0.6,
+   "cap": 1.6,
+   "coherent_gain": 1.0000000059604646,
+   "incoherent_energy_ratio": null,
+   "theory_incoherent_ratio": 0.25,
+   "flicker_ratio": null,
+   "theory_flicker_ratio_no_correction": 0.10000000000000002
+  },
+  {
+   "incoherent_frac": 0.0,
+   "a": 0.6,
+   "cap": 10.0,
+   "coherent_gain": 1.0000000059604646,
+   "incoherent_energy_ratio": null,
+   "theory_incoherent_ratio": 0.25,
+   "flicker_ratio": null,
+   "theory_flicker_ratio_no_correction": 0.10000000000000002
+  },
+  {
+   "incoherent_frac": 0.0,
+   "a": 0.8,
+   "cap": 1.0,
+   "coherent_gain": 1.0000000298023224,
+   "incoherent_energy_ratio": null,
+   "theory_incoherent_ratio": 0.11111111111111108,
+   "flicker_ratio": null,
+   "theory_flicker_ratio_no_correction": 0.02222222222222221
+  },
+  {
+   "incoherent_frac": 0.0,
+   "a": 0.8,
+   "cap": 1.3,
+   "coherent_gain": 1.0000000298023224,
+   "incoherent_energy_ratio": null,
+   "theory_incoherent_ratio": 0.11111111111111108,
+   "flicker_ratio": null,
+   "theory_flicker_ratio_no_correction": 0.02222222222222221
+  },
+  {
+   "incoherent_frac": 0.0,
+   "a": 0.8,
+   "cap": 1.6,
+   "coherent_gain": 1.0000000298023224,
+   "incoherent_energy_ratio": null,
+   "theory_incoherent_ratio": 0.11111111111111108,
+   "flicker_ratio": null,
+   "theory_flicker_ratio_no_correction": 0.02222222222222221
+  },
+  {
+   "incoherent_frac": 0.0,
+   "a": 0.8,
+   "cap": 10.0,
+   "coherent_gain": 1.0000000298023224,
+   "incoherent_energy_ratio": null,
+   "theory_incoherent_ratio": 0.11111111111111108,
+   "flicker_ratio": null,
+   "theory_flicker_ratio_no_correction": 0.02222222222222221
+  },
+  {
+   "incoherent_frac": 0.5,
+   "a": 0.4,
+   "cap": 1.0,
+   "coherent_gain": 1.0008253738284112,
+   "incoherent_energy_ratio": 0.42977531535044794,
+   "theory_incoherent_ratio": 0.4285714285714286,
+   "flicker_ratio": 0.25717637076489674,
+   "theory_flicker_ratio_no_correction": 0.2571428571428572
+  },
+  {
+   "incoherent_frac": 0.5,
+   "a": 0.4,
+   "cap": 1.3,
+   "coherent_gain": 1.0101950377225877,
+   "incoherent_energy_ratio": 0.6008558905341712,
+   "theory_incoherent_ratio": 0.4285714285714286,
+   "flicker_ratio": 0.3166541973535452,
+   "theory_flicker_ratio_no_correction": 0.2571428571428572
+  },
+  {
+   "incoherent_frac": 0.5,
+   "a": 0.4,
+   "cap": 1.6,
+   "coherent_gain": 1.0101431727409362,
+   "incoherent_energy_ratio": 0.6124135059982441,
+   "theory_incoherent_ratio": 0.4285714285714286,
+   "flicker_ratio": 0.3197810106091143,
+   "theory_flicker_ratio_no_correction": 0.2571428571428572
+  },
+  {
+   "incoherent_frac": 0.5,
+   "a": 0.4,
+   "cap": 10.0,
+   "coherent_gain": 1.010436972975731,
+   "incoherent_energy_ratio": 0.6129441781454916,
+   "theory_incoherent_ratio": 0.4285714285714286,
+   "flicker_ratio": 0.32063576258801707,
+   "theory_flicker_ratio_no_correction": 0.2571428571428572
+  },
+  {
+   "incoherent_frac": 0.5,
+   "a": 0.6,
+   "cap": 1.0,
+   "coherent_gain": 0.9990359678864479,
+   "incoherent_energy_ratio": 0.24965762651343146,
+   "theory_incoherent_ratio": 0.25,
+   "flicker_ratio": 0.10009752146981381,
+   "theory_flicker_ratio_no_correction": 0.10000000000000002
+  },
+  {
+   "incoherent_frac": 0.5,
+   "a": 0.6,
+   "cap": 1.3,
+   "coherent_gain": 1.0189834833145142,
+   "incoherent_energy_ratio": 0.45523213029100973,
+   "theory_incoherent_ratio": 0.25,
+   "flicker_ratio": 0.12415868431931973,
+   "theory_flicker_ratio_no_correction": 0.10000000000000002
+  },
+  {
+   "incoherent_frac": 0.5,
+   "a": 0.6,
+   "cap": 1.6,
+   "coherent_gain": 1.0197156429290772,
+   "incoherent_energy_ratio": 0.4760757815716662,
+   "theory_incoherent_ratio": 0.25,
+   "flicker_ratio": 0.1259629207728386,
+   "theory_flicker_ratio_no_correction": 0.10000000000000002
+  },
+  {
+   "incoherent_frac": 0.5,
+   "a": 0.6,
+   "cap": 10.0,
+   "coherent_gain": 1.0194244027137755,
+   "incoherent_energy_ratio": 0.48242285037842303,
+   "theory_incoherent_ratio": 0.25,
+   "flicker_ratio": 0.12633876367695251,
+   "theory_flicker_ratio_no_correction": 0.10000000000000002
+  },
+  {
+   "incoherent_frac": 0.5,
+   "a": 0.8,
+   "cap": 1.0,
+   "coherent_gain": 1.0002972096204759,
+   "incoherent_energy_ratio": 0.11161722881436431,
+   "theory_incoherent_ratio": 0.11111111111111108,
+   "flicker_ratio": 0.022226170997500322,
+   "theory_flicker_ratio_no_correction": 0.02222222222222221
+  },
+  {
+   "incoherent_frac": 0.5,
+   "a": 0.8,
+   "cap": 1.3,
+   "coherent_gain": 1.030353832244873,
+   "incoherent_energy_ratio": 0.4473063015943336,
+   "theory_incoherent_ratio": 0.11111111111111108,
+   "flicker_ratio": 0.02875627358339844,
+   "theory_flicker_ratio_no_correction": 0.02222222222222221
+  },
+  {
+   "incoherent_frac": 0.5,
+   "a": 0.8,
+   "cap": 1.6,
+   "coherent_gain": 1.030017927289009,
+   "incoherent_energy_ratio": 0.4826050570350837,
+   "theory_incoherent_ratio": 0.11111111111111108,
+   "flicker_ratio": 0.028989824522584126,
+   "theory_flicker_ratio_no_correction": 0.02222222222222221
+  },
+  {
+   "incoherent_frac": 0.5,
+   "a": 0.8,
+   "cap": 10.0,
+   "coherent_gain": 1.0299219757318496,
+   "incoherent_energy_ratio": 0.4846883657650276,
+   "theory_incoherent_ratio": 0.11111111111111108,
+   "flicker_ratio": 0.029207120465623328,
+   "theory_flicker_ratio_no_correction": 0.02222222222222221
+  },
+  {
+   "incoherent_frac": 0.8,
+   "a": 0.4,
+   "cap": 1.0,
+   "coherent_gain": 1.0004904121160507,
+   "incoherent_energy_ratio": 0.4274342408512428,
+   "theory_incoherent_ratio": 0.4285714285714286,
+   "flicker_ratio": 0.25709876330758324,
+   "theory_flicker_ratio_no_correction": 0.2571428571428572
+  },
+  {
+   "incoherent_frac": 0.8,
+   "a": 0.4,
+   "cap": 1.3,
+   "coherent_gain": 1.031124147772789,
+   "incoherent_energy_ratio": 0.6516124324552991,
+   "theory_incoherent_ratio": 0.4285714285714286,
+   "flicker_ratio": 0.3347444098415265,
+   "theory_flicker_ratio_no_correction": 0.2571428571428572
+  },
+  {
+   "incoherent_frac": 0.8,
+   "a": 0.4,
+   "cap": 1.6,
+   "coherent_gain": 1.0331376940011978,
+   "incoherent_energy_ratio": 0.6882641342069267,
+   "theory_incoherent_ratio": 0.4285714285714286,
+   "flicker_ratio": 0.34634267701405674,
+   "theory_flicker_ratio_no_correction": 0.2571428571428572
+  },
+  {
+   "incoherent_frac": 0.8,
+   "a": 0.4,
+   "cap": 10.0,
+   "coherent_gain": 1.0322117865085603,
+   "incoherent_energy_ratio": 0.688132490865961,
+   "theory_incoherent_ratio": 0.4285714285714286,
+   "flicker_ratio": 0.3461775124894533,
+   "theory_flicker_ratio_no_correction": 0.2571428571428572
+  },
+  {
+   "incoherent_frac": 0.8,
+   "a": 0.6,
+   "cap": 1.0,
+   "coherent_gain": 0.9991399794816971,
+   "incoherent_energy_ratio": 0.2496511285785483,
+   "theory_incoherent_ratio": 0.25,
+   "flicker_ratio": 0.09991012684958242,
+   "theory_flicker_ratio_no_correction": 0.10000000000000002
+  },
+  {
+   "incoherent_frac": 0.8,
+   "a": 0.6,
+   "cap": 1.3,
+   "coherent_gain": 1.054066601395607,
+   "incoherent_energy_ratio": 0.5182302830616939,
+   "theory_incoherent_ratio": 0.25,
+   "flicker_ratio": 0.12970672731906607,
+   "theory_flicker_ratio_no_correction": 0.10000000000000002
+  },
+  {
+   "incoherent_frac": 0.8,
+   "a": 0.6,
+   "cap": 1.6,
+   "coherent_gain": 1.0573443919420242,
+   "incoherent_energy_ratio": 0.5891668086665899,
+   "theory_incoherent_ratio": 0.25,
+   "flicker_ratio": 0.13492781338779808,
+   "theory_flicker_ratio_no_correction": 0.10000000000000002
+  },
+  {
+   "incoherent_frac": 0.8,
+   "a": 0.6,
+   "cap": 10.0,
+   "coherent_gain": 1.0592199862003326,
+   "incoherent_energy_ratio": 0.5900931254946462,
+   "theory_incoherent_ratio": 0.25,
+   "flicker_ratio": 0.1351604366354151,
+   "theory_flicker_ratio_no_correction": 0.10000000000000002
+  },
+  {
+   "incoherent_frac": 0.8,
+   "a": 0.8,
+   "cap": 1.0,
+   "coherent_gain": 0.9990148648619652,
+   "incoherent_energy_ratio": 0.1114305237875557,
+   "theory_incoherent_ratio": 0.11111111111111108,
+   "flicker_ratio": 0.022202477042716655,
+   "theory_flicker_ratio_no_correction": 0.02222222222222221
+  },
+  {
+   "incoherent_frac": 0.8,
+   "a": 0.8,
+   "cap": 1.3,
+   "coherent_gain": 1.0787348479032517,
+   "incoherent_energy_ratio": 0.628953146356349,
+   "theory_incoherent_ratio": 0.11111111111111108,
+   "flicker_ratio": 0.029029354067199836,
+   "theory_flicker_ratio_no_correction": 0.02222222222222221
+  },
+  {
+   "incoherent_frac": 0.8,
+   "a": 0.8,
+   "cap": 1.6,
+   "coherent_gain": 1.072475790977478,
+   "incoherent_energy_ratio": 0.7062294375680542,
+   "theory_incoherent_ratio": 0.11111111111111108,
+   "flicker_ratio": 0.029805131506765208,
+   "theory_flicker_ratio_no_correction": 0.02222222222222221
+  },
+  {
+   "incoherent_frac": 0.8,
+   "a": 0.8,
+   "cap": 10.0,
+   "coherent_gain": 1.0739928036928177,
+   "incoherent_energy_ratio": 0.7404540776246169,
+   "theory_incoherent_ratio": 0.11111111111111108,
+   "flicker_ratio": 0.029952426615282465,
+   "theory_flicker_ratio_no_correction": 0.02222222222222221
+  }
+ ]
+}

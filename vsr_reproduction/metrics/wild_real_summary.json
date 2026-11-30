@@ -1,0 +1,189 @@
+{
+ "clips": [
+  "day",
+  "night"
+ ],
+ "lr_root": "~/work/edvr/results/wild/lr_crop",
+ "protocol": {
+  "warp_error": "mean |SR_t - warp(SR_{t-1}, 4*upsample(DIS flow of LR t->t-1))| over forward-backward consistent pixels, 0..255, border crop 4",
+  "sharpness": "mean Sobel gradient magnitude of luma, 0..255 scale, border crop 4",
+  "note": "no ground truth; both measures are confounded (blur lowers warp_error, noise/ringing raises sharpness); use with visual comparison"
+ },
+ "methods": {
+  "bicubic": {
+   "description": "Part 1: OpenCV bicubic x4",
+   "per_clip": {
+    "day": {
+     "sharpness": 8.636795544624329,
+     "warp_error": 0.8552776897718576,
+     "frames": 300,
+     "seconds_per_frame": 0.008089512377046049,
+     "lr_size_wh": [
+      480,
+      270
+     ]
+    },
+    "night": {
+     "sharpness": 7.665546580939226,
+     "warp_error": 0.6428775445462694,
+     "frames": 284,
+     "seconds_per_frame": 0.005689821453620745,
+     "lr_size_wh": [
+      480,
+      270
+     ]
+    }
+   }
+  },
+  "lanczos": {
+   "description": "Part 1: OpenCV Lanczos4 x4",
+   "per_clip": {
+    "day": {
+     "sharpness": 8.603833373387655,
+     "warp_error": 0.8640158793026189,
+     "frames": 300,
+     "seconds_per_frame": 0.02739311561609308,
+     "lr_size_wh": [
+      480,
+      270
+     ]
+    },
+    "night": {
+     "sharpness": 7.651363136902662,
+     "warp_error": 0.6514658525482465,
+     "frames": 284,
+     "seconds_per_frame": 0.02673110220922341,
+     "lr_size_wh": [
+      480,
+      270
+     ]
+    }
+   }
+  },
+  "temporal": {
+   "description": "Part 1: bicubic then [1,2,1]/4 neighbour average, replicated ends, no motion compensation",
+   "per_clip": {
+    "day": {
+     "sharpness": 7.0026939980189,
+     "warp_error": 2.296859640142192,
+     "frames": 300,
+     "seconds_per_frame": 0.8351042215526104,
+     "lr_size_wh": [
+      480,
+      270
+     ]
+    },
+    "night": {
+     "sharpness": 6.743043382402877,
+     "warp_error": 2.7313138844573692,
+     "frames": 284,
+     "seconds_per_frame": 0.10936758090564849,
+     "lr_size_wh": [
+      480,
+      270
+     ]
+    }
+   }
+  },
+  "edsr": {
+   "description": "Part 1: EDSR baseline (16 blocks, 64 ch), DIV2K-trained, frame-wise",
+   "per_clip": {
+    "day": {
+     "sharpness": 8.906572769482931,
+     "warp_error": 0.9714037187048623,
+     "frames": 300,
+     "seconds_per_frame": 0.09144718751621743,
+     "lr_size_wh": [
+      480,
+      270
+     ]
+    },
+    "night": {
+     "sharpness": 7.98258434970614,
+     "warp_error": 0.725755173647151,
+     "frames": 284,
+     "seconds_per_frame": 0.08641285825074768,
+     "lr_size_wh": [
+      480,
+      270
+     ]
+    }
+   }
+  },
+  "edvr_vimeo": {
+   "description": "EDVR-L x4 official Vimeo90K model, 7-frame window, reflection_circle ends",
+   "per_clip": {
+    "day": {
+     "sharpness": 9.162519749005636,
+     "warp_error": 0.9948824455456989,
+     "frames": 300,
+     "seconds_per_frame": 1.017582050585188,
+     "lr_size_wh": [
+      480,
+      270
+     ]
+    },
+    "night": {
+     "sharpness": 8.436417387404912,
+     "warp_error": 0.8531760305969223,
+     "frames": 284,
+     "seconds_per_frame": 0.682401835628208,
+     "lr_size_wh": [
+      480,
+      270
+     ]
+    }
+   }
+  },
+  "edvr_reds": {
+   "description": "EDVR-L x4 official REDS model, 5-frame window, reflection_circle ends",
+   "per_clip": {
+    "day": {
+     "sharpness": 9.471369036038716,
+     "warp_error": 1.0769883077280178,
+     "frames": 300,
+     "seconds_per_frame": 0.8749771336854125,
+     "lr_size_wh": [
+      480,
+      270
+     ]
+    },
+    "night": {
+     "sharpness": 8.824707361174301,
+     "warp_error": 0.9087824207457447,
+     "frames": 284,
+     "seconds_per_frame": 0.966498296658679,
+     "lr_size_wh": [
+      480,
+      270
+     ]
+    }
+   }
+  },
+  "tecogan": {
+   "description": "TecoGAN official checkpoint (PyTorch port of the TF1 graph), recurrent, 5 reversed warm-up frames",
+   "per_clip": {
+    "day": {
+     "sharpness": 10.310287936528523,
+     "warp_error": 1.2650139017348305,
+     "frames": 300,
+     "seconds_per_frame": 0.2677362724517783,
+     "lr_size_wh": [
+      480,
+      270
+     ]
+    },
+    "night": {
+     "sharpness": 9.782037788713483,
+     "warp_error": 1.0385133362911616,
+     "frames": 284,
+     "seconds_per_frame": 0.13441068795509636,
+     "lr_size_wh": [
+      480,
+      270
+     ]
+    }
+   }
+  }
+ }
+}

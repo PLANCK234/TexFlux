@@ -1,0 +1,274 @@
+{
+ "config": {
+  "num_feat": 128,
+  "num_frame": 5,
+  "deformable_groups": 8,
+  "num_extract_block": 5,
+  "num_reconstruct_block": 40,
+  "with_tsa": true
+ },
+ "clips": [
+  "000",
+  "011",
+  "015"
+ ],
+ "stride": 10,
+ "moving_threshold_lr_px": 0.5,
+ "flow_reference": "OpenCV DIS (PRESET_MEDIUM) on HR GT, centre->neighbour, INTER_AREA to LR grid, /4",
+ "offset_definition": "L1 PCD DCN, modulation-weighted mean of 8x9 sampling offsets, LR px",
+ "per_relative_position": {
+  "-2": {
+   "epe_moving": {
+    "mean": 2.4822864363590877,
+    "n": 30
+   },
+   "cos_moving": {
+    "mean": 0.8938061078389485,
+    "n": 30
+   },
+   "epe_static": {
+    "mean": 1.203247641523679,
+    "n": 18
+   },
+   "flow_mag_moving": {
+    "mean": 6.927959394454956,
+    "n": 30
+   },
+   "offset_mag_moving": {
+    "mean": 5.417390179634094,
+    "n": 30
+   },
+   "epe_visible": {
+    "mean": 1.780559952557087,
+    "n": 30
+   },
+   "epe_occluded": {
+    "mean": 5.362931291262309,
+    "n": 30
+   },
+   "occluded_fraction": {
+    "mean": 0.09581597222222224,
+    "n": 30
+   },
+   "attention_mean": {
+    "mean": 0.25297066072622937,
+    "n": 30
+   },
+   "attn_visible": {
+    "mean": 0.2571945125857989,
+    "n": 30
+   },
+   "attn_occluded": {
+    "mean": 0.22064206898212432,
+    "n": 30
+   },
+   "rel_attn_visible": {
+    "mean": 0.7652686913808187,
+    "n": 30
+   },
+   "rel_attn_occluded": {
+    "mean": 0.6544045627117157,
+    "n": 30
+   },
+   "rel_attn_residual_spearman": {
+    "mean": -0.02599729580288402,
+    "n": 30
+   }
+  },
+  "-1": {
+   "epe_moving": {
+    "mean": 1.073567793269952,
+    "n": 30
+   },
+   "cos_moving": {
+    "mean": 0.9306441903114319,
+    "n": 30
+   },
+   "epe_static": {
+    "mean": 0.8391514148563146,
+    "n": 20
+   },
+   "flow_mag_moving": {
+    "mean": 4.0279898881912235,
+    "n": 30
+   },
+   "offset_mag_moving": {
+    "mean": 3.4891801555951436,
+    "n": 30
+   },
+   "epe_visible": {
+    "mean": 0.5026209011673928,
+    "n": 30
+   },
+   "epe_occluded": {
+    "mean": 2.949485179781914,
+    "n": 30
+   },
+   "occluded_fraction": {
+    "mean": 0.07700115740740741,
+    "n": 30
+   },
+   "attention_mean": {
+    "mean": 0.2638438880443573,
+    "n": 30
+   },
+   "attn_visible": {
+    "mean": 0.2666589722037315,
+    "n": 30
+   },
+   "attn_occluded": {
+    "mean": 0.23999976913134258,
+    "n": 30
+   },
+   "rel_attn_visible": {
+    "mean": 0.793658584356308,
+    "n": 30
+   },
+   "rel_attn_occluded": {
+    "mean": 0.7102512717247009,
+    "n": 30
+   },
+   "rel_attn_residual_spearman": {
+    "mean": 0.064477065219417,
+    "n": 30
+   }
+  },
+  "+0": {
+   "epe_moving": null,
+   "cos_moving": null,
+   "epe_static": null,
+   "flow_mag_moving": null,
+   "offset_mag_moving": null,
+   "epe_visible": null,
+   "epe_occluded": null,
+   "occluded_fraction": null,
+   "attention_mean": {
+    "mean": 0.3360485037167867,
+    "n": 30
+   },
+   "attn_visible": null,
+   "attn_occluded": null,
+   "rel_attn_visible": null,
+   "rel_attn_occluded": null,
+   "rel_attn_residual_spearman": null
+  },
+  "+1": {
+   "epe_moving": {
+    "mean": 0.7564357091983159,
+    "n": 30
+   },
+   "cos_moving": {
+    "mean": 0.9540391623973846,
+    "n": 30
+   },
+   "epe_static": {
+    "mean": 0.7950090382386137,
+    "n": 27
+   },
+   "flow_mag_moving": {
+    "mean": 3.4145007729530334,
+    "n": 30
+   },
+   "offset_mag_moving": {
+    "mean": 3.0361847996711733,
+    "n": 30
+   },
+   "epe_visible": {
+    "mean": 0.4182034581899643,
+    "n": 30
+   },
+   "epe_occluded": {
+    "mean": 2.8304977238178255,
+    "n": 30
+   },
+   "occluded_fraction": {
+    "mean": 0.07936689814814814,
+    "n": 30
+   },
+   "attention_mean": {
+    "mean": 0.2653090789914131,
+    "n": 30
+   },
+   "attn_visible": {
+    "mean": 0.26848816871643066,
+    "n": 30
+   },
+   "attn_occluded": {
+    "mean": 0.2249641239643097,
+    "n": 30
+   },
+   "rel_attn_visible": {
+    "mean": 0.7989021003246307,
+    "n": 30
+   },
+   "rel_attn_occluded": {
+    "mean": 0.6731955508391062,
+    "n": 30
+   },
+   "rel_attn_residual_spearman": {
+    "mean": 0.048975718518890064,
+    "n": 30
+   }
+  },
+  "+2": {
+   "epe_moving": {
+    "mean": 2.4834604109327,
+    "n": 30
+   },
+   "cos_moving": {
+    "mean": 0.9076557755470276,
+    "n": 30
+   },
+   "epe_static": {
+    "mean": 1.5509266086987086,
+    "n": 21
+   },
+   "flow_mag_moving": {
+    "mean": 6.483602551619212,
+    "n": 30
+   },
+   "offset_mag_moving": {
+    "mean": 4.80387989282608,
+    "n": 30
+   },
+   "epe_visible": {
+    "mean": 1.6708373472094535,
+    "n": 30
+   },
+   "epe_occluded": {
+    "mean": 6.575667119026184,
+    "n": 30
+   },
+   "occluded_fraction": {
+    "mean": 0.11622048611111112,
+    "n": 30
+   },
+   "attention_mean": {
+    "mean": 0.2549655849734942,
+    "n": 30
+   },
+   "attn_visible": {
+    "mean": 0.26060203512509666,
+    "n": 30
+   },
+   "attn_occluded": {
+    "mean": 0.2082706128557523,
+    "n": 30
+   },
+   "rel_attn_visible": {
+    "mean": 0.7751039803028107,
+    "n": 30
+   },
+   "rel_attn_occluded": {
+    "mean": 0.6241861879825592,
+    "n": 30
+   },
+   "rel_attn_residual_spearman": {
+    "mean": -0.06607821068994815,
+    "n": 30
+   }
+  }
+ },
+ "speed": null,
+ "gpu": "NVIDIA RTX A6000"
+}

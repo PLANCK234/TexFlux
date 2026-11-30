@@ -1,0 +1,450 @@
+% TexFlux -- ICCV author kit (iccv.sty, ICCV 2025 release). For an anonymous submission use \usepackage[review]{iccv}.
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[pagenumbers]{iccv}
+\usepackage{graphicx,amsmath,amssymb,amsthm,mathtools,booktabs,microtype,xcolor,bm}
+\definecolor{iccvblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=iccvblue]{hyperref}
+\def\paperID{****}
+\def\confName{ICCV}
+\def\confYear{2027}
+
+\usepackage{enumitem}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=3pt,parsep=0pt}
+\AtBeginDocument{\setlength\abovedisplayskip{5pt plus 2pt}\setlength\belowdisplayskip{5pt plus 2pt}\setlength\abovedisplayshortskip{3pt plus 2pt}\setlength\belowdisplayshortskip{4pt plus 2pt}}
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}\newtheorem{proposition}{Proposition}\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\Hr}{\hat H}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\Re}{\operatorname{Re}}
+\newcommand{\Et}{E_{\mathrm{temp}}}
+\input{numbers}
+
+\title{TexFlux: Understanding the Benefits and Limits of Temporal Propagation\\in Generative Video Super-Resolution}
+\author{Anonymous Authors}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Generative video super-resolution (VSR) produces convincing texture frame by frame, but the texture flickers. Flow-guided recursive
+filtering removes the flicker and, with it, much of the texture. We study where that texture goes and when removing it helps.
+In motion-compensated Fourier coordinates the loss splits into \emph{transport dissipation}, a predictable attenuation of coherent
+texture caused by re-interpolation, and \emph{incoherent averaging}, which is the flicker reduction itself. Three findings follow.
+First, generated texture is strongly correlated in time, so averaging removes far less flicker than an i.i.d.\ model predicts; an
+autoregressive model fitted on earlier frames predicts the energy kept on later frames. Second, a large part of the generator's
+temporally stable texture is not the true texture: dissipation filters this persistent hallucination together with true detail, so
+a more accurate transport can \emph{lower} fidelity. We give a local criterion for when a small amount of propagation reduces the error
+to the truth, and show that OpenCV's cubic and Lanczos transports are not consistent (zero order of accuracy) because of a first-moment
+defect of their kernels. Third, the ideal per-frequency control has about 0.9\,dB of headroom on controlled sequences, but no
+controller that sees only the low-resolution video and the generator output can reach it uniformly: two scenes that differ in the
+joint null space of the degradations force a worst-case error of at least a quarter of their squared difference. Pre-registered
+experiments on 60 unseen scenes, three degradations and three generators, an evaluation with an independent flow estimator, and a
+comparison with DGAF-VSR support the analysis; the propositions are machine-checked in Lean~4.
+\end{abstract}
+
+%===================================================================================================================================
+\section{Introduction}\label{sec:intro}
+Real-world VSR has to reconcile fidelity to the scene, realistic high-frequency texture and temporal consistency. Regression models
+(EDVR~\cite{wang2019edvr}, BasicVSR~\cite{chan2021basicvsr}) are faithful and stable but smooth; generative models
+(Real-ESRGAN~\cite{wang2021realesrgan}, diffusion VSR such as STAR~\cite{xie2025star} and DGAF-VSR~\cite{xu2025dgaf}) produce texture that
+is partly hallucinated and therefore changes from frame to frame. The simplest consistency mechanism is the flow-guided recursive filter
+\begin{equation}\label{eq:rec}
+  s_t = (1-m_t)\, x_t + m_t\, T_t(s_{t-1}),
+\end{equation}
+where $x_t$ is the generator's frame, $T_t$ moves the previous state along the estimated flow, and $m_t=a$ outside detected
+occlusions ($0$ inside). The same recursion underlies temporal antialiasing~\cite{yang2009amortized,yang2020taasurvey},
+motion-compensated denoising~\cite{dubois1984noise} and recurrent VSR~\cite{sajjadi2018frvsr,chan2021basicvsr}. On generated video it
+removes flicker and visibly removes texture (Fig.~\ref{fig:budget}).
+
+\textbf{How we got here.} This study started from ``Direction~B'' of our project: consistent enhancement of a diffusion prior. We
+first re-implemented classical and single-frame baselines (bicubic, Lanczos, temporal averaging, EDSR~\cite{lim2017edsr}) and reproduced
+EDVR~\cite{wang2019edvr} and TecoGAN~\cite{chu2020tecogan}: EDVR matched its published REDS4 numbers to 0.01\,dB but gains fidelity
+through temporal over-smoothing, while GAN texture flickers. We then fine-tuned STAR with temporal LoRA adapters and frequency-aware
+fusion and learned three lessons (Sec.~\ref{sec:story}): diffusion texture is sampling-stochastic, a temporal loss in the adapter had
+no measurable effect, and LPIPS rewards wrong high frequencies. The resulting pipeline with a recursive stabiliser beat STAR with a
+temporal adapter at mild degradation---and visibly lost texture. This paper asks why.
+
+\textbf{Contributions.}
+\begin{itemize}\setlength\itemsep{1pt}
+\item \emph{Understanding.} A motion-compensated spatio-temporal analysis of \eqref{eq:rec} that separates transport dissipation from
+  incoherent averaging, extends the averaging law to temporally correlated texture, explains the upsampled-grid warp of DGAF-VSR, and
+  shows that the cubic and Lanczos transports in common use are inconsistent because of a first-moment defect.
+\item \emph{Predicting.} A model of the error to the ground truth with a persistent generator bias, a local criterion for when
+  propagation helps, and out-of-sample predictions of the kept texture energy and of the temporal error.
+\item \emph{Limits.} A lower bound showing that no controller observing only the low-resolution frames and the generator output can be
+  uniformly close to the ideal per-frequency control, and an oracle analysis on cached outputs that confirms the bound's practical
+  consequence.
+\end{itemize}
+All propositions are proved in Lean~4/Mathlib~\cite{moura2021lean4,mathlib2020}, under the modelling assumptions stated with them
+(Appendix~\ref{app:formal}). A limited BFECC transport~\cite{kim2005flowfixer,selle2008maccormack} serves as the controlled ``more
+accurate'' transport; we do not claim it is a better VSR method in general.
+
+%===================================================================================================================================
+\section{Related work}\label{sec:related}
+\textbf{Recursive reprojection and advection.} Yang \etal~\cite{yang2009amortized} derived the blur of bilinear reprojection in
+exponential smoothing; our steady-state response is its full-frequency counterpart. TAA samples history with Catmull--Rom or Lanczos
+filters~\cite{yang2020taasurvey}. Texture advection preserves spectra or variance~\cite{neyret2003advected,yu2011lagrangian,heitz2018histogram}.
+Semi-Lagrangian solvers improve accuracy with BFECC and limited MacCormack~\cite{kim2005flowfixer,selle2008maccormack,staniforth1991semi};
+interpolation kernels and their moments are classical~\cite{keys1981cubic,thevenaz2000interpolation}.
+\textbf{Alignment in VSR.} Recurrent VSR warps states or features bilinearly~\cite{sajjadi2018frvsr,chan2021basicvsr,chan2022realbasicvsr};
+Xu \etal~\cite{xu2023implicit} call bilinear resampling a low-pass filter and learn an implicit alignment; DGAF-VSR~\cite{xu2025dgaf}
+measures the high-frequency loss of one feature warp and warps on a $4\times$ grid. Diffusion VSR adds temporal layers or flow-guided
+latent propagation~\cite{zhou2024upscaleavideo,yang2024mgld,xie2025star}. Neither line analyses recursion or the limits of control.
+\textbf{Consistency and metrics.} Blind temporal consistency post-processes per-frame outputs~\cite{bonneel2015blind,lai2018learning};
+CNN generators are not shift-equivariant~\cite{zhang2019shiftinvariant,karras2021aliasfree}. We use PSNR, LPIPS~\cite{zhang2018lpips},
+DISTS~\cite{ding2020dists}, tLPIPS/tOF~\cite{chu2020tecogan} and warp errors under DIS and RAFT flow~\cite{kroeger2016dis,teed2020raft},
+mindful of the perception--distortion trade-off~\cite{blau2018perception}.
+
+%===================================================================================================================================
+\section{From Direction B to the dissipation problem}\label{sec:story}
+The pipeline \emph{restores} with a multi-frame regressor (EDVR fine-tuned from Vimeo weights on our synthetic degradations),
+\emph{re-samples} the restoration to the mildest corner of the generator's training degradation, and \emph{generates} texture with a
+Real-ESRGAN generator trained on that input; frequency-aware fusion takes the low band ($\sigma=4$) from the restorer and the high band
+from the generator. The stabiliser applies \eqref{eq:rec} with bilinear transport and $a=0.4$ (DIS flow~\cite{kroeger2016dis},
+forward--backward occlusion check~\cite{sundaram2010dense}). In pre-registered tests on REDS~\cite{nah2019reds} it beat STAR with our best
+temporal adapter on PSNR, LPIPS and warp error at mild degradation (27.09/0.275/2.93 vs.\ 26.13/0.330/4.10), tied on warp error at hard
+degradation and lost it at an unseen one. Two observations motivated this paper: the generator's sub-pixel shift-equivariance error
+(5.9 grey levels) is as large as its own warp error (6.1), so its texture is partly incoherent; and the stabilised output looked smooth.
+
+%===================================================================================================================================
+\section{Theory}\label{sec:theory}
+\textbf{Setting.} We analyse one spatial frequency $\omega$ on a periodic grid under uniform translation by $\delta$ pixels per frame.
+An interpolator with taps $w_k(\delta)$ has the response $H_\delta(\omega)=\sum_k w_k(\delta)\,e^{-i\omega k}$. We use the response
+relative to the exact shift,
+\begin{equation}
+  \Hr(\omega) = H_\delta(\omega)\,e^{i\omega\delta} = q\,e^{i\phi},
+\end{equation}
+so that $q<1$ means dissipation, $q>1$ amplification and $\phi\neq0$ dispersion. In coordinates that move with the scene,
+\eqref{eq:rec} becomes, per frequency,
+\begin{equation}\label{eq:freqrec}
+  S_t = x\,S_{t-1} + (1-a)\,X_t, \qquad x = a\Hr .
+\end{equation}
+
+\subsection{Transport}
+\begin{lemma}[two-tap transports]\label{lem:twotap}
+For weights $(1-\ell,\ \ell)$,
+\begin{equation}
+  |H|^2 = 1 - 4\ell(1-\ell)\sin^2(\omega/2).
+\end{equation}
+Bilinear interpolation has $\ell=\delta$.
+\end{lemma}
+
+\begin{proposition}[moments and consistency]\label{prop:moments}
+Let $M_0=\sum_k w_k$ and $M_1=\sum_k k\,w_k$. A transport moves content by $M_1$ pixels per step, so it is consistent only if $M_0=1$ and
+$M_1=\delta$.
+\begin{enumerate}
+\item For the Keys cubic kernel with parameter $A$ (OpenCV uses $A=-0.75$),
+  \begin{equation}\label{eq:keysbias}
+    M_1-\delta = -(2A+1)\,\delta(1-\delta)(1-2\delta),
+  \end{equation}
+  which vanishes for every $\delta$ only if $A=-0.5$ (Catmull--Rom).
+\item At a fixed physical displacement $D$ and a fixed CFL number $c$, a defect $e=M_1-\delta$ per step accumulates to the drift
+  \begin{equation}
+    \text{drift} = De/c,
+  \end{equation}
+  independent of the grid size: the scheme has order of accuracy zero.
+\item The minimal correction $w_k+\alpha+\beta k$, with $(\alpha,\beta)$ solving a $2\times2$ linear system, restores both conditions.
+\item For $A\le0$,
+  \begin{equation}
+    \textstyle\sum_k|w_k| = 1-2A\,\delta(1-\delta) \le 1-A/2,
+  \end{equation}
+  which is $1.375$ for OpenCV; at $\delta=0.5$ and period 8 the cubic transport amplifies ($q>1$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proposition}[recursive and joint response]\label{prop:steady}
+Starting from $S_0=X_0$ with an exactly translating input, the response after $t$ steps is $(1-a)\sum_{k<t}x^k+x^t$. For $|x|<1$ it
+converges to
+\begin{equation}\label{eq:R}
+  R = \frac{1-a}{1-a\Hr} = \frac{1}{1+\kappa(1-\Hr)}, \qquad \kappa=\frac{a}{1-a},
+\end{equation}
+with
+\begin{equation}\label{eq:Rmag}
+  |R|^2 = \frac{(1-a)^2}{1-2aq\cos\phi+a^2q^2}.
+\end{equation}
+A temporal component $e^{i\nu t}$ of the input passes with the joint response
+\begin{equation}\label{eq:G}
+  G(\omega,\nu) = \frac{1-a}{1-a\Hr(\omega)\,e^{-i\nu}}, \qquad R = G(\cdot,0).
+\end{equation}
+For bilinear transport and $|\omega|\le1$,
+\begin{equation}
+  \Bigl|\Re(1-\Hr)-\frac{\delta(1-\delta)}{2}\,\omega^2\Bigr| \le \frac{5}{96}\,\delta(1-\delta)\,\omega^4
+\end{equation}
+and $|\operatorname{Im}\Hr| = O(|\omega|^3)$, so to second order $R$ is a Gaussian blur of variance $\kappa\,\delta(1-\delta)$, the
+interpolation term of~\cite{yang2009amortized}. Even pure dispersion ($q=1$, $\phi\neq0$) loses coherent energy in steady state.
+\end{proposition}
+
+\begin{proposition}[BFECC]\label{prop:bfecc}
+With a symmetric kernel the backward interpolation has response $\overline{\Hr}$. BFECC, $T=W\bigl(I+(I-W'W)/2\bigr)$, therefore has
+\begin{equation}
+  \hat B = \Hr\cdot\frac{3-|\Hr|^2}{2}, \qquad |\hat B| = \bigl|f(|\Hr|)\bigr|,
+\end{equation}
+where $f(r)=r\,(3-r^2)/2$.
+\begin{enumerate}
+\item On $0\le r\le2$, $|f(r)|\le1$, with equality if and only if $r\in\{1,2\}$.
+\item The amplitude error becomes second order:
+  \begin{equation}
+    f(1-\varepsilon) = 1-\frac32\,\varepsilon^2+\frac12\,\varepsilon^3 .
+  \end{equation}
+\item For $0<|\Hr|<\sqrt3$ the correction factor is real and positive, so BFECC keeps the phase of the underlying interpolator: it adds
+  no dispersion but does not remove any. Beyond $\sqrt3$ the phase flips.
+\end{enumerate}
+These statements concern the linear scheme under uniform translation; the min--max limiter makes the scheme nonlinear.
+\end{proposition}
+
+\begin{proposition}[upsampled-grid warp of DGAF-VSR]\label{prop:ogwm}
+Nearest $\times4$ up-sampling, bilinear warp and nearest $\times1/4$ down-sampling, with correct coordinates and fractional shift
+$r\in[0,1)$, equal the two-tap transport with weight
+\begin{align}
+  \lambda_c(r) &= \operatorname{clip}(4r-1.5,\ 0,\ 1), \label{eq:lamc}\\
+  \lambda_t(r) &= \min(1,\ 4r), \label{eq:lamt}
+\end{align}
+for down-sampling at block centres and at the top-left sub-pixel (the released code), respectively. The centred version never
+dissipates more than bilinear, $\lambda_c(1-\lambda_c)\le r(1-r)$, but has a position error $|\lambda_c-r|\le 0.375$; the top-left version
+can dissipate more (e.g.\ at $r=0.125$).
+\end{proposition}
+OGWM thus trades dissipation for dispersion, a reasonable choice for a single warp that feeds a trained network, as in DGAF-VSR. Inside a
+recursion, \eqref{eq:Rmag} turns the dispersion back into dissipation. (The released \texttt{flow\_warp} also samples at $xW/(W-1)-0.5$ on
+its grid; unit tests confirm this, and we do not transplant it.)
+
+\subsection{Averaging and the error to the truth}
+\begin{proposition}[incoherent averaging with correlated texture]\label{prop:incoh}
+Let $x_t=c_t+n_t$, where $c_t$ translates exactly and $n_t$ is zero-mean and stationary with autocovariance $C(d)=\E[n_t\,\overline{n_{t-d}}]$,
+and let $\nu_t$ be the incoherent part of the output. Then
+\begin{equation}\label{eq:V}
+  \E|\nu_t|^2 = \frac{(1-a)^2}{1-|x|^2}\Bigl[\,C(0)+2\Re\sum_{d\ge1}C(d)\,\bar x^{\,d}\Bigr].
+\end{equation}
+For AR(1) texture with coefficient $\rho$ and exact transport,
+\begin{align}
+  \frac{\E|\nu_t|^2}{C(0)} &= \frac{1-a}{1+a}\cdot\frac{1+a\rho}{1-a\rho}, \label{eq:ar1}\\[2pt]
+  \frac{\operatorname{Var}(\nu_t-\nu_{t-1})}{\operatorname{Var}(n_t-n_{t-1})} &= \frac{(1-a)^2}{(1+a)(1-a\rho)}. \label{eq:ar1f}
+\end{align}
+\end{proposition}
+With $\rho=0$ these are the familiar i.i.d.\ values. Positive correlation reduces what averaging can remove: for $a=0.8$ and $\rho=0.6$
+the kept incoherent energy is $2.85$ times the i.i.d.\ value. Because the energy removed from incoherent texture \emph{is} the flicker
+removed, restoring it (e.g.\ by local variance re-scaling~\cite{heitz2018histogram}) restores the flicker.
+
+\textbf{Error to the truth.} Split the coherent part into true texture and persistent generator bias, $x_t = g+b+n_t$. The steady output is
+$R(g+b)+\nu_t$, so its error and the temporal difference of the error are
+\begin{align}
+  s_t-g &= \underbrace{(R-1)\,g+R\,b}_{\text{static}} + \nu_t, \label{eq:err}\\
+  (s_t-g)-(s_{t-1}-g) &= \nu_t-\nu_{t-1}. \label{eq:errdiff}
+\end{align}
+Persistent errors therefore affect fidelity but not the ground-truth-relative temporal error. With $V=\E|\nu_t|^2$, the energy of
+that error is
+\begin{equation}\label{eq:Etime}
+  \Et = 2V - 2\Re\Bigl(xV + (1-a)^2\sum_{j\ge0}\bar x^{\,j}\,C(j+1)\Bigr).
+\end{equation}
+
+\begin{proposition}[local benefit criterion]\label{prop:benefit}
+If $\nu_t$ has zero mean, the error to the truth is
+\begin{equation}
+  \E|s_t-g|^2 = \bigl|(R-1)\,g+R\,b\bigr|^2 + \E|\nu_t|^2,
+\end{equation}
+against $|b|^2+C(0)$ without propagation.
+\begin{enumerate}
+\item With exact transport, propagation never increases this error.
+\item Consider a single frequency with real transport amplitude $h\le1$, bias $b=\beta g+b_\perp$ with $b_\perp\perp g$, variance $\sigma^2$
+  and lag-one correlation $\rho$, and let
+  \begin{equation}\label{eq:benefit}
+    \Lambda = (1-h)\,\bigl(\beta(1+\beta)\,|g|^2+|b_\perp|^2\bigr) + (1-\rho)\,\sigma^2 .
+  \end{equation}
+  If $\Lambda>0$, every sufficiently small weight $a>0$ lowers the error; if $\Lambda<0$, every sufficiently small weight raises it. The
+  bracket equals $\Re\langle b,\,g+b\rangle$, and $\Lambda<0$ requires $-1<\beta<0$.
+\end{enumerate}
+\end{proposition}
+The criterion is local. With $g=b=1$, $h=0.5$ and no random texture, $\Lambda>0$, and the error $(2R(a)-1)^2$ vanishes at $a=2/3$ and
+then grows again; the best weight follows from a one-dimensional search over the closed form. What the criterion exposes is the
+mechanism: averaging buys fidelity through $(1-\rho)\sigma^2$, and dissipation shrinks true and hallucinated coherent texture alike.
+Where coherent hallucination dominates ($|b_\perp|$ large), dissipation acts as a \emph{hallucination filter}---which is why a more
+accurate transport can lower fidelity.
+
+\subsection{Limits of control}
+\begin{theorem}[indistinguishable scenes]\label{thm:minimax}
+Let each frame be observed as $L_t=D_t\,g$ with linear degradations $D_t$, let the generator output be any function of $(L_t)_t$, and let
+a controller output $y$ as any function of these observations. If $u$ lies in the joint null space, $D_t\,u=0$ for all $t$, then the
+scenes $g$ and $g+u$ produce identical observations, and
+\begin{equation}\label{eq:minimax}
+  \max\bigl(\|y-g\|^2,\ \|y-(g+u)\|^2\bigr) \;\ge\; \frac14\,\|u\|^2 .
+\end{equation}
+\end{theorem}
+Two remarks keep this result in proportion. It is a worst-case statement over scenes the observations cannot separate; it does not say that
+every training-free controller fails, and it says nothing about scenes outside the null space. Multiple frames with sub-pixel motion shrink
+the joint null space, so the bound concerns texture that every frame's degradation suppresses---for $\times4$ VSR, essentially the band the
+anti-aliasing blur removes from every frame, which is where the generator hallucinates. In the terms of Prop.~\ref{prop:benefit}, $g$ and
+$b$ enter the observations only through $g+b$ in that band, so the optimal weight is not identifiable there.
+
+%===================================================================================================================================
+\section{Experiments}\label{sec:exp}
+\textbf{Data and protocol.} Development: REDS4~\cite{nah2019reds}. Validation 5: all 30 REDS val scenes, 16 frames, three synthetic
+degradations (mild, hard, unseen). Validation 6: 60 REDS \emph{train} scenes never used for training (every third of 021--198), 50 frames,
+centre $640\times336$, three degradations and three generators (our pipeline, a Real-ESRGAN fine-tuned on our degradations, and the
+official Real-ESRGAN, which never saw them). Plans, verdict scripts, code and checkpoints were hashed before any frame existed.
+Transports are compared at \emph{equal warp error}: each clip's frontier over $a$ is interpolated and averaged over the overlapping range.
+
+\subsection{Testing the theory on a real generator}\label{sec:exp-theory}
+For an exact test we translate a REDS4 region by sub-pixel velocities for 400 frames, degrade every frame (MATLAB bicubic) and regenerate
+it with the official Real-ESRGAN, with periodic boundaries throughout, and measure in scene-aligned Fourier coordinates.
+
+\textbf{E6, steady state (pre-registered).} The measured coherent gain matches \eqref{eq:R} to $4\times10^{-4}$ for bilinear, cubic,
+Lanczos and OGWM, and the transient to $10^{-8}$ (Fig.~\ref{fig:theory}a). Two predictions failed: limited cubic BFECC deviates from
+Prop.~\ref{prop:bfecc} by 0.093 (bilinear BFECC: 0.020) because the limiter clips cubic overshoot, and DIS flow did not add the predicted
+dissipation. Generated texture is strongly correlated in time (lag-one correlation 0.23--0.83).
+
+\textbf{E6b and E9, correlated texture.} With the measured correlation, the AR(1) law beats the i.i.d.\ law in all 144 pre-registered
+cells and lowers the median relative error of the kept incoherent energy from 40.3\% to 3.5\% (Fig.~\ref{fig:theory}b); it is least
+accurate for long memory ($a=0.8$). To separate prediction from fitting (E9), we estimate the texture statistics on frames 100--199 and
+predict frames 200--399: \OOSTEXT
+
+\textbf{E7 and E7b, consistency of transports.} Translating a smooth periodic field at fixed CFL while refining the grid, bilinear
+converges at order 0.98, limited BFECC at 2.01 and limited MacCormack at 2.00; OpenCV's cubic and Lanczos-4 transports do not converge
+(Fig.~\ref{fig:theory}c). Float64 reference kernels reproduce the OpenCV errors exactly, so this is a property of the kernels, not of
+the library. The first-moment defect explains it: up to 0.048\,px per step for Keys with $A=-0.75$ (Eq.~\eqref{eq:keysbias} gives
+0.029\,px at $\delta=0.375$; measured: 0.029) and up to 0.015\,px for normalised Lanczos-4. Catmull--Rom ($A=-0.5$) converges at
+order 2, and the moment-corrected cubic and Lanczos kernels converge at order 1, although they still amplify slightly ($q$ up to 1.03).
+
+\textbf{E8, when propagation helps fidelity.} On the same sequences the closed form of Prop.~\ref{prop:benefit} predicts the error to the
+truth within 0.7\% for every weight (Fig.~\ref{fig:phase}). Luma PSNR is 24.24\,dB without propagation and 25.13\,dB with the best single
+weight ($a=0.8$). A per-frequency weight chosen with knowledge of $g$ and $b$ reaches 26.00\,dB, while the same rule computed from the
+observations alone (assuming $b=0$) gives 25.10\,dB. At high frequencies the generator's stable texture has little component along the
+truth ($\beta=-0.66$ to $-0.98$), so the ideal weight is large there (0.9--0.95) and small at low frequencies (0--0.5): the headroom
+lies precisely in the band where Theorem~\ref{thm:minimax} applies.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\linewidth]{../figures/fig_theory_checks.pdf}
+\caption{Theory and measurement on 400 frames of official Real-ESRGAN output. (a)~Coherent gain, closed form (lines) and measured
+(markers). (b)~Incoherent energy kept by the recursion, measured vs.\ the i.i.d.\ and AR(1) laws ($a=0.8$, the hardest case).
+(c)~Transport error at fixed CFL: bilinear is first order, limited BFECC and MacCormack second order, OpenCV cubic and Lanczos-4 do not
+converge.}\label{fig:theory}
+\end{figure*}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{../figures/fig_budget.pdf}
+\caption{Where the texture goes ($a=0.8$): share of the generator's energy per band that is kept or lost, split into coherent and
+incoherent parts. Bilinear loses coherent texture to transport, BFECC keeps it, OGWM keeps the least coherent texture and the most
+flicker.}\label{fig:budget}
+\end{figure}
+
+\begin{figure*}[t]\centering
+\includegraphics[width=0.92\linewidth]{../figures/fig_phase.pdf}
+\caption{When propagation helps fidelity (E8). (a)~Sign of the local criterion \eqref{eq:benefit}; markers are the ten frequency bands
+of the two sequences, coloured by the measured optimal weight. Low bands sit near the boundary and want little propagation; high bands,
+dominated by coherent hallucination, want a lot. (b)~Luma PSNR to the ground truth for fixed weights and for per-frequency weights chosen
+with knowledge of $g,b$ (dashed) or from observations only (dotted).}\label{fig:phase}
+\end{figure*}
+
+\subsection{Pre-registered validation under synthetic realistic degradations}\label{sec:exp-val}
+Table~\ref{tab:val6} reports validation 6 with exact one-sided sign tests, Holm correction over the 13 cells, and effect sizes. All five
+hypotheses held, including the two predicted costs: limited BFECC lowers PSNR by 0.05--0.07\,dB and lowers the correlation with the
+ground-truth high band. The LPIPS gain (0.005--0.009) is small in absolute terms---comparable to the seed-to-seed spread of a diffusion
+sampler---but very consistent across scenes ($d_z=2.4$--$3.5$) and holds for an external generator. Validation 5 (30 scenes, two
+generators) passed in the same way (all cells Holm-$p\le0.021$).
+
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{llcccc}\toprule
+Hypothesis & generator, level & wins & Holm $p$ & mean [95\% CI] & $d_z$\\\midrule
+H1 LPIPS$\downarrow$ & ours, mild & 60/60 & $10^{-17}$ & .0087 [.0080,.0093] & 3.3\\
+ & ours, hard & 59/60 & $10^{-16}$ & .0073 [.0066,.0079] & 2.7\\
+ & ours, unseen & 60/60 & $10^{-17}$ & .0055 [.0050,.0058] & 3.5\\
+H2 PSNR cost & ours, all levels & 59--60/60 & $10^{-16}$ & .055--.068\,dB & 2.0--3.1\\
+H3 $\rho_4$ lower & ours, all levels & 59--60/60 & $10^{-16}$ & .0045--.0050 & 2.9--3.5\\
+H4 LPIPS$\downarrow$ & fine-tuned R-ESRGAN & 57--58/60 & $10^{-14}$ & .0060--.0075 & 2.6--3.4\\
+H5 LPIPS$\downarrow$ & official R-ESRGAN & 58/60 & $10^{-15}$ & .0052--.0058 & 2.4--2.8\\\bottomrule
+\end{tabular}}
+\caption{Validation 6 (pre-registered, 60 new scenes): limited BFECC vs.\ bilinear at equal warp error. ``Wins'': scenes with the
+predicted sign; H2 and H3 are predicted \emph{costs}. Threshold $\ge37/60$ per cell.}\label{tab:val6}
+\end{table}
+
+\subsection{Evaluation with an independent flow estimator and further baselines}\label{sec:exp-indep}
+Warp error computed with the kind of flow the filter uses could reward the filter for agreeing with itself, and blurring lowers any warp
+error. On 20 validation-6 scenes (every third of the 60, hard level only for compute reasons; post hoc; our pipeline and the official
+Real-ESRGAN) we therefore measured the warp error under RAFT flow on the ground truth, the ground-truth-relative temporal error
+
+\begin{equation}
+  \Et = \frac1T\sum_t \bigl\|(s_t-W s_{t-1})-(g_t-W g_{t-1})\bigr\|_1,
+\end{equation}
+and DISTS, over $a\in\{0,0.2,0.4,0.6,0.8,0.9\}$, adding limited Lanczos-4,
+limited MacCormack and an exploratory adaptive BFECC (Table~\ref{tab:indep}, Fig.~\ref{fig:frontier}). \INDEPTEXT
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\linewidth]{../figures/fig_frontier.pdf}
+\caption{Evaluation with an independent flow estimator (20 scenes, hard, our pipeline): LPIPS, PSNR and $\Et$ against the warp error
+under RAFT flow on the ground truth, $a\in\{0.2,0.4,0.6,0.8,0.9\}$ (right to left); star: no propagation.}\label{fig:frontier}
+\end{figure*}
+
+\input{indep_table}
+
+\subsection{Comparison with DGAF-VSR}\label{sec:exp-dgaf}
+A system-level ranking would be unfair in both directions: DGAF-VSR~\cite{xu2025dgaf} is trained on REDS train, which contains our
+validation-6 scenes, and for bicubic input only. We therefore compare operators inside the same recursion and append our transport to
+DGAF-VSR on its own protocol, both post hoc.
+\textbf{Operators.} On the validation-6 inputs (60 scenes, four generator/level groups), limited BFECC outperforms the isolated OGWM
+operator at equal warp on LPIPS (48--60/60 scenes), PSNR (50--60/60) and ground-truth correlation (42--60/60); OGWM's PSNR cost is
+1.2--2.5$\times$ that of BFECC, as Prop.~\ref{prop:ogwm} predicts. This says nothing about OGWM inside DGAF-VSR's trained network.
+\textbf{Plug-in on REDS4} (official bicubic $\times4$, 400 frames at 720p). With the released weights (seed 42, 50 steps, PyTorch SDPA
+instead of xformers) we reproduce the reported RGB PSNR 28.17 and LPIPS 0.095 exactly, per clip. Among recursions on its output, limited
+BFECC is best (LPIPS lower than bilinear on 4/4 clips at equal warp for 0.03\,dB), but any pixel-level recursion trades DGAF-VSR's
+perceptual quality for stability: at $a=0.4$ warp error drops from 5.00 to 3.20 and PSNR rises by 0.7\,dB, while LPIPS rises from 0.095
+to 0.114 and tLPIPS and tOF worsen. A model with strong temporal modelling should not be post-filtered.
+
+\subsection{Cost and qualitative results}\label{sec:exp-cost}
+On one RTX~A6000, per 720p frame, limited BFECC takes 2.4\,ms on the GPU (76\,MiB, about 0.1\,GFLOPs; bilinear 0.36\,ms; the released OGWM,
+which warps the full $4\times$ grid, 3.3\,ms and 450\,MiB), the Real-ESRGAN generator 175\,ms (2.1\,TFLOPs), the EDVR restorer 324\,ms
+(5.0\,TFLOPs), and DGAF-VSR about 292\,TFLOPs, 17--22\,s and 12.9\,GiB. DIS flow on the CPU (113\,ms) dominates the propagation.
+Fig.~\ref{fig:qual} shows a typical scene: bilinear smooths the generator's high band away, BFECC and Lanczos keep more of it, and none
+recovers the ground truth's texture at this degradation.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{../figures/fig_qualitative_typical.pdf}
+\caption{Typical validation-6 scene (hard, $a=0.8$): crop, its high band ($\sigma=1.5$, $\times4$) and an $x$--$t$ slice (time
+downwards). Best and worst scenes are in the appendix.}\label{fig:qual}
+\end{figure}
+
+%===================================================================================================================================
+\section{Discussion and limitations}\label{sec:discussion}
+\textbf{Three notions of temporal quality.} Perceptual quality (LPIPS, DISTS), temporal stability (warp error) and temporal truthfulness
+(the ground-truth-relative error) are different things. Propagation improves stability and truthfulness relative to no propagation,
+while a more accurate transport improves perceptual metrics and slightly worsens fidelity and truthfulness. A video can be stable while
+stably keeping wrong texture.
+\textbf{What the transport does and does not buy.} Limited BFECC reduces amplitude distortion without adding dispersion under uniform
+translation and keeps outputs in the input's range for any flow. It improves the perception--temporal trade-off of per-frame generators,
+not all metrics at once, and the texture it keeps is mostly the generator's coherent texture rather than the ground truth's.
+\textbf{Limitations.} One data source (REDS) with synthetic degradations from our simulator; generators that share the Real-ESRGAN
+architecture plus one diffusion model on four clips; natural clips of at most 100 frames (400 for the controlled experiments); DIS flow
+inside the filter; no public benchmark beyond REDS4 and no user study. The independent-flow evaluation, the DGAF-VSR comparison and E8/E9
+are post hoc. Theorem~\ref{thm:minimax} is a worst-case bound for the joint null space; how large that space is for realistic blurs and
+multi-frame motion is not quantified here. Error contraction of limited BFECC is only guaranteed for $a<0.5$.
+
+\section{Conclusion}
+The texture removed by flow-guided recursion on generated video goes two ways: coherent texture is dissipated by re-interpolation, which
+is predictable and controllable; incoherent texture is averaged away, which is the flicker reduction itself and is limited by the
+temporal correlation of hallucination. Whether removing texture helps fidelity depends on how much of the stable texture is hallucinated,
+and in the band the degradations erase this cannot be read from the observations. More computation does not change that limit; better
+information about the generator's bias would.
+
+{\small\bibliographystyle{ieeenat_fullname}\bibliography{../references}}
+
+\clearpage\appendix
+\section{What is formally verified}\label{app:formal}
+Every lemma, proposition and theorem in Sec.~\ref{sec:theory} is proved in Lean~4 with Mathlib, together with the supporting algebra
+(82 theorems; each depends only on Lean's standard axioms, and no proof is left open). The development is in the \texttt{formal/}
+directory of the code release. Three modelling steps are assumed rather than formalised: that a translation-invariant operator on a
+periodic grid is diagonal in the Fourier basis; that the stationary second moments of the processes satisfy the linear recursions used
+in Prop.~\ref{prop:incoh} and \eqref{eq:Etime}; and that OpenCV implements the kernels analysed, which we verify numerically (E1, E7b).
+The experimental code is not formally verified.
+
+\section{Supplementary results}\label{app:supp}
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{../figures/fig_qualitative_best_worst.pdf}
+\caption{Best (clip 192) and worst (clip 096) validation-6 scenes by the LPIPS gain of BFECC over bilinear.}\label{fig:qual2}
+\end{figure}
+\textbf{Pre-registration.} Validations 1--6, E6 and E6b each have a plan, a verdict script and a hash file written before the data; all
+verify on the snapshot commit of the repository (model checkpoints, which are not distributed, excepted). E6 P2 and P4 failed; all other
+registered hypotheses of validations 5 and 6, E6 and E6b held.
+\textbf{DGAF-VSR \texttt{flow\_warp}.} Unit tests (ramp, impulse, checkerboard, integer and sub-pixel shifts) confirm sampling at
+$xW/(W-1)-0.5$ in pixels of the grid the warp runs on: under zero flow an impulse is split $0.76/0.16$ and a checkerboard keeps 44\%
+of its amplitude.
+\textbf{Limiter boundary.} The limiter's morphology in our locked code ignores periodic wrap-around; this affects only periodic synthetic
+experiments with long pure transport (E7), and rerunning E6 with a boundary-consistent limiter leaves the reported deviations unchanged.
+\end{document}

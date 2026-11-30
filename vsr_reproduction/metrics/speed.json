@@ -1,0 +1,27 @@
+{
+ "gpu_load_before": {
+  "utilization_and_memory": "0 %, 1952 MiB",
+  "compute_processes": 4
+ },
+ "edsr": {
+  "params_m": 1.517595,
+  "latency_ms_320x180": 14.016539556905627
+ },
+ "edvr_reds": {
+  "params_m": 20.633827,
+  "latency_ms_320x180": 179.01830258779228,
+  "peak_memory_gb_320x180": 1.375410176
+ },
+ "edvr_vimeo": {
+  "params_m": 20.699363,
+  "latency_ms_320x180": 225.82812956534326
+ },
+ "bicubic_cpu": {
+  "params_m": 0,
+  "latency_ms_320x180": 1.714658997952938
+ },
+ "gpu_load_after": {
+  "utilization_and_memory": "100 %, 3946 MiB",
+  "compute_processes": 4
+ }
+}

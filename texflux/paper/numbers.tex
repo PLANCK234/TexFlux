@@ -1,0 +1,20 @@
+% Numbers filled from result JSONs
+% E9 out-of-sample prediction (results/longseq/E9_oos.json) -- filled after the run
+\newcommand{\OOSTEXT}{over 144 cells (two velocities, three transports, three weights, eight bands) the median relative error of the
+kept incoherent energy \eqref{eq:V} is 41\% for the i.i.d.\ model, 3.0\% for AR(1), 2.8\% for AR(2) and 0.8\% for the empirical
+autocovariance (lags $\le30$), and that of the temporal error \eqref{eq:Etime} 43\%, 5.8\%, 1.7\% and 0.6\%; the in-sample errors are
+nearly the same, so these are predictions, not fits. Statistics transferred from one velocity to the other predict less well (median
+14--24\%): the generator's temporal statistics depend on the motion.}
+% Evaluation with an independent flow estimator (results/indep/analysis.json)
+\newcommand{\INDEPTEXT}{Four findings. (1)~The evaluation flow does not change any conclusion: under RAFT or DIS flow on the ground
+truth every comparison keeps its sign and nearly its size (limited BFECC vs.\ bilinear: $-0.0055$ vs.\ $-0.0061$ LPIPS, 20/20 scenes
+either way), and DISTS agrees with LPIPS. (2)~Propagation as such improves temporal truthfulness markedly ($\Et$ 7.13 without
+propagation, 6.02 at $a=0.4$). Between transports, \eqref{eq:err} predicts a tie at equal warp error under exact motion compensation,
+where $\Et$ and the warp error coincide; on real video every ``more accurate'' transport is slightly worse than bilinear (0/20 scenes,
+at most 0.05 on about 5.5), which we attribute to flow errors and occlusions that the model does not cover. (3)~Limited MacCormack,
+second order on smooth data, gains no LPIPS on real video but has the smallest PSNR cost; limited Lanczos-4 has the largest LPIPS gain
+and PSNR cost, and the limiter changes it little. The exploratory adaptive BFECC keeps BFECC's LPIPS gain on our pipeline with a smaller
+PSNR and $\Et$ cost but gains less LPIPS on Real-ESRGAN. (4)~\emph{Oracle over transports}: choosing the best transport per scene
+improves on the best fixed transport for each metric by almost nothing (LPIPS $-0.0090$ vs.\ $-0.0089$ for limited Lanczos; PSNR
+$-0.036$ vs.\ $-0.037$\,dB for MacCormack), because the scenes agree on the ranking. Together with E8 this is why we stop at a choice of
+transport and weight rather than build an adaptive controller.}

@@ -1,0 +1,154 @@
+{
+ "dataset": "Vimeo90K-T (TOFlow vimeo_super_resolution_test)",
+ "root": "<DATA_ROOT>/vimeo90k_test",
+ "protocol": {
+  "frame": "centre frame im4 only; target/ has no other GT frames",
+  "basicsr_y": "BasicSR calculate_psnr/ssim, Y channel, crop_border 0 (EDVR paper Vimeo90K-T protocol)",
+  "basicsr_rgb": "same on RGB",
+  "part1": "RGB, 4 px crop, skimage SSIM (Part 1 protocol)",
+  "lpips": "AlexNet v0.1, 4 px crop, batched",
+  "fid": "torchmetrics 2048-d, centre frames pooled (7824 per distribution), 4 px crop",
+  "aggregation": "mean over clips",
+  "edvr_configs": {
+   "edvr_reds": {
+    "num_feat": 128,
+    "num_frame": 5,
+    "deformable_groups": 8,
+    "num_extract_block": 5,
+    "num_reconstruct_block": 40,
+    "with_tsa": true
+   },
+   "edvr_vimeo": {
+    "num_feat": 128,
+    "num_frame": 7,
+    "deformable_groups": 8,
+    "num_extract_block": 5,
+    "num_reconstruct_block": 40,
+    "with_tsa": true
+   }
+  },
+  "seconds_per_clip": "time to produce the SR centre frame incl. host-device copies; shared GPU",
+  "versions": {
+   "torch": "2.11.0+cu128",
+   "torchvision": "0.26.0+cu128",
+   "lpips": "0.1.4",
+   "torchmetrics": "1.9.0"
+  },
+  "gpu": "NVIDIA RTX A6000"
+ },
+ "clips": "7824 clips",
+ "methods": {
+  "bicubic": {
+   "description": "Part 1: OpenCV bicubic x4",
+   "summary": {
+    "basicsr_y_psnr_db": 31.494007189125846,
+    "basicsr_y_ssim": 0.8699817518681843,
+    "basicsr_rgb_psnr_db": 29.948843310585712,
+    "basicsr_rgb_ssim": 0.849783624555258,
+    "part1_psnr_db": 30.015257072743818,
+    "part1_ssim": 0.856690830483403,
+    "lpips": 0.2941074483948028,
+    "seconds_per_clip": 0.0008936608877987173,
+    "fid": 44.356255625145195
+   }
+  },
+  "lanczos": {
+   "description": "Part 1: OpenCV Lanczos4 x4",
+   "summary": {
+    "basicsr_y_psnr_db": 31.74480220908561,
+    "basicsr_y_ssim": 0.8739199907544835,
+    "basicsr_rgb_psnr_db": 30.19308009836449,
+    "basicsr_rgb_ssim": 0.8539299061840943,
+    "part1_psnr_db": 30.266435787112947,
+    "part1_ssim": 0.8611625277752868,
+    "lpips": 0.2922810333007364,
+    "seconds_per_clip": 0.004392849358564323,
+    "fid": 36.39565252413479
+   }
+  },
+  "temporal": {
+   "description": "Part 1: bicubic then [1,2,1]/4 neighbour average, replicated ends, no motion compensation",
+   "summary": {
+    "basicsr_y_psnr_db": 29.746254693341555,
+    "basicsr_y_ssim": 0.8477250650056704,
+    "basicsr_rgb_psnr_db": 28.23200060708894,
+    "basicsr_rgb_ssim": 0.8229177970333028,
+    "part1_psnr_db": 28.258939710402394,
+    "part1_ssim": 0.8256785669154431,
+    "lpips": 0.3300193828955978,
+    "seconds_per_clip": 0.00775036367181601,
+    "fid": 43.40036714014457
+   }
+  },
+  "edsr": {
+   "description": "Part 1: EDSR baseline (16 blocks, 64 ch), DIV2K-trained, frame-wise",
+   "summary": {
+    "basicsr_y_psnr_db": 34.86872805329369,
+    "basicsr_y_ssim": 0.919363999028347,
+    "basicsr_rgb_psnr_db": 33.14501985829282,
+    "basicsr_rgb_ssim": 0.9033139375809195,
+    "part1_psnr_db": 33.22701126576126,
+    "part1_ssim": 0.9101737301612975,
+    "lpips": 0.1356522914781853,
+    "seconds_per_clip": 0.0139155198811841,
+    "fid": 13.148595497733425
+   }
+  },
+  "edvr_reds": {
+   "description": "EDVR-L x4 official REDS model, 5-frame window, reflection_circle ends",
+   "summary": {
+    "basicsr_y_psnr_db": 36.27458300016571,
+    "basicsr_y_ssim": 0.9401410541080191,
+    "basicsr_rgb_psnr_db": 34.33476698581382,
+    "basicsr_rgb_ssim": 0.924623987329531,
+    "part1_psnr_db": 34.48057742162614,
+    "part1_ssim": 0.9309189548912317,
+    "lpips": 0.10019917047033239,
+    "seconds_per_clip": 0.06943755111740883,
+    "fid": 10.12449788086974
+   }
+  },
+  "edvr_vimeo": {
+   "description": "EDVR-L x4 official Vimeo90K model, 7-frame window, reflection_circle ends",
+   "summary": {
+    "basicsr_y_psnr_db": 37.613226773492165,
+    "basicsr_y_ssim": 0.9489230675468938,
+    "basicsr_rgb_psnr_db": 35.790868648589225,
+    "basicsr_rgb_ssim": 0.9373900232741503,
+    "part1_psnr_db": 35.80686864526361,
+    "part1_ssim": 0.9428816952928251,
+    "lpips": 0.0920846135043767,
+    "seconds_per_clip": 0.08483696528919925,
+    "fid": 8.28522820890322
+   }
+  },
+  "tecogan": {
+   "description": "TecoGAN official checkpoint (PyTorch port of the TF1 graph), recurrent, 5 reversed warm-up frames",
+   "summary": {
+    "basicsr_y_psnr_db": 26.010244629899113,
+    "basicsr_y_ssim": 0.788092705140529,
+    "basicsr_rgb_psnr_db": 24.512668651843892,
+    "basicsr_rgb_ssim": 0.7573183427769058,
+    "part1_psnr_db": 24.495206426718404,
+    "part1_ssim": 0.7599851839079506,
+    "lpips": 0.11496017896256312,
+    "seconds_per_clip": 0.17894178881428485,
+    "fid": 8.977122112964253
+   }
+  },
+  "tecogan_phase": {
+   "description": "TecoGAN with the BI input resampled by +0.375 LR px (bicubic) to the [::4,::4] sampling phase of its BD training data (removes a 1.5 HR-px misalignment)",
+   "summary": {
+    "basicsr_y_psnr_db": 30.536869156206013,
+    "basicsr_y_ssim": 0.8514936485317487,
+    "basicsr_rgb_psnr_db": 29.01006803416282,
+    "basicsr_rgb_ssim": 0.8268931932829392,
+    "part1_psnr_db": 29.07317475830375,
+    "part1_ssim": 0.8355270976201171,
+    "lpips": 0.19585056322183247,
+    "seconds_per_clip": 0.1738890733176215,
+    "fid": 20.979994471076054
+   }
+  }
+ }
+}

@@ -1,0 +1,29 @@
+# environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+formal/.lake/
+
+# weights, data, large arrays and local outputs
+*.pt
+*.pth
+*.npz
+*.npy
+*.tar
+local_results/
+*/local_results/
+demo_data/
+texflux/videos/
+wild_videos/
+*/figures/wild_*
+
+# LaTeX build files
+texflux/paper/*.aux
+texflux/paper/*.log
+texflux/paper/*.blg
+texflux/paper/*.bbl
+texflux/paper/*.out
+texflux/paper/*.brf
+texflux/paper/*.synctex.gz
+texflux/paper/*.fls
+texflux/paper/*.fdb_latexmk

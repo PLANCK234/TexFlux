@@ -1,0 +1,9 @@
+numpy>=1.24,<3
+opencv-python-headless>=4.8,<6
+scikit-image>=0.21,<1
+scipy>=1.10
+matplotlib>=3.7
+lpips>=0.1.4
+torchmetrics>=1.0
+torch-fidelity>=0.3
+# Install PyTorch + torchvision separately for your CUDA/CPU platform (tested: torch 2.11.0+cu128, torchvision 0.26.0+cu128).

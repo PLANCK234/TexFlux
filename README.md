@@ -1,0 +1,211 @@
+<div align="center">
+
+# TexFlux
+
+### Understanding the Benefits and Limits of Temporal Propagation in Generative Video Super-Resolution
+
+[![Paper](https://img.shields.io/badge/paper-PDF-b31b1b.svg)](texflux/paper/main.pdf)
+[![Lean 4](https://img.shields.io/badge/proofs-Lean%204%20%2F%20Mathlib-6f42c1.svg)](formal/)
+[![Theorems](https://img.shields.io/badge/theorems-82%20checked%2C%200%20sorry-2ea44f.svg)](formal/Audit.lean)
+[![Pre-registered](https://img.shields.io/badge/validation-pre--registered-0a7bbb.svg)](texflux/preregistration/)
+[![Python](https://img.shields.io/badge/python-3.11%2B-3776ab.svg)](#reproducing-the-experiments)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
+
+**Generative VSR invents convincing texture frame by frame — and it flickers.<br>
+A flow-guided recursive filter removes the flicker, and much of the texture with it.<br>
+TexFlux asks where that texture goes, when removing it helps, and what no controller can fix.**
+
+<img src="texflux/figures/fig_budget.png" width="95%">
+
+<sub>Where the texture goes (400 frames of official Real-ESRGAN output, <i>a</i> = 0.8). Coherent texture is lost to
+re-interpolation (<b>transport dissipation</b>); incoherent texture is averaged away (<b>incoherent averaging</b> — this <i>is</i>
+the flicker reduction). Bilinear transport dissipates coherent texture, limited BFECC keeps it, and the upsampled-grid warp of
+DGAF-VSR (OGWM) keeps the least coherent texture and the most flicker.</sub>
+
+</div>
+
+---
+
+## TL;DR
+
+We study the recursion
+
+$$s_t = (1-m_t)\,x_t + m_t\,T_t(s_{t-1}),$$
+
+where $x_t$ is the generator's frame, $T_t$ a flow-guided transport and $m_t\in\{0,a\}$ an occlusion-aware weight.
+In motion-compensated Fourier coordinates every transport is a per-frequency response $\hat H = q\,e^{i\varphi}$ and the
+filter's steady-state response is
+
+$$R(\omega) = \frac{1-a}{1-a\hat H(\omega)} .$$
+
+From this one formula follow three findings, each tested in pre-registered experiments and machine-checked in Lean 4.
+
+| # | Finding | Key number |
+|:-:|---|---|
+| **1** | **Generated texture is strongly correlated in time.** Averaging removes far less flicker than an i.i.d. model predicts; an AR(1) law fitted on *earlier* frames predicts the energy kept on *later* frames. | out-of-sample error **3.0%** (AR(1)) vs. **41%** (i.i.d.) |
+| **2** | **Much of the stable texture is not the true texture.** Dissipation filters persistent hallucination together with true detail, so a *more accurate* transport can *lower* fidelity. A local criterion says when a little propagation helps. | better LPIPS on **57–60 / 60** unseen scenes, at a predicted **0.05–0.07 dB** PSNR cost and **lower** ground-truth correlation |
+| **3** | **There is a hard limit to control.** The ideal per-frequency weight has headroom, but two scenes that differ in the joint null space of the degradations look identical to any controller. | headroom **≈ 0.9 dB**; worst-case error **≥ ‖u‖² / 4** for *every* controller |
+
+Along the way: OpenCV's cubic and Lanczos-4 warps have **zero order of accuracy** (a first-moment defect of their kernels), and
+limited **BFECC** gives a second-order, range-bounded transport at **2.4 ms** per 720p frame.
+
+---
+
+## Highlights
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 📐 Theory you can check
+
+- Closed-form responses for plain, BFECC and OGWM transports, and the joint spatio-temporal response
+  $G(\omega,\nu) = (1-a)/(1-a\hat H e^{-i\nu})$.
+- BFECC: $\hat B = \hat H\,(3-|\hat H|^2)/2$ never amplifies, keeps phase, and with a min–max limiter obeys a discrete
+  maximum principle for **any** flow.
+- DGAF-VSR's OGWM is a two-tap interpolator with weight $\mathrm{clip}(4r-1.5,\,0,\,1)$: it trades dissipation for dispersion.
+- Moment conditions explain why cubic / Lanczos-4 warps do not converge, and a minimal moment correction fixes them.
+- **82 theorems and lemmas in Lean 4 / Mathlib**, standard axioms only, no `sorry`.
+
+</td>
+<td width="50%" valign="top">
+
+### 🧪 Experiments that could have failed
+
+- **Pre-registered**: every confirmatory test had its plan and verdict script fixed (and hashed) before the data existed.
+  Failed predictions are reported, not hidden.
+- **60 unseen REDS scenes × 3 degradations × 3 generators**, including the official Real-ESRGAN, which never saw our degradations.
+- **Theory vs. a real generator**: the closed form matches 400 frames to **4 × 10⁻⁴**; the closed-form energy model explains
+  **≥ 99.97%** of the output energy.
+- **Independent evaluation**: RAFT flow on the ground truth, DISTS, and a ground-truth-relative temporal error — no conclusion
+  changes.
+- **DGAF-VSR**: reproduced exactly (PSNR 28.17, LPIPS 0.095 on REDS4), then compared operator by operator.
+
+</td>
+</tr>
+</table>
+
+---
+
+## Results at a glance
+
+**Pre-registered validation 6** — limited BFECC vs. bilinear at equal warp error, 60 scenes never used before (threshold ≥ 37/60):
+
+| Hypothesis | Generator, level | Wins | Holm *p* | Mean effect | *d*<sub>z</sub> |
+|---|---|:-:|:-:|:-:|:-:|
+| H1 LPIPS ↓ | ours, mild / hard / unseen | **60 / 59 / 60** | ≤ 10⁻¹⁶ | .0087 / .0073 / .0055 | 2.7–3.5 |
+| H2 PSNR cost *(predicted)* | ours, all levels | 59–60 | ≤ 10⁻¹⁶ | 0.055–0.068 dB | 2.0–3.1 |
+| H3 GT correlation ↓ *(predicted)* | ours, all levels | 59–60 | ≤ 10⁻¹⁶ | .0045–.0050 | 2.9–3.5 |
+| H4 LPIPS ↓ | fine-tuned Real-ESRGAN | 57–58 | ≤ 10⁻¹⁴ | .0060–.0075 | 2.6–3.4 |
+| H5 LPIPS ↓ | **official** Real-ESRGAN | 58 | ≤ 10⁻¹⁵ | .0052–.0058 | 2.4–2.8 |
+
+The LPIPS gain is small in absolute terms but extremely consistent — and it comes with a measurable loss of fidelity, exactly as predicted.
+
+<table>
+<tr>
+<td width="50%"><img src="texflux/figures/fig_theory_checks.png"><br><sub><b>Theory checks.</b> Measured responses of the
+transports on a real generator vs. the closed forms; order of accuracy; correlated-texture law.</sub></td>
+<td width="50%"><img src="texflux/figures/fig_phase.png"><br><sub><b>Amplitude and phase</b> of the transports' per-frequency
+responses: bilinear dissipates, BFECC restores amplitude, OGWM disperses.</sub></td>
+</tr>
+<tr>
+<td colspan="2"><img src="texflux/figures/fig_frontier.png"><br><sub><b>Independent evaluation</b> (20 scenes, hard): LPIPS, PSNR
+and the ground-truth temporal error against the warp error under RAFT flow, for <i>a</i> ∈ {0.2, …, 0.9}.</sub></td>
+</tr>
+<tr>
+<td colspan="2"><img src="texflux/figures/fig_qualitative_typical.png"><br><sub><b>Typical scene</b> (hard, <i>a</i> = 0.8): crop,
+high band and an <i>x</i>–<i>t</i> slice. Bilinear smooths the generator's high band away; BFECC and Lanczos keep more of it; none
+recovers the ground-truth texture.</sub></td>
+</tr>
+</table>
+
+### What we do **not** claim
+
+- The retained texture is **not** more faithful to the ground truth (H3 was a predicted negative result).
+- Post-filtering a model with strong temporal modelling hurts it: on DGAF-VSR any pixel-level recursion lowers warp error
+  (5.00 → 3.20) but raises LPIPS (0.095 → 0.114).
+- Choosing the best transport per scene gains almost nothing over the best fixed transport.
+- One data source (REDS), synthetic degradations, DIS flow inside the filter, natural clips of at most 100 frames, no user study.
+  "Better" means better than the strongest baselines we could run, not a benchmark state of the art.
+
+---
+
+## Repository
+
+```text
+TexFlux/
+├── texflux/              the study
+│   ├── eptp/             transports: plain / BFECC / MacCormack × bilinear / cubic / Lanczos, limiters, OGWM
+│   ├── experiments/      E1–E9 mechanism & theory checks, validations 5–6, independent evaluation, DGAF-VSR, cost
+│   ├── preregistration/  plans and mechanical verdict scripts
+│   ├── results/          every number in the paper, as JSON
+│   ├── figures/          paper figures (PDF + PNG)
+│   └── paper/            LaTeX source and PDF (ICCV format)
+├── formal/               Lean 4 / Mathlib proofs of every proposition (82 theorems)
+├── generative_vsr/       where the study came from: STAR + temporal LoRA, RDG pipeline, validations 1–4
+├── vsr_reproduction/     self-written EDVR / TecoGAN reproduction (learning study)
+└── baselines/            self-written bicubic / Lanczos / temporal / EDSR baselines (learning study)
+```
+
+| Directory | What it is |
+|---|---|
+| [`texflux/`](texflux/) | The TexFlux study — code, results, figures and paper. Start here. |
+| [`formal/`](formal/) | Machine-checked proofs: `Interp`, `Steady`, `BFECC`, `OGWM`, `Averaging`, `Stability`, `Benefit`, `Limits`. |
+| [`generative_vsr/`](generative_vsr/) | The generative VSR work the study grew out of: STAR diffusion prior with temporal LoRA, frequency-aware fusion, the **RDG** pipeline (restore → re-sample → generate) and its recursive stabiliser RDG-S, with four pre-registered validations. |
+| [`vsr_reproduction/`](vsr_reproduction/) | Our own re-implementation of EDVR and TecoGAN; EDVR's published REDS4 and Vimeo90K-T numbers are reproduced to 0.01 dB. |
+| [`baselines/`](baselines/) | Our own classical and single-frame baselines. |
+
+`baselines/` and `vsr_reproduction/` are self-written reproductions we built to learn the problem before the research began. Network
+definitions follow the original authors' designs and keep their licences (`LICENSE-EDSR`, `LICENSE-BasicSR`); no weights are included.
+
+---
+
+## Verifying the proofs
+
+```bash
+cd formal
+lake exe cache get        # Mathlib binary cache
+lake build                # checks every theorem (low memory: build TexFlux.Interp first, then the other modules)
+lake env lean Audit.lean  # prints the axioms each theorem depends on
+```
+
+## Reproducing the experiments
+
+**Environment.** Python ≥ 3.11 with PyTorch, OpenCV, NumPy, scikit-image, lpips, torchmetrics, PyAV (plus `DISTS_pytorch` and
+torchvision RAFT weights for the independent evaluation).
+**Data.** REDS (`train_sharp`, `val_sharp`) from the dataset authors.
+**Weights.** Official Real-ESRGAN x4plus, EDVR and DGAF-VSR weights from their authors; the fine-tuned checkpoints
+(`ft_edvr_v.pt`, `ft_rdgv_s0.pt`, `ft_rrdb.pt`) are produced by `generative_vsr/finetune_baseline.py` (see
+[`generative_vsr/README.md`](generative_vsr/README.md)).
+
+| Experiment | Command |
+|---|---|
+| E1–E5 mechanism (CPU) | `python texflux/experiments/synthetic/synth.py OUT --gt FRAME1.png FRAME2.png` |
+| E6 steady state on a real generator | `python texflux/experiments/longseq/steady_state.py ...` |
+| E6b / E9 correlated texture, out-of-sample | `python texflux/experiments/longseq/ar1_check.py ...`, `oos_check.py ...` |
+| E7 / E7b order of accuracy, kernel moments | `python texflux/experiments/theory_checks/convergence_order.py OUT.json`, `moments.py` |
+| E8 local benefit criterion | `python texflux/experiments/longseq/benefit_check.py ...` |
+| Validation 6 | `extract_val6.py train_sharp.zip VAL6` → `bash run_val6.sh VAL6 RESULTS` → `python texflux/preregistration/val_verdict6.py RESULTS` |
+| Independent evaluation | `python texflux/experiments/compare/indep_eval.py ...` → `indep_analyse.py` |
+| Statistics (sign tests, Holm, effect sizes) | `python texflux/experiments/stats/hypothesis_stats.py texflux/results OUT.json` |
+
+Details and arguments: [`texflux/README.md`](texflux/README.md).
+
+---
+
+## Citation
+
+```bibtex
+@misc{texflux2026,
+  title  = {TexFlux: Understanding the Benefits and Limits of Temporal Propagation in Generative Video Super-Resolution},
+  author = {Anonymous},
+  year   = {2026},
+  url    = {https://github.com/PLANCK234/TexFlux}
+}
+```
+
+## License
+
+Code, proofs and documentation: [MIT](LICENSE). Network definitions derived from EDSR and BasicSR keep their original licences
+([`baselines/LICENSE-EDSR`](baselines/LICENSE-EDSR), [`vsr_reproduction/LICENSE-BasicSR`](vsr_reproduction/LICENSE-BasicSR)).
+REDS, STAR, Real-ESRGAN, EDVR and DGAF-VSR are the work of their authors and are not redistributed here.

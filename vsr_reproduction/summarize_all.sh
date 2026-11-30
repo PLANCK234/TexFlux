@@ -1,0 +1,4 @@
+#!/bin/sh
+# Regenerate vsr_reproduction/metrics from the raw JSON (run inside vsr_reproduction/)
+PY=${PY:-python}; R=local_results/raw; T=$R/tecogan
+$PY summarize.py --reds4 $R/reds4_benchmark.json $T/reds4_tecogan.json $T/reds4_tecogan_phase.json --reds-sample $R/reds_sample17_benchmark.json $T/reds_sample17_tecogan.json --reds-val $R/reds_val_benchmark.json $T/reds_val_tecogan.json --vimeo $R/vimeo_benchmark.json $T/vimeo_tecogan.json --analysis $R/edvr_analysis.json --speed $R/speed.json --temporal $R/reds4_000_temporal.json $R/reds4_011_temporal.json $R/reds4_015_temporal.json --wild-synthetic $R/wild_synthetic_benchmark.json $T/wild_synthetic_tecogan.json --wild-real $R/wild_realcrop.json $T/wild_realcrop_tecogan.json --unsharp $T/reds4_unsharp.json --bd $T/reds4_bd.json --gauss-center $T/reds4_gc.json --bicubic-topleft $T/reds4_bt.json --bd-temporal $T/reds4_bd_tecogan_temporal.json --out-dir metrics

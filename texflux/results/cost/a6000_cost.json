@@ -1,0 +1,29 @@
+{
+ "gpu": "NVIDIA RTX A6000",
+ "transports_720p": {
+  "bilinear": {
+   "ms": 0.3624381497502327,
+   "peak_MiB": 17.578125
+  },
+  "limited BFECC": {
+   "ms": 2.375549403950572,
+   "peak_MiB": 75.640625
+  },
+  "OGWM (released, 4x grid)": {
+   "ms": 3.327219048514962,
+   "peak_MiB": 450.0
+  }
+ },
+ "networks_720p": {
+  "Real-ESRGAN (RRDB)": {
+   "GFLOPs": 2065.1728896,
+   "ms": 174.56524213775992,
+   "peak_GiB": 0.9966659545898438
+  },
+  "EDVR-V restorer": {
+   "GFLOPs": 4976.013312,
+   "ms": 323.9168808795512,
+   "peak_GiB": 1.7132072448730469
+  }
+ }
+}

@@ -1,0 +1,100 @@
+{
+ "dataset": "REDS4-bicubic-topleft",
+ "lr_root": "/tmp/user/lr_bt",
+ "gt_root": "<DATA_ROOT>/train_sample_sharp",
+ "protocol": {
+  "part1": "RGB, 4 px crop per edge, PSNR peak 255, skimage SSIM (7x7 uniform, sample covariance)",
+  "basicsr_rgb": "BasicSR calculate_psnr/ssim, crop_border 0, RGB, 11x11 Gaussian sigma 1.5 SSIM (EDVR REDS4 protocol)",
+  "basicsr_y": "Same on BT.601 Y channel (EDVR Vimeo90K-T/Vid4 protocol)",
+  "lpips": "AlexNet LPIPS v0.1, RGB [-1,1], 4 px crop, frame mean",
+  "tlp100": "100*|LPIPS(GT[t-1],GT[t]) - LPIPS(SR[t-1],SR[t])|, pair mean, no cross-clip pairs",
+  "fid": "torchmetrics 2048-d Inception, all frames pooled, 4 px crop, float64",
+  "aggregation": "per-clip frame mean, then mean over clips",
+  "seconds_per_frame": "wall time of producing each SR frame incl. host-device copies; excludes I/O and metrics; shared GPU",
+  "edvr_configs": {},
+  "versions": {
+   "torch": "2.11.0+cu128",
+   "torchvision": "0.26.0+cu128",
+   "lpips": "0.1.4",
+   "torchmetrics": "1.9.0",
+   "opencv-python-headless": "5.0.0.93",
+   "numpy": "2.5.4"
+  },
+  "gpu": "NVIDIA RTX A6000"
+ },
+ "clips": [
+  "000",
+  "011",
+  "015"
+ ],
+ "methods": {
+  "tecogan": {
+   "description": "TecoGAN official checkpoint (PyTorch port of the TF1 graph), recurrent, 5 reversed warm-up frames",
+   "mean_over_clips": {
+    "part1_psnr_db": 27.79091911005874,
+    "part1_ssim": 0.8074637981858063,
+    "basicsr_rgb_psnr_db": 27.799558390131107,
+    "basicsr_rgb_ssim": 0.7927452162208118,
+    "basicsr_y_psnr_db": 29.219696442488043,
+    "basicsr_y_ssim": 0.8159318670651521,
+    "lpips": 0.16304834634065626,
+    "tlp100": 0.9238323792564347,
+    "tlp100_signed": 0.8573985975298416,
+    "tof": 0.8220198572886112,
+    "warp_error": 4.03209823149222,
+    "seconds_per_frame": 0.2752694721209506
+   },
+   "fid": 9.534523108280041,
+   "per_clip": {
+    "000": {
+     "part1_psnr_db": 25.501686301967414,
+     "part1_ssim": 0.7615047841338871,
+     "basicsr_rgb_psnr_db": 25.505960035495654,
+     "basicsr_rgb_ssim": 0.7363150672268733,
+     "basicsr_y_psnr_db": 26.911944069435854,
+     "basicsr_y_ssim": 0.7571153918782545,
+     "lpips": 0.17499904468655586,
+     "tlp100": 0.6565464980373479,
+     "tlp100_signed": 0.647330777061106,
+     "tof": 0.2789631485939026,
+     "warp_error": 4.55086499031144,
+     "frames": 100,
+     "temporal_pairs": 99,
+     "method_seconds": 21.854441582225263
+    },
+    "011": {
+     "part1_psnr_db": 27.27528318815574,
+     "part1_ssim": 0.7885477137129321,
+     "basicsr_rgb_psnr_db": 27.282302357128806,
+     "basicsr_rgb_ssim": 0.7752658848655061,
+     "basicsr_y_psnr_db": 28.707545578324535,
+     "basicsr_y_ssim": 0.8028709534597153,
+     "lpips": 0.18404918238520623,
+     "tlp100": 1.6132191199846941,
+     "tlp100_signed": 1.610369235277176,
+     "tof": 0.5292606212273993,
+     "warp_error": 4.708014505078094,
+     "frames": 100,
+     "temporal_pairs": 99,
+     "method_seconds": 23.18728464981541
+    },
+    "015": {
+     "part1_psnr_db": 30.59578784005307,
+     "part1_ssim": 0.8723388967105996,
+     "basicsr_rgb_psnr_db": 30.61041277776885,
+     "basicsr_rgb_ssim": 0.8666546965700561,
+     "basicsr_y_psnr_db": 32.039599679703734,
+     "basicsr_y_ssim": 0.8878092558574865,
+     "lpips": 0.13009681195020675,
+     "tlp100": 0.501731519747262,
+     "tlp100_signed": 0.3144957802512429,
+     "tof": 1.6578358020445314,
+     "warp_error": 2.8374151990871237,
+     "frames": 100,
+     "temporal_pairs": 99,
+     "method_seconds": 37.53911540424451
+    }
+   }
+  }
+ }
+}

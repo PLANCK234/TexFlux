@@ -1,0 +1,389 @@
+{
+ "dataset": "REDS4-BD",
+ "lr_root": "~/work/edvr/results/reds4_bd_lr",
+ "gt_root": "<DATA_ROOT>/train_sample_sharp",
+ "protocol": {
+  "part1": "RGB, 4 px crop per edge, PSNR peak 255, skimage SSIM (7x7 uniform, sample covariance)",
+  "basicsr_rgb": "BasicSR calculate_psnr/ssim, crop_border 0, RGB, 11x11 Gaussian sigma 1.5 SSIM (EDVR REDS4 protocol)",
+  "basicsr_y": "Same on BT.601 Y channel (EDVR Vimeo90K-T/Vid4 protocol)",
+  "lpips": "AlexNet LPIPS v0.1, RGB [-1,1], 4 px crop, frame mean",
+  "tlp100": "100*|LPIPS(GT[t-1],GT[t]) - LPIPS(SR[t-1],SR[t])|, pair mean, no cross-clip pairs",
+  "fid": "torchmetrics 2048-d Inception, all frames pooled, 4 px crop, float64",
+  "aggregation": "per-clip frame mean, then mean over clips",
+  "seconds_per_frame": "wall time of producing each SR frame incl. host-device copies; excludes I/O and metrics; shared GPU",
+  "edvr_configs": {
+   "edvr_reds": {
+    "num_feat": 128,
+    "num_frame": 5,
+    "deformable_groups": 8,
+    "num_extract_block": 5,
+    "num_reconstruct_block": 40,
+    "with_tsa": true
+   },
+   "edvr_vimeo": {
+    "num_feat": 128,
+    "num_frame": 7,
+    "deformable_groups": 8,
+    "num_extract_block": 5,
+    "num_reconstruct_block": 40,
+    "with_tsa": true
+   }
+  },
+  "versions": {
+   "torch": "2.11.0+cu128",
+   "torchvision": "0.26.0+cu128",
+   "lpips": "0.1.4",
+   "torchmetrics": "1.9.0",
+   "opencv-python-headless": "5.0.0.93",
+   "numpy": "2.5.4"
+  },
+  "gpu": "NVIDIA RTX A6000"
+ },
+ "clips": [
+  "000",
+  "011",
+  "015"
+ ],
+ "methods": {
+  "bicubic": {
+   "description": "Part 1: OpenCV bicubic x4",
+   "mean_over_clips": {
+    "part1_psnr_db": 23.92860159175011,
+    "part1_ssim": 0.659691706439369,
+    "basicsr_rgb_psnr_db": 23.954815196907543,
+    "basicsr_rgb_ssim": 0.658133314594346,
+    "basicsr_y_psnr_db": 25.344798269512335,
+    "basicsr_y_ssim": 0.6904210095586297,
+    "lpips": 0.46894832581281665,
+    "tlp100": 2.4873546158474706,
+    "tlp100_signed": -2.4873546158474706,
+    "tof": null,
+    "warp_error": null,
+    "seconds_per_frame": 0.001604495799789826
+   },
+   "fid": 44.587381298503715,
+   "per_clip": {
+    "000": {
+     "part1_psnr_db": 22.313030662941586,
+     "part1_ssim": 0.5781682755253652,
+     "basicsr_rgb_psnr_db": 22.33788539537296,
+     "basicsr_rgb_ssim": 0.5696784422804074,
+     "basicsr_y_psnr_db": 23.780791735738184,
+     "basicsr_y_ssim": 0.6005690884649626,
+     "lpips": 0.49526107758283616,
+     "tlp100": 2.5327821967728212,
+     "tlp100_signed": -2.5327821967728212,
+     "tof": null,
+     "warp_error": null,
+     "frames": 100,
+     "temporal_pairs": 99,
+     "method_seconds": 0.18936452269554138
+    },
+    "011": {
+     "part1_psnr_db": 23.44644088247058,
+     "part1_ssim": 0.6526243521023867,
+     "basicsr_rgb_psnr_db": 23.468328244364105,
+     "basicsr_rgb_ssim": 0.65240293425757,
+     "basicsr_y_psnr_db": 24.847431506263515,
+     "basicsr_y_ssim": 0.687129464937722,
+     "lpips": 0.49455862522125243,
+     "tlp100": 2.249255708672784,
+     "tlp100_signed": -2.249255708672784,
+     "tof": null,
+     "warp_error": null,
+     "frames": 100,
+     "temporal_pairs": 99,
+     "method_seconds": 0.1551873437128961
+    },
+    "015": {
+     "part1_psnr_db": 26.026333229838166,
+     "part1_ssim": 0.7482824916903552,
+     "basicsr_rgb_psnr_db": 26.058231950985554,
+     "basicsr_rgb_ssim": 0.7523185672450604,
+     "basicsr_y_psnr_db": 27.406171566535303,
+     "basicsr_y_ssim": 0.7835644752732049,
+     "lpips": 0.4170252746343613,
+     "tlp100": 2.6800259420968064,
+     "tlp100_signed": -2.6800259420968064,
+     "tof": null,
+     "warp_error": null,
+     "frames": 100,
+     "temporal_pairs": 99,
+     "method_seconds": 0.13679687352851033
+    }
+   }
+  },
+  "edsr": {
+   "description": "Part 1: EDSR baseline (16 blocks, 64 ch), DIV2K-trained, frame-wise",
+   "mean_over_clips": {
+    "part1_psnr_db": 23.026497582899513,
+    "part1_ssim": 0.6485258736954265,
+    "basicsr_rgb_psnr_db": 23.056930887800377,
+    "basicsr_rgb_ssim": 0.6443580595726462,
+    "basicsr_y_psnr_db": 24.425385243642655,
+    "basicsr_y_ssim": 0.6756444182050821,
+    "lpips": 0.29170141597588856,
+    "tlp100": 0.4676997485987666,
+    "tlp100_signed": -0.13967719593834796,
+    "tof": null,
+    "warp_error": null,
+    "seconds_per_frame": 0.15327061228609334
+   },
+   "fid": 10.418184917477248,
+   "per_clip": {
+    "000": {
+     "part1_psnr_db": 21.63475914978918,
+     "part1_ssim": 0.5679549935754021,
+     "basicsr_rgb_psnr_db": 21.662163451056315,
+     "basicsr_rgb_ssim": 0.5576522848950826,
+     "basicsr_y_psnr_db": 23.08302281729405,
+     "basicsr_y_ssim": 0.5873758695880236,
+     "lpips": 0.3391059249639511,
+     "tlp100": 0.41385730258142106,
+     "tlp100_signed": 0.35279040234257475,
+     "tof": null,
+     "warp_error": null,
+     "frames": 100,
+     "temporal_pairs": 99,
+     "method_seconds": 14.021150419022888
+    },
+    "011": {
+     "part1_psnr_db": 22.298966974876844,
+     "part1_ssim": 0.6384925996462204,
+     "basicsr_rgb_psnr_db": 22.32658792835324,
+     "basicsr_rgb_ssim": 0.6356551242949525,
+     "basicsr_y_psnr_db": 23.677525878964843,
+     "basicsr_y_ssim": 0.6693126503796251,
+     "lpips": 0.30759023517370226,
+     "tlp100": 0.7398029017930079,
+     "tlp100_signed": -0.6980447606606917,
+     "tof": null,
+     "warp_error": null,
+     "frames": 100,
+     "temporal_pairs": 99,
+     "method_seconds": 13.040518465917557
+    },
+    "015": {
+     "part1_psnr_db": 25.14576662403252,
+     "part1_ssim": 0.739130027864657,
+     "basicsr_rgb_psnr_db": 25.18204128399158,
+     "basicsr_rgb_ssim": 0.7397667695279037,
+     "basicsr_y_psnr_db": 26.515607034669074,
+     "basicsr_y_ssim": 0.7702447346475978,
+     "lpips": 0.22840808779001237,
+     "tlp100": 0.24943904142187098,
+     "tlp100_signed": -0.07377722949692697,
+     "tof": null,
+     "warp_error": null,
+     "frames": 100,
+     "temporal_pairs": 99,
+     "method_seconds": 18.919514800887555
+    }
+   }
+  },
+  "edvr_vimeo": {
+   "description": "EDVR-L x4 official Vimeo90K model, 7-frame window, reflection_circle ends",
+   "mean_over_clips": {
+    "part1_psnr_db": 21.28183477456912,
+    "part1_ssim": 0.580862870439912,
+    "basicsr_rgb_psnr_db": 21.32056608331664,
+    "basicsr_rgb_ssim": 0.5730676739963859,
+    "basicsr_y_psnr_db": 22.67576207636215,
+    "basicsr_y_ssim": 0.6042531014419664,
+    "lpips": 0.25512264559666314,
+    "tlp100": 0.7096799297465218,
+    "tlp100_signed": 0.6700143732306131,
+    "tof": null,
+    "warp_error": null,
+    "seconds_per_frame": 0.5799080987817918
+   },
+   "fid": 13.016248258113933,
+   "per_clip": {
+    "000": {
+     "part1_psnr_db": 19.821328788891854,
+     "part1_ssim": 0.49059226986623555,
+     "basicsr_rgb_psnr_db": 19.858511386096794,
+     "basicsr_rgb_ssim": 0.4770644435995478,
+     "basicsr_y_psnr_db": 21.246156664219065,
+     "basicsr_y_ssim": 0.5053866561521371,
+     "lpips": 0.282414191365242,
+     "tlp100": 0.535277815328704,
+     "tlp100_signed": 0.4863806332301612,
+     "tof": null,
+     "warp_error": null,
+     "frames": 100,
+     "temporal_pairs": 99,
+     "method_seconds": 54.662438723724335
+    },
+    "011": {
+     "part1_psnr_db": 20.759795899281045,
+     "part1_ssim": 0.58162235095165,
+     "basicsr_rgb_psnr_db": 20.795694382984088,
+     "basicsr_rgb_ssim": 0.5751634244583557,
+     "basicsr_y_psnr_db": 22.14153526174606,
+     "basicsr_y_ssim": 0.6091082829305335,
+     "lpips": 0.2592012993991375,
+     "tlp100": 0.6465267502900326,
+     "tlp100_signed": 0.6135671578272425,
+     "tof": null,
+     "warp_error": null,
+     "frames": 100,
+     "temporal_pairs": 99,
+     "method_seconds": 53.77148403180763
+    },
+    "015": {
+     "part1_psnr_db": 23.264379635534464,
+     "part1_ssim": 0.6703739905018505,
+     "basicsr_rgb_psnr_db": 23.307492480869033,
+     "basicsr_rgb_ssim": 0.6669751539312544,
+     "basicsr_y_psnr_db": 24.63959430312134,
+     "basicsr_y_ssim": 0.6982643652432289,
+     "lpips": 0.22375244602560998,
+     "tlp100": 0.9472352236208289,
+     "tlp100_signed": 0.9100953286344354,
+     "tof": null,
+     "warp_error": null,
+     "frames": 100,
+     "temporal_pairs": 99,
+     "method_seconds": 65.53850687900558
+    }
+   }
+  },
+  "edvr_reds": {
+   "description": "EDVR-L x4 official REDS model, 5-frame window, reflection_circle ends",
+   "mean_over_clips": {
+    "part1_psnr_db": 21.75542612987067,
+    "part1_ssim": 0.5953394523231599,
+    "basicsr_rgb_psnr_db": 21.79044951601747,
+    "basicsr_rgb_ssim": 0.5880041848002359,
+    "basicsr_y_psnr_db": 23.148838779449445,
+    "basicsr_y_ssim": 0.6195791276151503,
+    "lpips": 0.22742331832647322,
+    "tlp100": 0.4533500783772581,
+    "tlp100_signed": -0.3957005662950201,
+    "tof": null,
+    "warp_error": null,
+    "seconds_per_frame": 0.4748963176800559
+   },
+   "fid": 11.898098864447888,
+   "per_clip": {
+    "000": {
+     "part1_psnr_db": 20.41001776420343,
+     "part1_ssim": 0.5108732740526744,
+     "basicsr_rgb_psnr_db": 20.442859469834385,
+     "basicsr_rgb_ssim": 0.49761279397080876,
+     "basicsr_y_psnr_db": 21.83773485658929,
+     "basicsr_y_ssim": 0.5266027565614543,
+     "lpips": 0.25559685498476026,
+     "tlp100": 0.6197196666640464,
+     "tlp100_signed": -0.6197196666640464,
+     "tof": null,
+     "warp_error": null,
+     "frames": 100,
+     "temporal_pairs": 99,
+     "method_seconds": 38.80473065190017
+    },
+    "011": {
+     "part1_psnr_db": 20.93608768014764,
+     "part1_ssim": 0.5823787140106411,
+     "basicsr_rgb_psnr_db": 20.96842081559695,
+     "basicsr_rgb_ssim": 0.5758550430469193,
+     "basicsr_y_psnr_db": 22.313390945566073,
+     "basicsr_y_ssim": 0.6098149567598452,
+     "lpips": 0.23365079253911972,
+     "tlp100": 0.39568365824342977,
+     "tlp100_signed": -0.3789697331611556,
+     "tof": null,
+     "warp_error": null,
+     "frames": 100,
+     "temporal_pairs": 99,
+     "method_seconds": 49.97361298836768
+    },
+    "015": {
+     "part1_psnr_db": 23.920172945260948,
+     "part1_ssim": 0.6927663689061642,
+     "basicsr_rgb_psnr_db": 23.96006826262108,
+     "basicsr_rgb_ssim": 0.6905447173829797,
+     "basicsr_y_psnr_db": 25.295390536192972,
+     "basicsr_y_ssim": 0.7223196695241514,
+     "lpips": 0.1930223074555397,
+     "tlp100": 0.34464691022429805,
+     "tlp100_signed": -0.18841229905985823,
+     "tof": null,
+     "warp_error": null,
+     "frames": 100,
+     "temporal_pairs": 99,
+     "method_seconds": 53.69055166374892
+    }
+   }
+  },
+  "tecogan": {
+   "description": "TecoGAN official checkpoint (PyTorch port of the TF1 graph), recurrent, 5 reversed warm-up frames",
+   "mean_over_clips": {
+    "part1_psnr_db": 28.26500140277243,
+    "part1_ssim": 0.8195650011518719,
+    "basicsr_rgb_psnr_db": 28.267252908923187,
+    "basicsr_rgb_ssim": 0.8070232765935558,
+    "basicsr_y_psnr_db": 29.684938418336454,
+    "basicsr_y_ssim": 0.8283195131416008,
+    "lpips": 0.14155862460533777,
+    "tlp100": 0.9852357672822194,
+    "tlp100_signed": 0.9125937604241902,
+    "tof": null,
+    "warp_error": null,
+    "seconds_per_frame": 0.17393732588582983
+   },
+   "fid": 4.24562952865233,
+   "per_clip": {
+    "000": {
+     "part1_psnr_db": 25.910278928694748,
+     "part1_ssim": 0.7791972740304745,
+     "basicsr_rgb_psnr_db": 25.908776888713952,
+     "basicsr_rgb_ssim": 0.7578466534381673,
+     "basicsr_y_psnr_db": 27.32043959318357,
+     "basicsr_y_ssim": 0.7763406593087108,
+     "lpips": 0.13516996882855892,
+     "tlp100": 1.0205304871002834,
+     "tlp100_signed": 1.0205304871002834,
+     "tof": null,
+     "warp_error": null,
+     "frames": 100,
+     "temporal_pairs": 99,
+     "method_seconds": 15.764716498553753
+    },
+    "011": {
+     "part1_psnr_db": 27.639186292303325,
+     "part1_ssim": 0.7944205324408167,
+     "basicsr_rgb_psnr_db": 27.64245263126601,
+     "basicsr_rgb_ssim": 0.7828783883572857,
+     "basicsr_y_psnr_db": 29.043791808480663,
+     "basicsr_y_ssim": 0.8091125886628897,
+     "lpips": 0.17655660405755044,
+     "tlp100": 1.5797886508281784,
+     "tlp100_signed": 1.577326376931836,
+     "tof": null,
+     "warp_error": null,
+     "frames": 100,
+     "temporal_pairs": 99,
+     "method_seconds": 18.349049234297127
+    },
+    "015": {
+     "part1_psnr_db": 31.245538987319218,
+     "part1_ssim": 0.8850771969843249,
+     "basicsr_rgb_psnr_db": 31.2505292067896,
+     "basicsr_rgb_ssim": 0.8803447879852144,
+     "basicsr_y_psnr_db": 32.690583853345125,
+     "basicsr_y_ssim": 0.899505291453202,
+     "lpips": 0.11294930092990399,
+     "tlp100": 0.35538816391819655,
+     "tlp100_signed": 0.13992441724045107,
+     "tof": null,
+     "warp_error": null,
+     "frames": 100,
+     "temporal_pairs": 99,
+     "method_seconds": 18.06743203289807
+    }
+   }
+  }
+ }
+}

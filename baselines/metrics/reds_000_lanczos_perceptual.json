@@ -1,0 +1,54 @@
+{
+  "protocol": {
+    "pairing": "lexically sorted position within each clip; verify frame correspondence",
+    "lpips_backbone": "alex",
+    "lpips_version": "0.1",
+    "color": "RGB",
+    "lpips_input_range": "[-1,1]",
+    "temporal_metric": "100 * abs(LPIPS(GT[t-1],GT[t]) - LPIPS(SR[t-1],SR[t]))",
+    "crop": "4 pixels each side",
+    "skip_ends": 0,
+    "device": "cuda",
+    "fid_feature": "torchmetrics torch-fidelity Inception v3, 2048",
+    "fid_sample_count_per_distribution": null,
+    "fid_warning": null,
+    "versions": {
+      "torch": "2.11.0+cu128",
+      "torchvision": "0.26.0+cu128",
+      "lpips": "0.1.4",
+      "torchmetrics": "1.9.0",
+      "torch-fidelity": "0.4.0"
+    }
+  },
+  "aggregate": {
+    "clips": 1,
+    "frames": 100,
+    "lpips_frame_weighted_mean": 0.5167286652326584,
+    "tlp100_pair_weighted_mean": 2.9228674868742623,
+    "fid_pooled": null
+  },
+  "clips": [
+    {
+      "sr_dir": "results/reds_000_lanczos",
+      "gt_dir": "<DATA_ROOT>/val_sharp/000",
+      "frames": 100,
+      "first_sr": "000001.png",
+      "first_gt": "00000000.png",
+      "last_sr": "000100.png",
+      "last_gt": "00000099.png",
+      "original_hw": [
+        720,
+        1280
+      ],
+      "crop_bounds_top_left_bottom_right": [
+        4,
+        4,
+        716,
+        1276
+      ],
+      "lpips_mean": 0.5167286652326584,
+      "tlp100_mean": 2.9228674868742623,
+      "temporal_pairs": 99
+    }
+  ]
+}
