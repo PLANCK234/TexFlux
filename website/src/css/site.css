@@ -650,3 +650,5 @@ pre.cmd { font-size: .8rem; }
 .toc-toggle { background: var(--k-general); color: var(--bg); border-color: var(--k-general); }
 .site-header { border-bottom: 0; box-shadow: 0 1px 0 var(--border); }
 .site-footer { background: var(--band); }
+/* long paths and code never force horizontal scrolling on phones */
+.source, figcaption, .caption, table.data caption, .callout, .prose p, .section-head p, .prose li { overflow-wrap: anywhere; }
