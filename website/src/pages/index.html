@@ -1,7 +1,7 @@
 <!-- {
   "title": "TexFlux — Benefits and Limits of Temporal Propagation in Generative Video Super-Resolution",
   "description": "Where flow-guided recursive filtering removes texture from generated video, when that helps fidelity, and why the ideal control cannot be read from the observations. Interactive figures, pre-registered experiments and Lean 4 proofs.",
-  "toc": [["overview","Overview"],["summary","In 30 seconds"],["problem","The problem"],["mechanism","Mechanism"],["benefit","When propagation helps"],["control","Limits of control"],["evidence","Evidence"],["studio","Visual comparison"],["dgaf","DGAF-VSR and cost"],["limitations","Limitations"],["story","How we got here"],["reproduce","Reproduce"],["cite","Cite"]]
+  "toc": [["overview","Overview"],["summary","In 30 seconds"],["problem","The problem"],["mechanism","Mechanism"],["benefit","When propagation helps"],["control","Limits of control"],["evidence","Evidence"],["studio","Visual comparison"],["dgaf","DGAF-VSR and cost"],["limitations","Limitations"],["story","Motivation"],["reproduce","Reproduce"],["cite","Cite"]]
 } -->
 <section class="hero" id="overview">
   <div class="hero-eyebrow">
@@ -392,17 +392,17 @@
 </section>
 
 <section class="section" id="story">
-  <p class="kicker"><span class="num">10</span>How we got here</p>
+  <p class="kicker"><span class="num">10</span>Motivation</p>
   <div class="section-head">
-    <h2>From "consistent enhancement of a diffusion prior" to a dissipation problem</h2>
-    <p>The study began as a course project direction: restore with a multi-frame regressor (EDVR fine-tuned on the synthetic degradations),
+    <h2>A motivating pipeline</h2>
+    <p>The study starts from a restore–generate–stabilise pipeline: restore with a multi-frame regressor (EDVR fine-tuned on the synthetic degradations),
     re-sample, generate texture with a Real-ESRGAN generator, fuse frequency bands, and stabilise with the recursive filter (bilinear,
     \(a=0.4\)). In pre-registered tests on REDS it beat STAR with the best temporal LoRA adapter at mild degradation on PSNR, LPIPS and warp
     error (27.09 / 0.275 / 2.93 vs 26.13 / 0.330 / 4.10), tied on warp error at hard degradation and lost at an unseen one, and its output
     visibly lost texture. The paper asks why.</p>
   </div>
   <div class="lab" data-module="story" data-media="media/media.json">
-    <div class="lab-head"><h3>Direction-B pipeline on REDS validation clips (hard degradation)</h3><span class="small muted">6 fps · 42 frames · cached outputs</span></div>
+    <div class="lab-head"><h3>Motivating pipeline on REDS validation clips (hard degradation)</h3><span class="small muted">6 fps · 42 frames · cached outputs</span></div>
     <div class="lab-main"><p class="loading">Loading frames…</p></div>
   </div>
   <p class="small muted prose">REDS <em>val</em> clips 015 and 003 from the earlier pre-registered round; the panels are cropped from the cached

@@ -32,8 +32,7 @@ distributed by the dataset authors under CC BY 4.0, and the site credits them in
 | `texflux/preregistration/*` | MD, py, sha256 | Plans, verdict scripts, hashes | val5, val6, E6, E6b | App. B | Linked from the Reproduce section via the repository | — |
 | `formal/TexFlux/*.lean` (8 files) | Lean 4 | 82 theorems + 15 definitions | — | Lemma 1, Props 1–6, Thm 1 | Yes (proof explorer) | parsed by `extract_lean.mjs` |
 | `formal/Audit.lean` | Lean 4 | `#print axioms` for all 82 theorems | — | App. A | Output committed as `website/data-src/lean_audit.txt` | ran `lake env lean Audit.lean` |
-| `texflux/videos/compare_*.mp4` (6 files, ~32 MB) | video | Direction-B 4-panel comparisons (input / STAR+LoRA / pipeline / GT), REDS val, hard | val5-era | §3 | Two clips as WebP panel sequences (6 MB) | cropped below burnt-in Chinese labels (they included a "SOTA" tag); not in git |
+| `texflux/videos/compare_*.mp4` (6 files, ~32 MB) | video | Motivating-pipeline 4-panel comparisons (input / STAR+LoRA / pipeline / GT), REDS val, hard | val5-era | §3 | Two clips as WebP panel sequences (6 MB) | cropped below burnt-in Chinese labels (they included a "SOTA" tag); not in git |
 | `E:/data/val6/{gt,rdgcvt_hard}` | PNG frames | Validation-6 ground truth and cached generator output | val6 | Fig. 5, 6 | Three clips (120, 192, 096), re-propagated with the paper's code at a = 0.8, as WebP (25 MB) | `scripts/make_media.py`; no inference |
 | `E:/data/val6/gt/120/00000040.png` | PNG | Ground-truth texture patch | — | — | 64×64 crop, mirror-extended (`media/patch_120.png`) | `make_media.py --patch-only` |
 | Fine-tuned checkpoints (`ft_*.pt`) | weights | Generators/restorer | — | — | **No** (not distributed) | — |
-| `research/`, `report.md`, course PDFs, `wild_videos/` | misc | Course material, older copies, wild footage | — | — | **No** (wild footage excluded for privacy; course files out of scope) | — |

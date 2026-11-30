@@ -179,7 +179,7 @@ for (const f of readdirSync(join(WEB, 'public', 'data')).filter((x) => x.endsWit
 provenance.media = {
   note: 'Presentation frames produced by website/scripts/make_media.py from cached outputs (no inference): '
     + 'validation-6 clips 120/192/096 (hard, our pipeline) re-propagated with texflux/eptp at a = 0.8; '
-    + 'Direction-B panels cropped from texflux/videos/compare_*.mp4.',
+    + 'Motivating-pipeline panels cropped from texflux/videos/compare_*.mp4.',
   script: 'website/scripts/make_media.py',
 };
 writeFileSync(join(DIST, 'data', 'provenance.json'), JSON.stringify(provenance, null, 1));

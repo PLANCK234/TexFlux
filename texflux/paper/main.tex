@@ -60,13 +60,9 @@ occlusions ($0$ inside). The same recursion underlies temporal antialiasing~\cit
 motion-compensated denoising~\cite{dubois1984noise} and recurrent VSR~\cite{sajjadi2018frvsr,chan2021basicvsr}. On generated video it
 removes flicker and visibly removes texture (Fig.~\ref{fig:budget}).
 
-\textbf{How we got here.} This study started from ``Direction~B'' of our project: consistent enhancement of a diffusion prior. We
-first re-implemented classical and single-frame baselines (bicubic, Lanczos, temporal averaging, EDSR~\cite{lim2017edsr}) and reproduced
-EDVR~\cite{wang2019edvr} and TecoGAN~\cite{chu2020tecogan}: EDVR matched its published REDS4 numbers to 0.01\,dB but gains fidelity
-through temporal over-smoothing, while GAN texture flickers. We then fine-tuned STAR with temporal LoRA adapters and frequency-aware
-fusion and learned three lessons (Sec.~\ref{sec:story}): diffusion texture is sampling-stochastic, a temporal loss in the adapter had
-no measurable effect, and LPIPS rewards wrong high frequencies. The resulting pipeline with a recursive stabiliser beat STAR with a
-temporal adapter at mild degradation---and visibly lost texture. This paper asks why.
+\textbf{Motivation.} A restore--generate--stabilise pipeline that applies \eqref{eq:rec} to a GAN generator's output
+(Sec.~\ref{sec:story}) beats STAR~\cite{xie2025star} with a temporal adapter on PSNR, LPIPS and warp error at mild degradation---and
+visibly loses texture. This paper asks why.
 
 \textbf{Contributions.}
 \begin{itemize}\setlength\itemsep{1pt}
@@ -100,7 +96,7 @@ DISTS~\cite{ding2020dists}, tLPIPS/tOF~\cite{chu2020tecogan} and warp errors und
 mindful of the perception--distortion trade-off~\cite{blau2018perception}.
 
 %===================================================================================================================================
-\section{From Direction B to the dissipation problem}\label{sec:story}
+\section{A motivating pipeline}\label{sec:story}
 The pipeline \emph{restores} with a multi-frame regressor (EDVR fine-tuned from Vimeo weights on our synthetic degradations),
 \emph{re-samples} the restoration to the mildest corner of the generator's training degradation, and \emph{generates} texture with a
 Real-ESRGAN generator trained on that input; frequency-aware fusion takes the low band ($\sigma=4$) from the restorer and the high band
