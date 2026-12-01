@@ -8,15 +8,15 @@
 
 [![Project page](https://img.shields.io/badge/project-page-2f6fde.svg)](https://planck234.github.io/TexFlux/)
 [![Paper](https://img.shields.io/badge/paper-PDF-b31b1b.svg)](texflux/paper/main.pdf)
-[![Lean 4](https://img.shields.io/badge/proofs-Lean%204%20%2F%20Mathlib-6f42c1.svg)](formal/)
-[![Theorems](https://img.shields.io/badge/theorems-82%20checked%2C%200%20sorry-2ea44f.svg)](formal/Audit.lean)
 [![Pre-registered](https://img.shields.io/badge/validation-pre--registered-0a7bbb.svg)](texflux/preregistration/)
+[![Lean 4](https://img.shields.io/badge/algebra-Lean%204-6f42c1.svg)](formal/)
 [![Python](https://img.shields.io/badge/python-3.11%2B-3776ab.svg)](#reproducing-the-experiments)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
-**Generative VSR invents convincing texture frame by frame — and it flickers.<br>
-A flow-guided recursive filter removes the flicker, and much of the texture with it.<br>
-TexFlux asks where that texture goes, when removing it helps, and what no controller can fix.**
+## A video can be *stably wrong*.
+
+**Per-frame generative super-resolution invents texture that flickers; a flow-guided recursive filter applied afterwards removes the flicker and much of the texture.<br>
+The texture a generator repeats consistently is largely not the true texture — and a filter that preserves texture well preserves that error well.**
 
 <img src="texflux/figures/fig_budget.png" width="100%">
 
@@ -41,13 +41,13 @@ filter's steady-state response is
 
 $$R(\omega) = \frac{1-a}{1-a\hat H(\omega)} .$$
 
-From this one formula follow three findings, each tested in pre-registered experiments and machine-checked in Lean 4.
+Three findings follow. The setting is narrow on purpose — per-frame generators with a post-hoc filter — and the contribution is understanding, not a better method.
 
 | # | Finding | Key number |
 |:-:|---|---|
-| **1** | **Generated texture is strongly correlated in time.** Averaging removes far less flicker than an i.i.d. model predicts; an AR(1) law fitted on *earlier* frames predicts the energy kept on *later* frames. | out-of-sample error **3.0%** (AR(1)) vs. **41%** (i.i.d.) |
-| **2** | **Much of the stable texture is not the true texture.** Dissipation filters persistent hallucination together with true detail, so a *more accurate* transport can *lower* fidelity. A local criterion says when a little propagation helps. | better LPIPS on **57–60 / 60** unseen scenes, at a predicted **0.05–0.07 dB** PSNR cost and **lower** ground-truth correlation |
-| **3** | **There is a hard limit to control.** The ideal per-frequency weight has headroom, but two scenes that differ in the joint null space of the degradations look identical to any controller. | headroom **≈ 0.9 dB**; worst-case error **≥ ‖u‖² / 4** for *every* controller |
+| **1** | **Stable hallucination.** In the band the degradations erase, the generator's persistent texture opposes the truth and is invisible to frame differences. Dissipation filters it together with true detail, so a *more accurate* transport keeps more of it: better LPIPS, lower PSNR, lower ground-truth correlation, and a higher temporal error against the truth that tracks the lost correlation. | bias along the truth **β = −0.66 to −0.98**; predicted costs on **59–60 / 60** unseen scenes; excess temporal error vs. lost correlation **r = 0.63 / 0.78** |
+| **2** | **Generated texture is strongly correlated in time.** Averaging removes far less flicker than an i.i.d. model predicts; an AR(1) law fitted on *earlier* frames predicts the energy kept on *later* frames. | out-of-sample error **3.0%** (AR(1)) vs. **41%** (i.i.d.) |
+| **3** | **Small effects, and a ceiling for control.** The LPIPS gain of a better transport (0.005–0.009) is below the seed spread of a diffusion sampler. The ideal per-frequency weight has headroom, but it lives in the erased band, where a standard two-point argument shows the observations cannot separate truth from bias. | headroom **≈ 0.9 dB**; observation-only rule gains **nothing** |
 
 Along the way: OpenCV's cubic and Lanczos-4 warps have **zero order of accuracy** (a first-moment defect of their kernels), and
 limited **BFECC** gives a second-order, range-bounded transport at **2.4 ms** per 720p frame.

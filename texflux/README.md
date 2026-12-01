@@ -19,7 +19,7 @@ Video Super-Resolution* (ICCV format).
 | E9 | Out-of-sample prediction of kept energy and temporal error | post hoc | `experiments/longseq/oos_check.py` | `results/longseq/E9_oos.json` |
 | Val. 5 | Transports on real generative VSR, 30 scenes, 2 generators | pre-registered, **pass** | `experiments/benchmark/run_val5.sh` | `results/val5/` |
 | Val. 6 | Scaling: 60 unseen scenes, 3 degradations, 3 generators, texture truthfulness | pre-registered, **pass** | `experiments/benchmark/run_val6.sh` | `results/val6/` |
-| Indep. | RAFT-flow warp error, DISTS, ground-truth temporal error, more transports | post hoc | `experiments/compare/indep_eval.py` | `results/indep/` |
+| Indep. | RAFT-flow warp error, DISTS, ground-truth temporal error, more transports; why a sharper transport raises the temporal error against the truth | post hoc | `experiments/compare/indep_eval.py`, `etemp_analyse.py` | `results/indep/` |
 | DGAF | Operator comparison with OGWM; plug-in on DGAF-VSR (REDS4) | post hoc | `experiments/compare/` | `results/compare/` |
 | Stats | Exact sign tests, Holm correction, effect sizes | — | `experiments/stats/hypothesis_stats.py` | `results/stats/` |
 | Cost | Time, memory, FLOPs on one RTX A6000 | — | `experiments/cost/` | `results/cost/` |

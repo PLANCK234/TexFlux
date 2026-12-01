@@ -29,20 +29,19 @@ The Hong Kong University of Science and Technology (Guangzhou)\\
 \maketitle
 
 \begin{abstract}
-Generative video super-resolution (VSR) produces convincing texture frame by frame, but the texture flickers. Flow-guided recursive
-filtering removes the flicker and, with it, much of the texture. We study where that texture goes and when removing it helps.
-In motion-compensated Fourier coordinates the loss splits into \emph{transport dissipation}, a predictable attenuation of coherent
-texture caused by re-interpolation, and \emph{incoherent averaging}, which is the flicker reduction itself. Three findings follow.
-First, generated texture is strongly correlated in time, so averaging removes far less flicker than an i.i.d.\ model predicts; an
-autoregressive model fitted on earlier frames predicts the energy kept on later frames. Second, a large part of the generator's
-temporally stable texture is not the true texture: dissipation filters this persistent hallucination together with true detail, so
-a more accurate transport can \emph{lower} fidelity. We give a local criterion for when a small amount of propagation reduces the error
-to the truth, and show that OpenCV's cubic and Lanczos transports are not consistent (zero order of accuracy) because of a first-moment
-defect of their kernels. Third, the ideal per-frequency control has about 0.9\,dB of headroom on controlled sequences, but no
-controller that sees only the low-resolution video and the generator output can reach it uniformly: two scenes that differ in the
-joint null space of the degradations force a worst-case error of at least a quarter of their squared difference. Pre-registered
-experiments on 60 unseen scenes, three degradations and three generators, an evaluation with an independent flow estimator, and a
-comparison with DGAF-VSR support the analysis; the propositions are machine-checked in Lean~4.
+Per-frame generative super-resolution produces convincing texture that flickers in video, and a flow-guided recursive filter applied
+afterwards removes the flicker together with much of the texture. We analyse this post-processing setting and find that a video can be
+\emph{stably wrong}. In the band the degradations erase, the texture the official Real-ESRGAN reproduces consistently from frame to frame
+is largely not the true texture: its component along the truth is negative ($\beta=-0.66$ to $-0.98$), and it is invisible to
+frame-difference metrics. Re-interpolation dissipates this persistent hallucination together with true detail, so a more accurate
+transport keeps more of it: on 60 unseen scenes and three generators it improves LPIPS but lowers PSNR and correlation with the ground
+truth, and the excess temporal error it causes relative to the truth tracks this loss of correlation ($r=0.63$--$0.78$). A motion-compensated Fourier analysis separates
+\emph{transport dissipation} from \emph{incoherent averaging}, the flicker reduction itself; because generated texture is correlated in
+time, an autoregressive law predicts the kept energy out of sample (3\% median error, against 41\% for the i.i.d.\ law). It also gives a
+local criterion for when propagation helps fidelity, and shows that OpenCV's cubic and Lanczos warps have zero order of accuracy. The
+effects on real video are small (LPIPS 0.005--0.009, below the seed spread of a diffusion sampler), and a simple two-point argument shows
+that no controller seeing only the observations can recover the remaining 0.9\,dB in that band. Our contribution is understanding
+rather than a better method. Experiments are pre-registered; the algebra is machine-checked in Lean~4.
 \end{abstract}
 
 %===================================================================================================================================
@@ -59,24 +58,29 @@ occlusions ($0$ inside). The same recursion underlies temporal antialiasing~\cit
 motion-compensated denoising~\cite{dubois1984noise} and recurrent VSR~\cite{sajjadi2018frvsr,chan2021basicvsr}. On generated video it
 removes flicker and visibly removes texture (Fig.~\ref{fig:budget}).
 
-\textbf{Motivation.} A restore--generate--stabilise pipeline that applies \eqref{eq:rec} to a GAN generator's output
-(Sec.~\ref{sec:story}) beats STAR~\cite{xie2025star} with a temporal adapter on PSNR, LPIPS and warp error at mild degradation---and
-visibly loses texture. This paper asks why.
+\textbf{Scope.} We study per-frame generators followed by a post-hoc recursive filter. This is the cheap, training-free way to
+stabilise any per-frame model, and it is how TAA and many video pipelines stabilise; it is not how modern diffusion VSR with temporal
+layers works, and our own experiment (Sec.~\ref{sec:exp-dgaf}) confirms that such a model should not be post-filtered. Within this
+scope, a restore--generate--stabilise pipeline (Sec.~\ref{sec:story}) beat STAR~\cite{xie2025star} with a temporal adapter on PSNR,
+LPIPS and warp error at mild degradation---and visibly lost texture. This paper asks why.
 
-\textbf{Contributions.}
+\textbf{What is known and what is new.} The blur of bilinear reprojection in exponential smoothing~\cite{yang2009amortized}, the
+dissipation of semi-Lagrangian advection and its reduction by BFECC and MacCormack~\cite{kim2005flowfixer,selle2008maccormack}, and the
+accuracy of the Keys kernel at $A=-0.5$~\cite{keys1981cubic} are known; we use them, extend the response to all frequencies and to the
+joint spatio-temporal domain, and measure them on a real generator. New, to our knowledge, are:
 \begin{itemize}\setlength\itemsep{1pt}
-\item \emph{Understanding.} A motion-compensated spatio-temporal analysis of \eqref{eq:rec} that separates transport dissipation from
-  incoherent averaging, extends the averaging law to temporally correlated texture, explains the upsampled-grid warp of DGAF-VSR, and
-  shows that the cubic and Lanczos transports in common use are inconsistent because of a first-moment defect.
-\item \emph{Predicting.} A model of the error to the ground truth with a persistent generator bias, a local criterion for when
-  propagation helps, and out-of-sample predictions of the kept texture energy and of the temporal error.
-\item \emph{Limits.} A lower bound showing that no controller observing only the low-resolution frames and the generator output can be
-  uniformly close to the ideal per-frequency control, and an oracle analysis on cached outputs that confirms the bound's practical
-  consequence.
+\item \emph{Stable hallucination.} A decomposition of the error to the truth with a persistent generator bias, the measurement that
+  this bias opposes the truth in the erased band, a local criterion for when propagation helps fidelity, and the explanation of why a
+  more accurate transport is worse against the truth on real video (Sec.~\ref{sec:exp-indep}).
+\item \emph{Correlated averaging.} The averaging law for temporally correlated texture, which predicts kept energy and temporal error
+  out of sample where the i.i.d.\ law is off by 40\%.
+\item \emph{Two operator facts.} OpenCV's cubic and Lanczos-4 warps are inconsistent because of a first-moment defect of the kernels,
+  and DGAF-VSR's upsampled-grid warp is a two-tap interpolator that trades dissipation for dispersion.
+\item \emph{A limit.} A two-point lower bound locating where observation-only control cannot work: the band every frame's degradation
+  erases, which is where the hallucination lives.
 \end{itemize}
-All propositions are proved in Lean~4/Mathlib~\cite{moura2021lean4,mathlib2020}, under the modelling assumptions stated with them
-(Appendix~\ref{app:formal}). A limited BFECC transport~\cite{kim2005flowfixer,selle2008maccormack} serves as the controlled ``more
-accurate'' transport; we do not claim it is a better VSR method in general.
+A limited BFECC transport serves as the controlled ``more accurate'' transport; we do not claim it is a better VSR method. Its gains are
+statistically consistent but perceptually small (Sec.~\ref{sec:exp-val}).
 
 %===================================================================================================================================
 \section{Related work}\label{sec:related}
@@ -261,6 +265,8 @@ Where coherent hallucination dominates ($|b_\perp|$ large), dissipation acts as 
 accurate transport can lower fidelity.
 
 \subsection{Limits of control}
+The following bound is the standard two-point argument of minimax theory~\cite{tsybakov2009nonparametric}; its proof is one line. We
+state it because it says \emph{where} observation-only control must fail, and this coincides with where the hallucination lives.
 \begin{theorem}[indistinguishable scenes]\label{thm:minimax}
 Let each frame be observed as $L_t=D_t\,g$ with linear degradations $D_t$, let the generator output be any function of $(L_t)_t$, and let
 a controller output $y$ as any function of these observations. If $u$ lies in the joint null space, $D_t\,u=0$ for all $t$, then the
@@ -277,8 +283,29 @@ $b$ enter the observations only through $g+b$ in that band, so the optimal weigh
 
 %===================================================================================================================================
 \section{Experiments}\label{sec:exp}
-\textbf{Data and protocol.} Development: REDS4~\cite{nah2019reds}. Validation 5: all 30 REDS val scenes, 16 frames, three synthetic
-degradations (mild, hard, unseen). Validation 6: 60 REDS \emph{train} scenes never used for training (every third of 021--198), 50 frames,
+\textbf{Overview.} Table~\ref{tab:roadmap} lists every experiment, its question and its status. Controlled experiments (E6--E9) test
+the theory on 400 frames of a real generator; two pre-registered validations test its consequences on real video; post-hoc analyses
+are labelled as such.
+
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{lll}\toprule
+ID & question & status\\\midrule
+E6 & do steady-state closed forms hold on a real generator? & pre-registered\\
+E6b, E9 & does correlated averaging predict kept energy? & pre-reg., out of sample\\
+E7, E7b & order of accuracy of each transport, and why & confirmatory\\
+E8 & when does propagation help fidelity? & post hoc\\
+Val.\,A & transports on 30 scenes, 2 generators & pre-registered\\
+Val.\,B & 60 unseen scenes, 3 generators, texture truth & pre-registered\\
+Indep. & RAFT flow, DISTS, $\Et$; why $\Et$ rises & post hoc\\
+DGAF & operator comparison and plug-in & post hoc\\\bottomrule
+\end{tabular}}
+\caption{Experiments. Val.\,A and B are the only tests of transports on real video; the code release names them validations 5 and 6,
+because validations 1--4 tested earlier versions of the motivating pipeline (Sec.~\ref{sec:story}). All outcomes, including failed
+hypotheses, are reported in the release.}\label{tab:roadmap}
+\end{table}
+
+\textbf{Data and protocol.} Development: REDS4~\cite{nah2019reds}. Validation A: all 30 REDS val scenes, 16 frames, three synthetic
+degradations (mild, hard, unseen). Validation B: 60 REDS \emph{train} scenes never used for training (every third of 021--198), 50 frames,
 centre $640\times336$, three degradations and three generators (our pipeline, a Real-ESRGAN fine-tuned on our degradations, and the
 official Real-ESRGAN, which never saw them). Plans, verdict scripts, code and checkpoints were hashed before any frame existed.
 Transports are compared at \emph{equal warp error}: each clip's frontier over $a$ is interpolated and averaged over the overlapping range.
@@ -335,11 +362,15 @@ with knowledge of $g,b$ (dashed) or from observations only (dotted).}\label{fig:
 \end{figure*}
 
 \subsection{Pre-registered validation under synthetic realistic degradations}\label{sec:exp-val}
-Table~\ref{tab:val6} reports validation 6 with exact one-sided sign tests, Holm correction over the 13 cells, and effect sizes. All five
+Table~\ref{tab:val6} reports validation B with exact one-sided sign tests, Holm correction over the 13 cells, and effect sizes. All five
 hypotheses held, including the two predicted costs: limited BFECC lowers PSNR by 0.05--0.07\,dB and lowers the correlation with the
-ground-truth high band. The LPIPS gain (0.005--0.009) is small in absolute terms---comparable to the seed-to-seed spread of a diffusion
-sampler---but very consistent across scenes ($d_z=2.4$--$3.5$) and holds for an external generator. Validation 5 (30 scenes, two
-generators) passed in the same way (all cells Holm-$p\le0.021$).
+ground-truth high band. Validation A (30 scenes, two generators) passed in the same way (all cells Holm-$p\le0.021$).
+
+\textbf{Statistical versus practical significance.} The tiny $p$-values and large $d_z$ say that the \emph{direction} is the same in
+almost every scene, not that the effect matters. In absolute terms it does not, or not much: the LPIPS gain (0.005--0.009) is below the
+seed-to-seed spread of a diffusion sampler (0.010--0.015 on our data), the PSNR cost is 0.06\,dB, and we ran no user study or
+just-noticeable-difference test. We therefore do not claim that the choice of transport is visible; we use it as a controlled probe
+whose consistent sign exposes the mechanism---more preserved texture, less agreement with the truth.
 
 \begin{table}[t]\centering\small\setlength{\tabcolsep}{3pt}
 \resizebox{\linewidth}{!}{\begin{tabular}{llcccc}\toprule
@@ -352,13 +383,13 @@ H3 $\rho_4$ lower & ours, all levels & 59--60/60 & $10^{-16}$ & .0045--.0050 & 2
 H4 LPIPS$\downarrow$ & fine-tuned R-ESRGAN & 57--58/60 & $10^{-14}$ & .0060--.0075 & 2.6--3.4\\
 H5 LPIPS$\downarrow$ & official R-ESRGAN & 58/60 & $10^{-15}$ & .0052--.0058 & 2.4--2.8\\\bottomrule
 \end{tabular}}
-\caption{Validation 6 (pre-registered, 60 new scenes): limited BFECC vs.\ bilinear at equal warp error. ``Wins'': scenes with the
+\caption{Validation B (pre-registered, 60 new scenes): limited BFECC vs.\ bilinear at equal warp error. ``Wins'': scenes with the
 predicted sign; H2 and H3 are predicted \emph{costs}. Threshold $\ge37/60$ per cell.}\label{tab:val6}
 \end{table}
 
 \subsection{Evaluation with an independent flow estimator and further baselines}\label{sec:exp-indep}
 Warp error computed with the kind of flow the filter uses could reward the filter for agreeing with itself, and blurring lowers any warp
-error. On 20 validation-6 scenes (every third of the 60, hard level only for compute reasons; post hoc; our pipeline and the official
+error. On 20 validation-B scenes (every third of the 60, hard level only for compute reasons; post hoc; our pipeline and the official
 Real-ESRGAN) we therefore measured the warp error under RAFT flow on the ground truth, the ground-truth-relative temporal error
 
 \begin{equation}
@@ -366,6 +397,19 @@ Real-ESRGAN) we therefore measured the warp error under RAFT flow on the ground 
 \end{equation}
 and DISTS, over $a\in\{0,0.2,0.4,0.6,0.8,0.9\}$, adding limited Lanczos-4,
 limited MacCormack and an exploratory adaptive BFECC (Table~\ref{tab:indep}, Fig.~\ref{fig:frontier}). \INDEPTEXT
+
+\textbf{Why a more accurate transport is worse against the truth.} Under exact motion compensation, \eqref{eq:errdiff} says that
+persistent errors cancel in $\Et$, so all transports should tie at equal warp error. On real video they do not: every transport is
+worse than bilinear on 18--20 of 20 scenes for both generators. The decomposition \eqref{eq:err} suggests why. A sharper transport keeps more
+of the static term $R\,b$, the persistent hallucination; on real video this texture is carried along an estimated flow and through
+occlusions and non-rigid motion, whereas the truth moves with the scene, so it no longer cancels and enters $\Et$ in proportion to how
+much of it is kept. The observable proxy for kept hallucination is the loss of correlation with the ground-truth high band. Across the
+six transports and 20 scenes (post hoc), the equal-warp excess of $\Et$ over bilinear correlates with the equal-warp drop of that
+correlation ($r=0.63$ for our pipeline, $0.78$ for the official Real-ESRGAN; rank correlation of the transport means $0.83$ and $0.94$),
+but not with the LPIPS gain ($r=-0.13$ and $0.02$). The excess is thus not ``sharpness'' as such but the kept part of the texture that
+disagrees with the truth: the same stable hallucination that lowers fidelity also lowers temporal truthfulness once motion compensation
+is imperfect. The upsampled-grid warp (OGWM) has the largest excess, more than its correlation loss (equal to Lanczos-4's) explains;
+its position error (Prop.~\ref{prop:ogwm}) adds a misregistration of its own.
 
 \begin{figure*}[t]\centering
 \includegraphics[width=\linewidth]{../figures/fig_frontier.pdf}
@@ -377,9 +421,9 @@ under RAFT flow on the ground truth, $a\in\{0.2,0.4,0.6,0.8,0.9\}$ (right to lef
 
 \subsection{Comparison with DGAF-VSR}\label{sec:exp-dgaf}
 A system-level ranking would be unfair in both directions: DGAF-VSR~\cite{xu2025dgaf} is trained on REDS train, which contains our
-validation-6 scenes, and for bicubic input only. We therefore compare operators inside the same recursion and append our transport to
+validation-B scenes, and for bicubic input only. We therefore compare operators inside the same recursion and append our transport to
 DGAF-VSR on its own protocol, both post hoc.
-\textbf{Operators.} On the validation-6 inputs (60 scenes, four generator/level groups), limited BFECC outperforms the isolated OGWM
+\textbf{Operators.} On the validation-B inputs (60 scenes, four generator/level groups), limited BFECC outperforms the isolated OGWM
 operator at equal warp on LPIPS (48--60/60 scenes), PSNR (50--60/60) and ground-truth correlation (42--60/60); OGWM's PSNR cost is
 1.2--2.5$\times$ that of BFECC, as Prop.~\ref{prop:ogwm} predicts. This says nothing about OGWM inside DGAF-VSR's trained network.
 \textbf{Plug-in on REDS4} (official bicubic $\times4$, 400 frames at 720p). With the released weights (seed 42, 50 steps, PyTorch SDPA
@@ -398,12 +442,16 @@ recovers the ground truth's texture at this degradation.
 
 \begin{figure}[t]\centering
 \includegraphics[width=\linewidth]{../figures/fig_qualitative_typical.pdf}
-\caption{Typical validation-6 scene (hard, $a=0.8$): crop, its high band ($\sigma=1.5$, $\times4$) and an $x$--$t$ slice (time
+\caption{Typical validation-B scene (hard, $a=0.8$): crop, its high band ($\sigma=1.5$, $\times4$) and an $x$--$t$ slice (time
 downwards). Best and worst scenes are in the appendix.}\label{fig:qual}
 \end{figure}
 
 %===================================================================================================================================
 \section{Discussion and limitations}\label{sec:discussion}
+\textbf{Stable hallucination is the main lesson.} Frame-difference metrics reward a generator that repeats the same wrong texture, and
+a filter that preserves texture well preserves that error well. Whether this holds for diffusion VSR with temporal layers, where the
+texture is temporally coherent by construction, is the most important open question; measuring the bias $\beta$ per band requires only
+ground truth and the generator's output, and we release the code to do it.
 \textbf{Three notions of temporal quality.} Perceptual quality (LPIPS, DISTS), temporal stability (warp error) and temporal truthfulness
 (the ground-truth-relative error) are different things. Propagation improves stability and truthfulness relative to no propagation,
 while a more accurate transport improves perceptual metrics and slightly worsens fidelity and truthfulness. A video can be stable while
@@ -411,8 +459,9 @@ stably keeping wrong texture.
 \textbf{What the transport does and does not buy.} Limited BFECC reduces amplitude distortion without adding dispersion under uniform
 translation and keeps outputs in the input's range for any flow. It improves the perception--temporal trade-off of per-frame generators,
 not all metrics at once, and the texture it keeps is mostly the generator's coherent texture rather than the ground truth's.
-\textbf{Limitations.} One data source (REDS) with synthetic degradations from our simulator; generators that share the Real-ESRGAN
-architecture plus one diffusion model on four clips; natural clips of at most 100 frames (400 for the controlled experiments); DIS flow
+\textbf{Limitations.} The setting is narrow: per-frame generators with a post-hoc filter. One data source (REDS) with synthetic
+degradations from our simulator and no real-world benchmark such as VideoLQ; generators that share the Real-ESRGAN architecture plus one
+diffusion model on four clips; natural clips of at most 100 frames (400 for the controlled experiments); DIS flow
 inside the filter; no public benchmark beyond REDS4 and no user study. The independent-flow evaluation, the DGAF-VSR comparison and E8/E9
 are post hoc. Theorem~\ref{thm:minimax} is a worst-case bound for the joint null space; how large that space is for realistic blurs and
 multi-frame motion is not quantified here. Error contraction of limited BFECC is only guaranteed for $a<0.5$.
@@ -438,11 +487,13 @@ The experimental code is not formally verified.
 \section{Supplementary results}\label{app:supp}
 \begin{figure}[h]\centering
 \includegraphics[width=\linewidth]{../figures/fig_qualitative_best_worst.pdf}
-\caption{Best (clip 192) and worst (clip 096) validation-6 scenes by the LPIPS gain of BFECC over bilinear.}\label{fig:qual2}
+\caption{Best (clip 192) and worst (clip 096) validation-B scenes by the LPIPS gain of BFECC over bilinear.}\label{fig:qual2}
 \end{figure}
-\textbf{Pre-registration.} Validations 1--6, E6 and E6b each have a plan, a verdict script and a hash file written before the data; all
-verify on the snapshot commit of the repository (model checkpoints, which are not distributed, excepted). E6 P2 and P4 failed; all other
-registered hypotheses of validations 5 and 6, E6 and E6b held.
+\textbf{Pre-registration.} Validations 1--4 (earlier versions of the motivating pipeline), validations A and B (named 5 and 6 in the
+release), E6 and E6b each have a plan and a verdict script written before the data, with SHA-256 hashes of plan, code and checkpoints
+recorded at that time. The plans and verdict scripts are in the code release, each with its outcome; the hash files are archived by the
+authors. E6 P2 and P4 failed; all other registered hypotheses of validations A and B, E6 and E6b held; validations 1 and 4 each failed
+their main hypothesis.
 \textbf{DGAF-VSR \texttt{flow\_warp}.} Unit tests (ramp, impulse, checkerboard, integer and sub-pixel shifts) confirm sampling at
 $xW/(W-1)-0.5$ in pixels of the grid the warp runs on: under zero flow an impulse is split $0.76/0.16$ and a checkerboard keeps 44\%
 of its amplitude.

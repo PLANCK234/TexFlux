@@ -1,15 +1,15 @@
 <!-- {
   "title": "TexFlux — Benefits and Limits of Temporal Propagation in Generative Video Super-Resolution",
-  "description": "Where flow-guided recursive filtering removes texture from generated video, when that helps fidelity, and why the ideal control cannot be read from the observations. Interactive figures, pre-registered experiments and Lean 4 proofs.",
-  "toc": [["overview","Overview"],["summary","In 30 seconds"],["problem","The problem"],["mechanism","Mechanism"],["benefit","When propagation helps"],["control","Limits of control"],["evidence","Evidence"],["studio","Visual comparison"],["dgaf","DGAF-VSR and cost"],["limitations","Limitations"],["story","Motivation"],["reproduce","Reproduce"],["cite","Cite"]]
+  "description": "A video can be stably wrong: how flow-guided recursive filtering of per-frame generative super-resolution removes texture, why the texture a generator repeats consistently is largely not the true texture, and what no controller can recover. Interactive figures and pre-registered experiments.",
+  "toc": [["overview","Overview"],["summary","In 30 seconds"],["problem","The problem"],["mechanism","Mechanism"],["benefit","Stable hallucination"],["control","Limits of control"],["evidence","Evidence"],["studio","Visual comparison"],["dgaf","DGAF-VSR and cost"],["limitations","Limitations"],["story","Motivation"],["reproduce","Reproduce"],["cite","Cite"]]
 } -->
 <section class="hero" id="overview">
   <div class="hero-eyebrow">
     <span class="pill caution"><span class="dot"></span>{{statusShort}}</span>
-    <a class="pill verified" href="proofs.html"><span class="dot"></span>82 theorems machine-checked in Lean 4</a>
-    <span class="pill"><span class="dot"></span>Pre-registered validation on 60 unseen scenes</span>
+    <span class="pill"><span class="dot"></span>Per-frame generators + post-hoc recursive filtering</span>
+    <span class="pill"><span class="dot"></span>Pre-registered on 60 unseen scenes</span>
   </div>
-  <h1>Better transport.<br><em>Not always better fidelity.</em></h1>
+  <h1>A video can be<br><em>stably wrong.</em></h1>
   <p class="paper-title">{{paperTitle}}</p>
   <p class="authors">{{authorsHtml}} · <span class="muted">{{authorNote}}</span></p>
   <div class="actions">
@@ -28,7 +28,7 @@
       <button class="icon-btn" type="button" data-play aria-pressed="false">Play</button>
       <button class="icon-btn" type="button" data-stepbtn>Step</button>
       <button class="icon-btn" type="button" data-reset>Reset</button>
-      <span id="teaser-cap">Live numerical demonstration: a real ground-truth texture patch (REDS, validation-6 clip 120) moved by
+      <span id="teaser-cap">Live numerical demonstration: a real ground-truth texture patch (REDS, validation-B clip 120) moved by
       (0.30, 0.15) px per step, up to 64 steps, with pure transport (no generator, no averaging; periodic grid). Bilinear blurs the
       texture away. BFECC keeps it. OpenCV's cubic drifts, as its first-moment defect predicts, and slightly amplifies mid
       frequencies (Proposition 1). "Energy" is the high-band energy relative to the exact translation.</span>
@@ -39,42 +39,55 @@
 <section class="section" id="summary" data-kind="general">
   <p class="kicker"><span class="num">01</span>In 30 seconds</p>
   <div class="section-head">
-    <h2>Removing flicker removes texture. Removing texture can still help fidelity, but where the degradation erases detail, nothing that sees only the video can reliably know when.</h2>
-    <p class="lede">Generative video super-resolution invents texture frame by frame, so the texture flickers. The simplest fix, a
-    flow-guided recursive filter, removes the flicker and much of the texture with it. TexFlux asks where that texture goes and when
-    removing it helps.</p>
+    <h2>The texture a generator repeats consistently is largely not the true texture. A filter that preserves texture well preserves that error well.</h2>
+    <p class="lede">Per-frame generative super-resolution invents texture that flickers in video. A flow-guided recursive filter
+    applied afterwards removes the flicker and much of the texture with it. TexFlux analyses this post-processing setting: where the
+    texture goes, when removing it helps, and why a video can be stable and wrong at the same time. The contribution is understanding,
+    not a better method.</p>
   </div>
   <div class="findings">
     <article class="finding">
-      <p class="kicker">Understanding</p>
-      <h3>The loss has two sources</h3>
-      <p><strong>Transport dissipation</strong>: re-interpolating the previous state attenuates coherent texture, predictably.
-      <strong>Incoherent averaging</strong>: averaging away frame-to-frame differences <em>is</em> the flicker reduction. Generated
-      texture is strongly correlated in time, so averaging removes less than an i.i.d. model predicts.</p>
-      <p class="stat">4×10<sup>−4</sup></p>
-      <p class="stat-label">max. deviation of the closed-form steady state from 400 frames of real Real-ESRGAN output (E6)</p>
+      <p class="kicker">Main finding</p>
+      <h3>Stable hallucination</h3>
+      <p>In the band the degradations erase, the official Real-ESRGAN's persistent texture <em>opposes</em> the truth, and frame
+      differences cannot see it. Dissipation filters it along with true detail, so a more accurate transport keeps more of it: better
+      LPIPS, lower PSNR, lower correlation with the truth, and a higher temporal error against the truth that tracks the lost correlation.</p>
+      <p class="stat">β = −0.66 to −0.98</p>
+      <p class="stat-label">component of the generator's stable high-band texture along the truth (E8); excess temporal error vs. lost correlation: r = 0.63 / 0.78</p>
+      <a class="more" href="#benefit">Stable hallucination →</a>
+    </article>
+    <article class="finding">
+      <p class="kicker">Correlated averaging</p>
+      <h3>Averaging removes less than i.i.d. predicts</h3>
+      <p><strong>Transport dissipation</strong> attenuates coherent texture predictably; <strong>incoherent averaging</strong>
+      <em>is</em> the flicker reduction. Generated texture is correlated in time, and an autoregressive law fitted on earlier frames
+      predicts the energy kept on later frames.</p>
+      <p class="stat">3.0% vs 41%</p>
+      <p class="stat-label">median out-of-sample error of the kept incoherent energy, AR(1) vs i.i.d. law (E9, 144 cells)</p>
       <a class="more" href="#mechanism">Mechanism →</a>
     </article>
     <article class="finding">
-      <p class="kicker">Predicting</p>
-      <h3>A more accurate transport can lower fidelity</h3>
-      <p>A large part of the generator's <em>stable</em> texture is not the true texture. Dissipation filters this persistent
-      hallucination along with true detail. Limited BFECC keeps more texture (better LPIPS) and so slightly lowers PSNR, as
-      predicted before the data existed.</p>
-      <p class="stat">59–60 / 60</p>
-      <p class="stat-label">scenes with the predicted PSNR cost (0.055–0.068 dB), alongside LPIPS gains in 59–60/60 (validation 6, our pipeline)</p>
-      <a class="more" href="#benefit">When propagation helps →</a>
-    </article>
-    <article class="finding">
       <p class="kicker">Limits</p>
-      <h3>The ideal control is not observable</h3>
-      <p>Choosing the propagation weight per frequency with knowledge of the truth gains about 0.9 dB over the best single weight.
-      Computed from the observations alone, the same rule gains nothing: two scenes that differ only where every degradation erases
-      detail cannot be told apart.</p>
+      <h3>Small effects, and a ceiling for control</h3>
+      <p>On real video the effects are small: the LPIPS gain of a better transport is below the seed spread of a diffusion sampler.
+      The ideal per-frequency weight would gain about 0.9 dB, but it lives in the erased band, where a two-point argument shows the
+      observations cannot tell true texture from bias.</p>
       <p class="stat">26.00 vs 25.10 dB</p>
       <p class="stat-label">per-frequency oracle vs observation-only rule (best fixed weight: 25.12 dB; E8, controlled sequence v1)</p>
       <a class="more" href="#control">Limits of control →</a>
     </article>
+  </div>
+  <div class="prose">
+    <div class="callout caveat" id="known-new">
+      <p class="callout-title">What is known and what is new</p>
+      <p><strong>Known</strong> and used here: the blur of bilinear reprojection in exponential smoothing (Yang et al. 2009), the
+      dissipation of semi-Lagrangian advection and its reduction by BFECC and MacCormack, and the accuracy of the Keys kernel at
+      \(A=-0.5\). <strong>New</strong>, to our knowledge: the stable-hallucination decomposition and its measurement, the averaging law
+      for temporally correlated texture, the zero order of accuracy of OpenCV's cubic and Lanczos-4 warps, the operator form of
+      DGAF-VSR's upsampled-grid warp, and where observation-only control must fail.</p>
+      <p><strong>Scope.</strong> Modern diffusion VSR with temporal layers is not post-filtered, and our own DGAF-VSR experiment confirms
+      it should not be. Whether stable hallucination also occurs there is the main open question.</p>
+    </div>
   </div>
 </section>
 
@@ -131,8 +144,8 @@
   <p class="kicker"><span class="num">03</span>Mechanism</p>
   <div class="section-head">
     <h2>What one transport step does, and what a recursion makes of it</h2>
-    <p>Under uniform translation on a periodic grid, every claim below is a statement about \(\Hr\). Each comes with the Lean 4
-    theorems that prove it. The <a href="lab.html#transport">Transport Laboratory</a> and the
+    <p>Under uniform translation on a periodic grid, every claim below is a statement about \(\Hr\). The algebra is machine-checked
+    in Lean 4 (badges) as an extra safeguard; it concerns this idealised setting, not real video. The <a href="lab.html#transport">Transport Laboratory</a> and the
     <a href="lab.html#fourier">Fourier Laboratory</a> let you change every parameter.</p>
   </div>
   <div class="prose">
@@ -171,7 +184,7 @@
 </section>
 
 <section class="section" id="benefit" data-kind="theory">
-  <p class="kicker"><span class="num">04</span>When propagation helps</p>
+  <p class="kicker"><span class="num">04</span>Stable hallucination</p>
   <div class="section-head">
     <h2>Dissipation is also a hallucination filter</h2>
     <p>Split the generated coherent texture into the true texture \(g\) and a persistent generator bias \(b\): \(x_t = g+b+n_t\).
@@ -223,6 +236,8 @@
     There, the observations cannot separate true texture from bias.</p>
   </div>
   <div class="prose">
+    <p>The bound below is the standard two-point argument of minimax theory, and its proof is one line. Its value is in locating
+    <em>where</em> observation-only control must fail: the band every frame's degradation erases, which is where the hallucination lives.</p>
     <div class="thm" id="thm1">
       <div class="thm-head"><span class="name">Theorem 1 <i>indistinguishable scenes</i></span>
         <a class="lean-badge" href="proofs.html#controller_lower_bound">Lean: controller_lower_bound</a><a class="lean-badge" href="proofs.html#minimax_lower_bound">minimax_lower_bound</a></div>
@@ -276,24 +291,38 @@
   </figure>
 
   <h3 id="val6">Pre-registered validation under synthetic realistic degradations</h3>
-  <p class="prose">Plans, verdict scripts, code and checkpoints were hashed before any frame existed. Transports are compared at
-  <em>equal warp error</em>: each clip's frontier over \(a\) is interpolated and averaged over the overlapping range. All five hypotheses
-  held, including the two predicted costs. The LPIPS gain (0.005–0.009) is small in absolute terms, comparable to the seed-to-seed spread
-  of a diffusion sampler, but very consistent across scenes.</p>
+  <p class="prose">Two pre-registered validations test transports on real video: A (30 scenes, two generators) and B (60 unseen scenes,
+  three generators). The code release calls them validations 5 and 6, because validations 1–4 tested earlier versions of the motivating
+  pipeline; all their outcomes, including failed hypotheses, are in the release. Plans, verdict scripts, code and checkpoints were hashed
+  before any frame existed. Transports are compared at <em>equal warp error</em>: each clip's frontier over \(a\) is interpolated and
+  averaged over the overlapping range. All five hypotheses of validation B held, including the two predicted costs.</p>
   {{table:val6}}
+  <div class="prose">
+    <div class="callout caveat">
+      <p class="callout-title">Statistically consistent, practically small</p>
+      <p>Tiny \(p\)-values and large effect sizes say the <em>direction</em> is the same in almost every scene, not that the effect
+      matters. The LPIPS gain (0.005–0.009) is below the seed-to-seed spread of a diffusion sampler (0.010–0.015 on our data), the PSNR
+      cost is 0.055–0.068 dB, and there was no user study or just-noticeable-difference test. The transport is used as a controlled probe whose
+      consistent sign exposes the mechanism, not as a visible improvement.</p>
+    </div>
+  </div>
 
   <h3 id="indep">Evaluation with an independent flow estimator</h3>
   <p class="prose">Warp error computed with the kind of flow the filter uses could reward the filter for agreeing with itself. On 20
-  validation-6 scenes the evaluation was repeated under RAFT flow on the ground truth, with DISTS and the ground-truth-relative temporal
+  validation-B scenes the evaluation was repeated under RAFT flow on the ground truth, with DISTS and the ground-truth-relative temporal
   error \(\Et\). The flow estimator changes no conclusion: every comparison keeps its sign and nearly its size. Click a column to sort.</p>
   {{table:indep}}
   <div class="prose">
     <div class="callout negative">
-      <p class="callout-title">Three notions of temporal quality</p>
+      <p class="callout-title">Why a more accurate transport is worse against the truth</p>
       <p>Propagation as such improves temporal truthfulness markedly (\(\Et\) 7.13 without propagation, 6.02 at \(a=0.4\)). But between
-      transports, every "more accurate" transport is slightly <em>worse</em> than bilinear on \(\Et\) (0/20 scenes, at most 0.05 on about
-      5.5), which the paper attributes to flow errors and occlusions the model does not cover. Perceptual quality, stability and
-      truthfulness are different things.</p>
+      transports, every "more accurate" transport is slightly <em>worse</em> than bilinear on \(\Et\) (18–20 of 20 scenes, at most 0.05 on
+      about 5.5), although the model predicts a tie under exact motion compensation. The reason is the stable hallucination: a sharper
+      transport keeps more of the persistent bias \(Rb\); on real video it is carried along an estimated flow, through occlusions and
+      non-rigid motion, while the truth moves with the scene, so it no longer cancels. Across six transports and 20 scenes, the excess
+      \(\Et\) tracks the lost correlation with the ground-truth high band (r = 0.63 for our pipeline, 0.78 for the official Real-ESRGAN)
+      but not the LPIPS gain (r = −0.13 and 0.02). <span class="tag posthoc">post hoc</span>
+      <span class="source">texflux/experiments/compare/etemp_analyse.py → texflux/results/indep/etemp_mechanism.json</span></p>
     </div>
   </div>
   <figure class="fig wide">
@@ -310,7 +339,7 @@
   <p class="kicker"><span class="num">07</span>Visual comparison</p>
   <div class="section-head">
     <h2>Same frames, same flow, different transport</h2>
-    <p>Three validation-6 scenes (hard degradation, our pipeline) chosen in the paper by the per-scene LPIPS gain of BFECC over bilinear:
+    <p>Three validation-B scenes (hard degradation, our pipeline) chosen in the paper by the per-scene LPIPS gain of BFECC over bilinear:
     the typical, the best and the worst. Every layer was produced with the paper's own propagation code at \(a=0.8\) from cached
     generator output. All layers share one frame clock, so playback is frame-accurate.</p>
   </div>
@@ -331,7 +360,7 @@
   <p class="kicker"><span class="num">08</span>DGAF-VSR and cost</p>
   <div class="section-head">
     <h2>A fair comparison is an operator comparison</h2>
-    <p>A system-level ranking would be unfair in both directions: DGAF-VSR is trained on REDS train, which contains the validation-6 scenes,
+    <p>A system-level ranking would be unfair in both directions: DGAF-VSR is trained on REDS train, which contains the validation-B scenes,
     and for bicubic input only. Both comparisons below are post hoc.</p>
   </div>
   <div class="prose">
@@ -369,8 +398,10 @@
     <p>Reported with the same care as the positive results. Every item below is stated in the paper or its result files.</p>
   </div>
   <div class="limits-grid">
+    <div class="limit"><h4>Narrow setting</h4><p>Per-frame generators with a post-hoc recursive filter. Modern diffusion VSR with temporal
+    layers is outside this setting; whether it shows stable hallucination is untested.</p></div>
     <div class="limit"><h4>One data source</h4><p>REDS only, with synthetic degradations from the authors' simulator, not genuine real-world
-    degradations. No public benchmark beyond REDS4, and no user study.</p></div>
+    degradations. No real-world benchmark such as VideoLQ, no public benchmark beyond REDS4, and no user study.</p></div>
     <div class="limit"><h4>Narrow generator family</h4><p>Generators that share the Real-ESRGAN architecture, plus one diffusion model
     (DGAF-VSR) on four clips. Natural clips of at most 100 frames (400 for the controlled experiments).</p></div>
     <div class="limit"><h4>Linear model, uniform motion</h4><p>The theory analyses one frequency under uniform translation on a periodic grid.
@@ -420,7 +451,7 @@
   </div>
   <div class="trace" aria-label="Traceability chain">
     <div><b>Claim</b>LPIPS ↓ with BFECC, 59/60 scenes (hard)</div>
-    <div><b>Paper</b>Table 1, H1, §5.2</div>
+    <div><b>Paper</b>Table 2, H1, §5.2</div>
     <div><b>Source data</b>results/stats/hypothesis_stats.json</div>
     <div><b>Script</b>experiments/stats/hypothesis_stats.py</div>
     <div><b>Shown as</b>Table on this page · Explorer</div>
@@ -453,8 +484,8 @@ npm run build &amp;&amp; npm run e2e</pre>
         <li>Fine-tuned checkpoints (<code>ft_edvr_v.pt</code>, <code>ft_rdgv_s0.pt</code>, <code>ft_rrdb.pt</code>).</li>
         <li>Full-resolution frame dumps; the site ships only WebP presentation frames of five clips.</li>
       </ul>
-      <p class="small">Commit: <a href="{{repoUrl}}/commit/{{commit}}"><code>{{commitShort}}</code></a>. Pre-registration hashes verify on
-      the snapshot commit of the repository.</p>
+      <p class="small">Commit: <a href="{{repoUrl}}/commit/{{commit}}"><code>{{commitShort}}</code></a>. Pre-registration plans and verdict scripts are in
+      the release; the hash files recorded before the data are archived by the authors.</p>
     </div>
   </div>
 </section>

@@ -35,7 +35,7 @@ export function val6Table() {
   <thead><tr><th class="l" scope="col">Pre-registered hypothesis</th><th class="l" scope="col">Generator</th><th class="l" scope="col">Degradation</th>
   <th scope="col">Scenes with predicted sign</th><th scope="col">Holm <i>p</i></th><th scope="col">Mean effect [95% CI]</th><th scope="col"><i>d<sub>z</sub></i></th><th scope="col">Verdict</th></tr></thead>
   <tbody>${rows}</tbody>
-  <caption>Validation 6 (pre-registered; 60 REDS train scenes never used for training). Limited BFECC vs bilinear at equal warp
+  <caption>Validation B (pre-registered; 60 REDS train scenes never used for training). Limited BFECC vs bilinear at equal warp
   error, exact one-sided sign tests, Holm correction over the 13 cells, threshold ≥ 37/60 scenes per cell. Effects are in the
   predicted direction; H2 and H3 are predicted <em>costs</em>.
   <span class="source">source: texflux/results/stats/hypothesis_stats.json (round6) · verdict: texflux/results/val6/val6_verdict.json</span></caption>
@@ -61,7 +61,7 @@ export function indepTable() {
   <thead><tr><th class="l" scope="col">Transport vs bilinear</th>${th('ΔLPIPS', '↓')}${th('ΔDISTS', '↓')}${th('ΔPSNR', '↑')}${th('ΔE<sub>temp</sub>', '↓')}${th('Δρ<sub>4</sub>', '↑')}
   ${th('ΔLPIPS <span class="muted">R-ESRGAN</span>', '↓')}${th('ΔPSNR <span class="muted">R-ESRGAN</span>', '↑')}${th('ΔE<sub>temp</sub> <span class="muted">R-ESRGAN</span>', '↓')}</tr></thead>
   <tbody>${rows}</tbody>
-  <caption>Independent evaluation (post hoc; 20 validation-6 scenes, hard degradation). Mean difference to bilinear at equal warp
+  <caption>Independent evaluation (post hoc; 20 validation-B scenes, hard degradation). Mean difference to bilinear at equal warp
   error measured with RAFT flow on the ground truth; in brackets the number of scenes (of ${R.B.lpips.n}) where the transport is
   better. First five columns: our pipeline; last three: official Real-ESRGAN. Green = better than bilinear on that metric, red = worse.
   <span class="source">source: texflux/results/indep/analysis.json (warp_raft frontiers) · paper Table 2</span></caption>

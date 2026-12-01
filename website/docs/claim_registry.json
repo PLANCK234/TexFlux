@@ -13,7 +13,9 @@
    "value": 0.0004,
    "digits": 4,
    "kind": "empirical, pre-registered",
-   "experiment": "E6"
+   "experiment": "E6",
+   "siteOptional": true,
+   "note": "shown as a KaTeX formula in the Evidence section, not as plain text"
   },
   {
    "id": "e6-p2-fail",
@@ -387,6 +389,43 @@
    "paper": "48--60/60",
    "kind": "empirical, post hoc",
    "experiment": "DGAF-VSR operators"
+  },
+  {
+   "id": "etemp-mech-rdg",
+   "site": "r = 0.63 for our pipeline",
+   "page": "index.html",
+   "paper": "($r=0.63$ for our pipeline",
+   "data": {
+    "file": "texflux/results/indep/etemp_mechanism.json",
+    "path": "rdgcvt_hard.pearson_dE_vs_minus_drho"
+   },
+   "value": 0.63,
+   "digits": 2,
+   "kind": "empirical, post hoc",
+   "experiment": "Indep."
+  },
+  {
+   "id": "etemp-mech-resrgan",
+   "site": "0.78 for the official Real-ESRGAN",
+   "page": "index.html",
+   "paper": "$0.78$ for the official Real-ESRGAN",
+   "data": {
+    "file": "texflux/results/indep/etemp_mechanism.json",
+    "path": "resrgan_hard.pearson_dE_vs_minus_drho"
+   },
+   "value": 0.78,
+   "digits": 2,
+   "kind": "empirical, post hoc",
+   "experiment": "Indep."
+  },
+  {
+   "id": "e9-ar1-vs-iid-card",
+   "site": "3.0% vs 41%",
+   "page": "index.html",
+   "paper": "3.0\\% for AR(1)",
+   "kind": "empirical, post hoc",
+   "experiment": "E9",
+   "siteOptional": false
   }
  ]
 }
