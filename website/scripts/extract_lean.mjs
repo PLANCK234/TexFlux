@@ -34,6 +34,7 @@ const ITEM = [
   [/^(mse_split|exact_transport_never_hurts|benefitF|small_weight_|harm_needs_weak_texture|harm_requires_weak_texture|bracket_eq_re_inner|keptAtt|local_is_not_global)/, 'Proposition 6'],
   [/^beta_estimator$/, 'Table 4 (β estimator)'],
   [/^(minimax_lower_bound|controller_lower_bound|nullspace_indistinguishable)$/, 'Theorem 1'],
+  [/^(two_point_pointwise|noisy_two_point|noisy_two_point_identical)$/, 'Theorem 2'],
   [/^(convex_mem|weighted_mem|clamp_|max_principle|norm_recursion|geometric_bound|energy_correction_bound|bfecc_linear_bound|thresholds)/, 'Discussion (stability)'],
 ];
 const itemOf = (name) => (ITEM.find(([re]) => re.test(name)) || [null, 'supporting'])[1];

@@ -1,8 +1,8 @@
 // Dependency graph of the Lean development: one column per paper item, nodes = declarations, edges = uses.
 import { el, loadJSON } from './plot.js';
 
-const ORDER = ['Lemma 1', 'Proposition 1', 'Proposition 2', 'Proposition 3', 'Proposition 4', 'Proposition 5', 'Eqs. (19)–(21)', 'Proposition 6', 'Theorem 1', 'Discussion (stability)'];
-const SHORT = { 'Lemma 1': 'Lem 1', 'Proposition 1': 'Prop 1', 'Proposition 2': 'Prop 2', 'Proposition 3': 'Prop 3', 'Proposition 4': 'Prop 4', 'Proposition 5': 'Prop 5', 'Eqs. (19)–(21)': 'Eq 19–21', 'Proposition 6': 'Prop 6', 'Theorem 1': 'Thm 1', 'Discussion (stability)': 'Stability' };
+const ORDER = ['Lemma 1', 'Proposition 1', 'Proposition 2', 'Proposition 3', 'Proposition 4', 'Proposition 5', 'Eqs. (19)–(21)', 'Proposition 6', 'Theorem 1', 'Theorem 2', 'Table 4 (β estimator)', 'Discussion (stability)'];
+const SHORT = { 'Lemma 1': 'Lem 1', 'Proposition 1': 'Prop 1', 'Proposition 2': 'Prop 2', 'Proposition 3': 'Prop 3', 'Proposition 4': 'Prop 4', 'Proposition 5': 'Prop 5', 'Eqs. (19)–(21)': 'Eq 19–21', 'Proposition 6': 'Prop 6', 'Theorem 1': 'Thm 1', 'Theorem 2': 'Thm 2', 'Table 4 (β estimator)': 'Tab 4', 'Discussion (stability)': 'Stability' };
 const COL = { 'Transport & Fourier': 'var(--m-bilinear)', 'Recursive response': 'var(--m-bfecc)', 'Temporal statistics': 'var(--m-cubic)', 'Benefit criterion': 'var(--m-lanczos)', 'Limits of control': 'var(--error)', Stability: 'var(--m-neutral)' };
 
 export async function mount(root) {

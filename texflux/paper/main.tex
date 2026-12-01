@@ -40,8 +40,9 @@ truth, and the excess temporal error it causes relative to the truth tracks this
 \emph{transport dissipation} from \emph{incoherent averaging}, the flicker reduction itself; because generated texture is correlated in
 time, an autoregressive law predicts the kept energy out of sample (3\% median error, against 41\% for the i.i.d.\ law). It also gives a
 local criterion for when propagation helps fidelity, and shows that OpenCV's cubic and Lanczos warps have zero order of accuracy. The
-effects on real video are small (LPIPS 0.005--0.009, below the seed spread of a diffusion sampler), and a simple two-point argument shows
-that no controller seeing only the observations can recover the remaining 0.9\,dB in that band. Our contribution is understanding
+effects on real video are small (LPIPS 0.005--0.009, below the seed spread of a diffusion sampler), and two-point arguments show
+that no controller seeing only the observations can recover the remaining 0.9\,dB in that band, even where it is only
+attenuated below the noise. Our contribution is understanding
 rather than a better method. Experiments are pre-registered; the algebra is machine-checked in Lean~4.
 \end{abstract}
 
@@ -78,8 +79,8 @@ joint spatio-temporal domain, and measure them on a real generator. New, to our 
   out of sample where the i.i.d.\ law is off by 40\%.
 \item \emph{Two operator facts.} OpenCV's cubic and Lanczos-4 warps are inconsistent because of a first-moment defect of the kernels,
   and DGAF-VSR's upsampled-grid warp is a two-tap interpolator that trades dissipation for dispersion.
-\item \emph{A limit.} A two-point lower bound locating where observation-only control cannot work: the band every frame's degradation
-  erases, which is where the hallucination lives.
+\item \emph{A limit.} Two-point lower bounds, noiseless and noisy, locating where observation-only control cannot work: the band every
+  frame's degradation erases or attenuates below the noise, which is where the hallucination lives.
 \end{itemize}
 A limited BFECC transport serves as the controlled ``more accurate'' transport; we do not claim it is a better VSR method. Its gains are
 statistically consistent but perceptually small (Sec.~\ref{sec:exp-val}).
@@ -278,10 +279,27 @@ scenes $g$ and $g+u$ produce identical observations, and
 \end{equation}
 \end{theorem}
 Two remarks keep this result in proportion. It is a worst-case statement over scenes the observations cannot separate; it does not say that
-every training-free controller fails, and it says nothing about scenes outside the null space. Multiple frames with sub-pixel motion shrink
+every training-free controller fails, and outside the null space it is replaced by Theorem~\ref{thm:noisy} below. Multiple frames with sub-pixel motion shrink
 the joint null space, so the bound concerns texture that every frame's degradation suppresses---for $\times4$ VSR, essentially the band the
 anti-aliasing blur removes from every frame, which is where the generator hallucinates. In the terms of Prop.~\ref{prop:benefit}, $g$ and
 $b$ enter the observations only through $g+b$ in that band, so the optimal weight is not identifiable there.
+
+Theorem~\ref{thm:minimax} needs $D_t\,u=0$ exactly, which a Gaussian or bicubic anti-aliasing blur never achieves. The same two-point
+argument with noise removes this requirement.
+\begin{theorem}[nearly indistinguishable scenes]\label{thm:noisy}
+Let the observations take values in a finite set, as quantised frames do, with law $P$ under the scene $g$ and $Q$ under $g+u$, and let
+a controller output $y$ as any function of the observations. Then
+\begin{equation}\label{eq:noisy}
+  \max\bigl(\E_P\|y-g\|^2,\E_Q\|y-g-u\|^2\bigr)\ge\tfrac14\|u\|^2(1-\delta)
+\end{equation}
+where $\delta=\operatorname{TV}(P,Q)=\frac12\sum|P-Q|$ is the total variation distance. With $P=Q$ this is Theorem~\ref{thm:minimax}.
+\end{theorem}
+Suppose each frame is $L_t=D_t\,g+n_t$ with independent Gaussian noise of standard deviation $\sigma$ per pixel, quantised afterwards,
+and the degradations pass only $\varepsilon^2=\sum_t\|D_t\,u\|^2$ of the difference. Then $\operatorname{TV}(P,Q)\le\varepsilon/(\sigma\sqrt{2\pi})$
+(the Gaussian case of the two-point method~\cite{tsybakov2009nonparametric}; quantisation, being a function of the frames, cannot
+increase it), and the bound becomes $\frac14\|u\|^2\,(1-0.4\,\varepsilon/\sigma)$. Texture that every frame attenuates far below the noise
+level is therefore out of reach too, not only texture that is erased exactly. We do not compute $\varepsilon$ for our degradations, so
+the theorem says where observation-only control must fail, not how much of the measured headroom it accounts for.
 
 %===================================================================================================================================
 \section{Experiments}\label{sec:exp}
@@ -339,7 +357,7 @@ truth within 0.7\% for every weight (Fig.~\ref{fig:phase}). Luma PSNR is 24.24\,
 weight ($a=0.8$). A per-frequency weight chosen with knowledge of $g$ and $b$ reaches 26.00\,dB, while the same rule computed from the
 observations alone (assuming $b=0$) gives 25.10\,dB. At high frequencies the generator's stable texture has little component along the
 truth ($\beta=-0.66$ to $-0.98$; on real video see Table~\ref{tab:beta}), so the ideal weight is large there (0.9--0.95) and small at low frequencies (0--0.5): the headroom
-lies precisely in the band where Theorem~\ref{thm:minimax} applies.
+lies in the band that every frame's degradation suppresses, where Theorems~\ref{thm:minimax} and~\ref{thm:noisy} apply.
 
 \begin{figure*}[t]\centering
 \includegraphics[width=\linewidth]{../figures/fig_theory_checks.pdf}
@@ -482,14 +500,14 @@ degradations from our simulator and no real-world benchmark such as VideoLQ; gen
 diffusion model on four clips; natural clips of at most 100 frames (400 for the controlled experiments); DIS flow
 inside the filter; no public benchmark beyond REDS4 and no user study. The independent-flow evaluation, the DGAF-VSR comparison and E8/E9
 are post hoc, and so is the real-video measurement of $\beta$ and persistence; the latter uses DIS flow on the ground truth and
-bilinear warping, which also weaken real texture (hence the normalisation by it). Theorem~\ref{thm:minimax} is a worst-case bound for the joint null space; how large that space is for realistic blurs and
-multi-frame motion is not quantified here. Error contraction of limited BFECC is only guaranteed for $a<0.5$.
+bilinear warping, which also weaken real texture (hence the normalisation by it). Theorems~\ref{thm:minimax} and~\ref{thm:noisy} are worst-case bounds; Theorem~\ref{thm:noisy} covers attenuated as well as erased
+components, but we do not compute the total variation distance for our degradations, multi-frame motion and noise. Error contraction of limited BFECC is only guaranteed for $a<0.5$.
 
 \section{Conclusion}
 The texture removed by flow-guided recursion on generated video goes two ways: coherent texture is dissipated by re-interpolation, which
 is predictable and controllable; incoherent texture is averaged away, which is the flicker reduction itself and is limited by the
 temporal correlation of hallucination. Whether removing texture helps fidelity depends on how much of the stable texture is hallucinated,
-and in the band the degradations erase this cannot be read from the observations. More computation does not change that limit; better
+and in the band the degradations erase or attenuate below the noise this cannot be read from the observations. More computation does not change that limit; better
 information about the generator's bias would.
 
 {\small\bibliographystyle{ieeenat_fullname}\bibliography{../references}}
@@ -497,13 +515,16 @@ information about the generator's bias would.
 \clearpage\appendix
 \section{What is formally verified}\label{app:formal}
 Every lemma, proposition and theorem in Sec.~\ref{sec:theory} is proved in Lean~4 with Mathlib, together with the supporting algebra
-(92 theorems; each depends only on Lean's standard axioms, and no proof is left open). This includes the remarks inside
+(95 theorems; each depends only on Lean's standard axioms, and no proof is left open). This includes Theorem~\ref{thm:noisy} for any
+finite observation space, the remarks inside
 Prop.~\ref{prop:benefit} (the bracket equals $\Re\langle b,g+b\rangle$; $\Lambda<0$ requires $-1<\beta<0$; the $(1-h\rho)\sigma^2$
 variant) and the identity behind Table~\ref{tab:beta}: if $x=(1+\beta)g+b_\perp$ with $b_\perp\perp g$ over a band, the per-band
 regression $\Re\langle g,x\rangle/\|g\|^2-1$ returns $\beta$. The development is in the \texttt{formal/}
 directory of the code release. Three modelling steps are assumed rather than formalised: that a translation-invariant operator on a
 periodic grid is diagonal in the Fourier basis; that the stationary second moments of the processes satisfy the linear recursions used
 in Prop.~\ref{prop:incoh} and \eqref{eq:Etime}; and that OpenCV implements the kernels analysed, which we verify numerically (E1, E7b).
+The Gaussian evaluation $\operatorname{TV}\le\varepsilon/(\sigma\sqrt{2\pi})$ after Theorem~\ref{thm:noisy}, and the fact that
+quantisation cannot increase the total variation distance, are standard results that we cite rather than formalise.
 The experimental code is not formally verified.
 
 \section{Supplementary results}\label{app:supp}

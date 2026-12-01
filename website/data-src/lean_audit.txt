@@ -90,3 +90,6 @@
 'TexFlux.small_weight_helps_att' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TexFlux.small_weight_hurts_att' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TexFlux.beta_estimator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TexFlux.two_point_pointwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TexFlux.noisy_two_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TexFlux.noisy_two_point_identical' depends on axioms: [propext, Classical.choice, Quot.sound]

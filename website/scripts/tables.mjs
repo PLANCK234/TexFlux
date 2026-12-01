@@ -93,10 +93,10 @@ export function betaTable() {
 }
 
 const ITEMS = ['Lemma 1', 'Proposition 1', 'Proposition 2', 'Proposition 3', 'Proposition 4', 'Proposition 5', 'Eqs. (19)–(21)',
-  'Proposition 6', 'Theorem 1', 'Table 4 (β estimator)', 'Discussion (stability)'];
+  'Proposition 6', 'Theorem 1', 'Theorem 2', 'Table 4 (β estimator)', 'Discussion (stability)'];
 const ITEM_NAME = { 'Lemma 1': 'two-tap transports', 'Proposition 1': 'moments and consistency', 'Proposition 2': 'recursive and joint response',
   'Proposition 3': 'BFECC', 'Proposition 4': 'upsampled-grid warp (OGWM)', 'Proposition 5': 'incoherent averaging, correlated texture',
-  'Eqs. (19)–(21)': 'error to the truth, temporal error', 'Proposition 6': 'local benefit criterion', 'Theorem 1': 'indistinguishable scenes', 'Table 4 (β estimator)': 'per-band regression recovers β',
+  'Eqs. (19)–(21)': 'error to the truth, temporal error', 'Proposition 6': 'local benefit criterion', 'Theorem 1': 'indistinguishable scenes', 'Theorem 2': 'nearly indistinguishable scenes (noisy)', 'Table 4 (β estimator)': 'per-band regression recovers β',
   'Discussion (stability)': 'range bound, norm bound, contraction for a < ½' };
 
 export function leanStats() {

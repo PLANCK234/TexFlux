@@ -92,3 +92,6 @@ open TexFlux
 #print axioms TexFlux.small_weight_helps_att
 #print axioms TexFlux.small_weight_hurts_att
 #print axioms TexFlux.beta_estimator
+#print axioms TexFlux.two_point_pointwise
+#print axioms TexFlux.noisy_two_point
+#print axioms TexFlux.noisy_two_point_identical

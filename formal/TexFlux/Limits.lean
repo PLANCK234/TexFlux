@@ -108,4 +108,61 @@ theorem geometric_cross_sum (x : ℂ) (hx : ‖x‖ < 1) (d : ℕ) :
   simp_rw [e]
   rwa [div_eq_mul_inv]
 
+/-! ### Theorem 2: nearly indistinguishable scenes (Le Cam's two-point bound, finite observation space) -/
+
+/-- Pointwise step: for any a, ‖a‖² + ‖a - u‖² ≥ ‖u‖²/2. -/
+theorem two_point_pointwise {E : Type*} [NormedAddCommGroup E] (a u : E) :
+    ‖u‖ ^ 2 / 2 ≤ ‖a‖ ^ 2 + ‖a - u‖ ^ 2 := by
+  have tri : ‖u‖ ≤ ‖a‖ + ‖a - u‖ := by
+    calc ‖u‖ = ‖a - (a - u)‖ := by congr 1; abel
+      _ ≤ ‖a‖ + ‖a - u‖ := norm_sub_le _ _
+  nlinarith [norm_nonneg u, norm_nonneg a, norm_nonneg (a - u), sq_nonneg (‖a‖ - ‖a - u‖)]
+
+/-- Observations on a finite set Ω (e.g. 8-bit frames) with probability mass p under scene g and q under scene g + u;
+any controller y : Ω → E. Then the worst of the two expected squared errors is at least ‖u‖²/4 · (1 - TV(p, q)),
+with TV(p, q) = ½ Σ |p - q|. -/
+theorem noisy_two_point {Ω E : Type*} [Fintype Ω] [NormedAddCommGroup E]
+    (p q : Ω → ℝ) (hp0 : ∀ ω, 0 ≤ p ω) (hq0 : ∀ ω, 0 ≤ q ω) (hp : ∑ ω, p ω = 1) (hq : ∑ ω, q ω = 1)
+    (y : Ω → E) (g u : E) :
+    (1 - (∑ ω, |p ω - q ω|) / 2) * ‖u‖ ^ 2 / 4
+      ≤ max (∑ ω, p ω * ‖y ω - g‖ ^ 2) (∑ ω, q ω * ‖y ω - (g + u)‖ ^ 2) := by
+  set m : Ω → ℝ := fun ω => (p ω + q ω - |p ω - q ω|) / 2 with hm
+  have hmp : ∀ ω, m ω ≤ p ω := fun ω => by
+    simp only [hm]; linarith [neg_le_abs (p ω - q ω)]
+  have hmq : ∀ ω, m ω ≤ q ω := fun ω => by
+    simp only [hm]; linarith [le_abs_self (p ω - q ω)]
+  have hm0 : ∀ ω, 0 ≤ m ω := fun ω => by
+    have : |p ω - q ω| ≤ p ω + q ω := abs_sub_le_iff.mpr ⟨by linarith [hq0 ω], by linarith [hp0 ω]⟩
+    simp only [hm]; linarith
+  have hsum : ∑ ω, m ω = 1 - (∑ ω, |p ω - q ω|) / 2 := by
+    have : ∑ ω, m ω = (∑ ω, p ω + ∑ ω, q ω - ∑ ω, |p ω - q ω|) / 2 := by
+      rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib, Finset.sum_div]
+    rw [this, hp, hq]; ring
+  have key : ∑ ω, m ω * (‖u‖ ^ 2 / 2)
+      ≤ ∑ ω, p ω * ‖y ω - g‖ ^ 2 + ∑ ω, q ω * ‖y ω - (g + u)‖ ^ 2 := by
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_le_sum
+    intro ω _
+    have h1 := two_point_pointwise (y ω - g) u
+    have e : y ω - g - u = y ω - (g + u) := by abel
+    rw [e] at h1
+    have A := sq_nonneg ‖y ω - g‖
+    have B := sq_nonneg ‖y ω - (g + u)‖
+    nlinarith [mul_le_mul_of_nonneg_left h1 (hm0 ω), mul_le_mul_of_nonneg_right (hmp ω) A,
+      mul_le_mul_of_nonneg_right (hmq ω) B]
+  rw [← Finset.sum_mul, hsum] at key
+  have hmax := add_le_add (le_max_left (∑ ω, p ω * ‖y ω - g‖ ^ 2) (∑ ω, q ω * ‖y ω - (g + u)‖ ^ 2))
+    (le_max_right (∑ ω, p ω * ‖y ω - g‖ ^ 2) (∑ ω, q ω * ‖y ω - (g + u)‖ ^ 2))
+  have e2 : (1 - (∑ ω, |p ω - q ω|) / 2) * ‖u‖ ^ 2 / 4
+      = ((1 - (∑ ω, |p ω - q ω|) / 2) * (‖u‖ ^ 2 / 2)) / 2 := by ring
+  rw [e2]
+  linarith
+
+/-- With identical observation laws (TV = 0) Theorem 2 is Theorem 1. -/
+theorem noisy_two_point_identical {Ω E : Type*} [Fintype Ω] [NormedAddCommGroup E]
+    (p : Ω → ℝ) (hp0 : ∀ ω, 0 ≤ p ω) (hp : ∑ ω, p ω = 1) (y : Ω → E) (g u : E) :
+    ‖u‖ ^ 2 / 4 ≤ max (∑ ω, p ω * ‖y ω - g‖ ^ 2) (∑ ω, p ω * ‖y ω - (g + u)‖ ^ 2) := by
+  have h := noisy_two_point p p hp0 hp0 hp hp y g u
+  simpa using h
+
 end TexFlux

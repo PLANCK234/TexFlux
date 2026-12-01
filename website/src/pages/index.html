@@ -71,8 +71,8 @@
       <p class="kicker">Limits</p>
       <h3>Small effects, and a ceiling for control</h3>
       <p>On real video the effects are small: the LPIPS gain of a better transport is below the seed spread of a diffusion sampler.
-      The ideal per-frequency weight would gain about 0.9 dB, but it lives in the erased band, where a two-point argument shows the
-      observations cannot tell true texture from bias.</p>
+      The ideal per-frequency weight would gain about 0.9 dB, but it lives in the band the degradations erase or attenuate below the
+      noise, where two-point arguments show the observations cannot tell true texture from bias.</p>
       <p class="stat">26.00 vs 25.10 dB</p>
       <p class="stat-label">per-frequency oracle vs observation-only rule (best fixed weight: 25.12 dB; E8, controlled sequence v1)</p>
       <a class="more" href="#control">Limits of control →</a>
@@ -249,8 +249,9 @@
     There, the observations cannot separate true texture from bias.</p>
   </div>
   <div class="prose">
-    <p>The bound below is the standard two-point argument of minimax theory, and its proof is one line. Its value is in locating
-    <em>where</em> observation-only control must fail: the band every frame's degradation erases, which is where the hallucination lives.</p>
+    <p>The bounds below are the standard two-point argument of minimax theory, without and with noise. Their value is in locating
+    <em>where</em> observation-only control must fail: the band every frame's degradation erases or attenuates below the noise, which is
+    where the hallucination lives.</p>
     <div class="thm" id="thm1">
       <div class="thm-head"><span class="name">Theorem 1 <i>indistinguishable scenes</i></span>
         <a class="lean-badge" href="proofs.html#controller_lower_bound">Lean: controller_lower_bound</a><a class="lean-badge" href="proofs.html#minimax_lower_bound">minimax_lower_bound</a></div>
@@ -259,10 +260,24 @@
       observations, and</p>
       \[ \max\bigl(\|y-g\|^2,\ \|y-(g+u)\|^2\bigr) \;\ge\; \tfrac14\,\|u\|^2 . \]
     </div>
-    <p>This is a worst-case statement over scenes the observations cannot separate. It does not say every training-free controller fails,
-    and it says nothing about scenes outside the joint null space. Multiple frames with sub-pixel motion shrink that space; how large it is
-    for realistic blurs and motion is not quantified in the paper. Try both effects in the
-    <a href="lab.html#nullspace">non-identifiability demonstration</a>.</p>
+    <p>This is a worst-case statement over scenes the observations cannot separate. It does not say every training-free controller fails.
+    Multiple frames with sub-pixel motion shrink the joint null space, and a Gaussian or bicubic anti-aliasing blur never makes
+    \(D_t u\) exactly zero. The same two-point argument with noise removes that requirement.</p>
+    <div class="thm" id="thm2">
+      <div class="thm-head"><span class="name">Theorem 2 <i>nearly indistinguishable scenes</i></span>
+        <a class="lean-badge" href="proofs.html#noisy_two_point">Lean: noisy_two_point</a><a class="lean-badge" href="proofs.html#noisy_two_point_identical">noisy_two_point_identical</a></div>
+      <p>Let the observations take values in a finite set, as quantised frames do, with law \(P\) under the scene \(g\) and \(Q\) under
+      \(g+u\), and let the controller output \(y\) be any function of the observations. Then</p>
+      \[ \max\bigl(\mathbb{E}_P\|y-g\|^2,\ \mathbb{E}_Q\|y-g-u\|^2\bigr) \;\ge\; \tfrac14\,\|u\|^2\,(1-\delta),
+         \qquad \delta=\operatorname{TV}(P,Q)=\tfrac12\textstyle\sum|P-Q| . \]
+      <p>With \(P=Q\) this is Theorem 1.</p>
+    </div>
+    <p>With independent Gaussian noise of standard deviation \(\sigma\) per pixel before quantisation, and degradations that pass only
+    \(\varepsilon^2=\sum_t\|D_t u\|^2\) of the difference, \(\delta\le\varepsilon/(\sigma\sqrt{2\pi})\), so the bound is
+    \(\tfrac14\|u\|^2(1-0.4\,\varepsilon/\sigma)\): texture that every frame attenuates far below the noise is out of reach too, not only
+    texture that is erased exactly. This Gaussian step is a standard result the paper cites rather than formalises, and the paper does not
+    compute \(\varepsilon\) for its degradations, so the theorem says where control must fail, not how much of the measured headroom it
+    explains. Try both effects in the <a href="lab.html#nullspace">non-identifiability demonstration</a>.</p>
     <div class="callout negative">
       <p class="callout-title">Negative result: no adaptive controller</p>
       <p>Choosing the best transport per scene improves on the best fixed transport by almost nothing (LPIPS −0.0090 vs −0.0089 for
@@ -481,7 +496,7 @@ python experiments/stats/hypothesis_stats.py</pre>
       <h4>Lean proofs</h4>
 <pre class="cmd">cd formal
 lake build                    # Lean {{leanToolchain}}
-lake env lean Audit.lean      # prints the axioms of all 92 theorems</pre>
+lake env lean Audit.lean      # prints the axioms of all 95 theorems</pre>
     </div>
     <div>
       <h4>This website</h4>

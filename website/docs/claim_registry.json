@@ -358,14 +358,14 @@
   },
   {
    "id": "lean-count",
-   "site": "92 theorems",
+   "site": "95 theorems",
    "page": "index.html",
-   "paper": "92 theorems",
+   "paper": "95 theorems",
    "data": {
     "file": "website/public/data/lean.json",
     "path": "counts.theorems"
    },
-   "value": 92,
+   "value": 95,
    "digits": 0,
    "kind": "formal"
   },
