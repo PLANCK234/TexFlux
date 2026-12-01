@@ -120,6 +120,14 @@ def indep():
     write('indep.json', {'experiment': 'independent evaluation (post hoc)', 'analysis': load(s)}, [s])
 
 
+# ------------------------------------------------------------------ stable hallucination on real video (paper Table 4)
+def beta():
+    s = 'texflux/results/indep/beta_real.json'
+    d = load(s)
+    write('beta.json', {'experiment': 'beta and persistence on validation-B scenes (post hoc)',
+                        'band_edges': d['band_edges_cyc_per_px'], 'groups': d['persistence_groups'], 'summary': d['summary']}, [s])
+
+
 # ------------------------------------------------------------------ per-scene explorer rows
 VAL6 = {  # file -> (generator, level)
     'val6_rdg_mild.json': ('our pipeline (RDG)', 'mild'), 'val6_rdg_hard.json': ('our pipeline (RDG)', 'hard'),
@@ -190,7 +198,7 @@ def studio():
 
 
 def main():
-    for f in (convergence, e1, e6, e8, e9, stats, indep, explorer, studio):
+    for f in (convergence, e1, e6, e8, e9, stats, indep, beta, explorer, studio):
         f()
     head = subprocess.run(['git', 'rev-parse', 'HEAD'], capture_output=True, text=True, cwd=REPO).stdout.strip()
     dirty = subprocess.run(['git', 'status', '--porcelain', 'texflux'], capture_output=True, text=True, cwd=REPO).stdout.strip()

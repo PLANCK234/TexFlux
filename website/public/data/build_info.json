@@ -1,5 +1,12 @@
 {
- "git_head": "a86fbd70e6519bbfaf7cebe4c30279d7e0189ce7",
- "texflux_dirty": false,
- "dirty_files": []
+ "git_head": "836c7de060ab2d13940097628e283f6cf54a3a9e",
+ "texflux_dirty": true,
+ "dirty_files": [
+  "M texflux/paper/main.pdf",
+  " M texflux/paper/main.tex",
+  "?? texflux/experiments/compare/beta_real.py",
+  "?? texflux/paper/beta_table.tex",
+  "?? texflux/results/indep/beta_real.json",
+  "?? texflux/tools/beta_table.py"
+ ]
 }

@@ -20,6 +20,7 @@ Video Super-Resolution* (ICCV format).
 | Val. 5 | Transports on real generative VSR, 30 scenes, 2 generators | pre-registered, **pass** | `experiments/benchmark/run_val5.sh` | `results/val5/` |
 | Val. 6 | Scaling: 60 unseen scenes, 3 degradations, 3 generators, texture truthfulness | pre-registered, **pass** | `experiments/benchmark/run_val6.sh` | `results/val6/` |
 | Indep. | RAFT-flow warp error, DISTS, ground-truth temporal error, more transports; why a sharper transport raises the temporal error against the truth | post hoc | `experiments/compare/indep_eval.py`, `etemp_analyse.py` | `results/indep/` |
+| β, π | Stable hallucination on real video: per-band component of the error along the truth, persistence along ground-truth flow (420 clips, CPU) | post hoc | `experiments/compare/beta_real.py`, `tools/beta_table.py` | `results/indep/beta_real.json` |
 | DGAF | Operator comparison with OGWM; plug-in on DGAF-VSR (REDS4) | post hoc | `experiments/compare/` | `results/compare/` |
 | Stats | Exact sign tests, Holm correction, effect sizes | — | `experiments/stats/hypothesis_stats.py` | `results/stats/` |
 | Cost | Time, memory, FLOPs on one RTX A6000 | — | `experiments/cost/` | `results/cost/` |

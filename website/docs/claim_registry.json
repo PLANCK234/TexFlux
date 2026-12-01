@@ -426,6 +426,60 @@
    "kind": "empirical, post hoc",
    "experiment": "E9",
    "siteOptional": false
+  },
+  {
+   "id": "beta-real-clips",
+   "site": "418 of 420 clips",
+   "page": "index.html",
+   "paper": "418 of 420",
+   "kind": "empirical, post hoc",
+   "experiment": "beta_real",
+   "siteOptional": false
+  },
+  {
+   "id": "beta-real-pi-high-min",
+   "site": "11–22% above 0.25",
+   "page": "index.html",
+   "paper": "11--22\\% above 0.25",
+   "data": {
+    "file": "texflux/results/indep/beta_real.json",
+    "path": "summary.rrdb_hard.persistence.erased_high.pi_median"
+   },
+   "value": 0.11,
+   "digits": 2,
+   "kind": "empirical, post hoc",
+   "experiment": "beta_real",
+   "siteOptional": false
+  },
+  {
+   "id": "beta-real-pi-high-max",
+   "site": "11–22% above 0.25",
+   "page": "index.html",
+   "paper": "11--22\\% above 0.25",
+   "data": {
+    "file": "texflux/results/indep/beta_real.json",
+    "path": "summary.rrdb_mild.persistence.erased_high.pi_median"
+   },
+   "value": 0.22,
+   "digits": 2,
+   "kind": "empirical, post hoc",
+   "experiment": "beta_real",
+   "siteOptional": false
+  },
+  {
+   "id": "beta-real-pi-mid-ours",
+   "site": "reaches 69–84%",
+   "page": "index.html",
+   "paper": "reaches 69--84\\%",
+   "data": {
+    "file": "texflux/results/indep/beta_real.json",
+    "path": "summary.rdg_mild.persistence.erased_mid.pi_median"
+   },
+   "value": 0.84,
+   "digits": 2,
+   "kind": "empirical, post hoc",
+   "experiment": "beta_real",
+   "siteOptional": false
   }
  ]
 }

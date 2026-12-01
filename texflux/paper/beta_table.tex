@@ -1,0 +1,18 @@
+\begin{table}[t]\centering\small\setlength\tabcolsep{3pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{llcccccc}\toprule
+& & \multicolumn{2}{c}{$\beta$ (median)} & & & \multicolumn{2}{c}{persistence $\pi$}\\\cmidrule(lr){3-4}\cmidrule(lr){7-8}
+gen. & level & $.15$--$.2$ & $.45$--$.5$ & $\beta<-0.5$ & $\kappa$ & mid & high\\\midrule
+ours$^\dagger$ & mild & $-0.76$ & $-0.98$ & 60/60 & 0.47 & 0.84 & 0.69\\
+ours$^\dagger$ & hard & $-0.84$ & $-0.99$ & 60/60 & 0.41 & 0.81 & 0.61\\
+ours$^\dagger$ & unseen & $-0.94$ & $-1.00$ & 60/60 & 0.33 & 0.69 & 0.40\\
+R-ESRGAN ft & mild & $-0.78$ & $-0.99$ & 60/60 & 0.53 & 0.44 & 0.22\\
+R-ESRGAN ft & hard & $-0.90$ & $-0.99$ & 60/60 & 0.45 & 0.32 & 0.11\\
+R-ESRGAN & mild & $-0.74$ & $-0.98$ & 58/60 & 0.75 & 0.46 & 0.21\\
+R-ESRGAN & hard & $-0.88$ & $-1.00$ & 60/60 & 0.65 & 0.36 & 0.14\\
+\bottomrule\end{tabular}}
+\caption{Stable hallucination on real video (60 validation-B scenes, output before our post-hoc filter, post hoc analysis). $\beta$: component of the error
+along the truth per radial band (cycles/pixel); $\beta<-0.5$: scenes where this holds in every band above 0.15; $\kappa$: the
+output's energy relative to the truth at 0.15--0.2; $\pi$: frame-to-frame correlation of the part orthogonal to the truth, warped
+along ground-truth flow, relative to that of the true texture (mid 0.125--0.25, high 0.25--0.5). R-ESRGAN: official weights; ft: fine-tuned on our
+degradations; $^\dagger$our pipeline, whose fusion step already contains a recursive filter ($a=0.5$).}\label{tab:beta}
+\end{table}

@@ -30,10 +30,11 @@ The Hong Kong University of Science and Technology (Guangzhou)\\
 
 \begin{abstract}
 Per-frame generative super-resolution produces convincing texture that flickers in video, and a flow-guided recursive filter applied
-afterwards removes the flicker together with much of the texture. We analyse this post-processing setting and find that a video can be
-\emph{stably wrong}. In the band the degradations erase, the texture the official Real-ESRGAN reproduces consistently from frame to frame
-is largely not the true texture: its component along the truth is negative ($\beta=-0.66$ to $-0.98$), and it is invisible to
-frame-difference metrics. Re-interpolation dissipates this persistent hallucination together with true detail, so a more accurate
+afterwards removes the flicker together with much of the texture. We analyse this post-processing setting and find that the filtered
+video can be \emph{stably wrong}. Above the input's Nyquist frequency, the texture of three Real-ESRGAN-based generators on 60 real
+scenes has almost no component along the truth (the error's component along it, $\beta$, is below $-0.5$ in 418 of 420 clips), and only
+part of it persists from frame to frame; the filter averages away the part that changes and keeps the part that persists, which
+frame-difference metrics then reward. Re-interpolation dissipates this persistent hallucination together with true detail, so a more accurate
 transport keeps more of it: on 60 unseen scenes and three generators it improves LPIPS but lowers PSNR and correlation with the ground
 truth, and the excess temporal error it causes relative to the truth tracks this loss of correlation ($r=0.63$--$0.78$). A motion-compensated Fourier analysis separates
 \emph{transport dissipation} from \emph{incoherent averaging}, the flicker reduction itself; because generated texture is correlated in
@@ -69,8 +70,9 @@ dissipation of semi-Lagrangian advection and its reduction by BFECC and MacCorma
 accuracy of the Keys kernel at $A=-0.5$~\cite{keys1981cubic} are known; we use them, extend the response to all frequencies and to the
 joint spatio-temporal domain, and measure them on a real generator. New, to our knowledge, are:
 \begin{itemize}\setlength\itemsep{1pt}
-\item \emph{Stable hallucination.} A decomposition of the error to the truth with a persistent generator bias, the measurement that
-  this bias opposes the truth in the erased band, a local criterion for when propagation helps fidelity, and the explanation of why a
+\item \emph{Stable hallucination.} A decomposition of the error to the truth with a persistent generator bias; the measurement, on 420
+  real clips, that generated texture in the erased band has almost no component along the truth and is only partly persistent, so
+  that the filter is what makes it stable; a local criterion for when propagation helps fidelity, and the explanation of why a
   more accurate transport is worse against the truth on real video (Sec.~\ref{sec:exp-indep}).
 \item \emph{Correlated averaging.} The averaging law for temporally correlated texture, which predicts kept energy and temporal error
   out of sample where the i.i.d.\ law is off by 40\%.
@@ -297,6 +299,7 @@ E8 & when does propagation help fidelity? & post hoc\\
 Val.\,A & transports on 30 scenes, 2 generators & pre-registered\\
 Val.\,B & 60 unseen scenes, 3 generators, texture truth & pre-registered\\
 Indep. & RAFT flow, DISTS, $\Et$; why $\Et$ rises & post hoc\\
+$\beta$, $\pi$ & stable hallucination on 420 real clips & post hoc\\
 DGAF & operator comparison and plug-in & post hoc\\\bottomrule
 \end{tabular}}
 \caption{Experiments. Val.\,A and B are the only tests of transports on real video; the code release names them validations 5 and 6,
@@ -335,7 +338,7 @@ order 2, and the moment-corrected cubic and Lanczos kernels converge at order 1,
 truth within 0.7\% for every weight (Fig.~\ref{fig:phase}). Luma PSNR is 24.24\,dB without propagation and 25.12\,dB with the best single
 weight ($a=0.8$). A per-frequency weight chosen with knowledge of $g$ and $b$ reaches 26.00\,dB, while the same rule computed from the
 observations alone (assuming $b=0$) gives 25.10\,dB. At high frequencies the generator's stable texture has little component along the
-truth ($\beta=-0.66$ to $-0.98$), so the ideal weight is large there (0.9--0.95) and small at low frequencies (0--0.5): the headroom
+truth ($\beta=-0.66$ to $-0.98$; on real video see Table~\ref{tab:beta}), so the ideal weight is large there (0.9--0.95) and small at low frequencies (0--0.5): the headroom
 lies precisely in the band where Theorem~\ref{thm:minimax} applies.
 
 \begin{figure*}[t]\centering
@@ -398,6 +401,19 @@ Real-ESRGAN) we therefore measured the warp error under RAFT flow on the ground 
 and DISTS, over $a\in\{0,0.2,0.4,0.6,0.8,0.9\}$, adding limited Lanczos-4,
 limited MacCormack and an exploratory adaptive BFECC (Table~\ref{tab:indep}, Fig.~\ref{fig:frontier}). \INDEPTEXT
 
+\textbf{Is generated texture wrong, and stable, on real video?} E8 measures $\beta$ for one generator under exact translation. On all
+60 validation-B scenes, every generator and degradation level (420 clips; post hoc; CPU only, no new inference) we regressed the
+output before our post-hoc filter on the truth per radial band and measured how persistent the remainder is along the true motion
+(Table~\ref{tab:beta}; luma, Tukey window, DIS flow on the ground truth with a forward--backward check). The first half holds
+everywhere: above 0.15 cycles/pixel, beyond the $4\times$ input's Nyquist frequency of 0.125, $\beta<-0.5$ in every band in 418 of 420
+clips, and the median reaches $-0.98$ to $-1.00$ at 0.45--0.5. The generators put 33--75\% of the true energy there, but almost none
+of it along the truth. The second half needs qualifying. The part of a per-frame generator's output orthogonal to the truth is only
+partly persistent: its frame-to-frame correlation along the true motion is 32--46\% of that of real texture at 0.125--0.25 and
+11--22\% above 0.25. Our pipeline, whose fusion step already contains a recursive filter ($a=0.5$), reaches 69--84\% and 40--69\%,
+with $\beta$ as negative as before. Stability is therefore largely produced by the filter: it averages away the part of the
+hallucination that changes and keeps the part that persists, which is no less wrong. ``Stably wrong'' describes the filtered video,
+not the generator. (Our pipeline differs from the other two in generator and input, so this last comparison is not paired.)
+
 \textbf{Why a more accurate transport is worse against the truth.} Under exact motion compensation, \eqref{eq:errdiff} says that
 persistent errors cancel in $\Et$, so all transports should tie at equal warp error. On real video they do not: every transport is
 worse than bilinear on 18--20 of 20 scenes for both generators. The decomposition \eqref{eq:err} suggests why. A sharper transport keeps more
@@ -418,6 +434,7 @@ under RAFT flow on the ground truth, $a\in\{0.2,0.4,0.6,0.8,0.9\}$ (right to lef
 \end{figure*}
 
 \input{indep_table}
+\input{beta_table}
 
 \subsection{Comparison with DGAF-VSR}\label{sec:exp-dgaf}
 A system-level ranking would be unfair in both directions: DGAF-VSR~\cite{xu2025dgaf} is trained on REDS train, which contains our
@@ -448,8 +465,9 @@ downwards). Best and worst scenes are in the appendix.}\label{fig:qual}
 
 %===================================================================================================================================
 \section{Discussion and limitations}\label{sec:discussion}
-\textbf{Stable hallucination is the main lesson.} Frame-difference metrics reward a generator that repeats the same wrong texture, and
-a filter that preserves texture well preserves that error well. Whether this holds for diffusion VSR with temporal layers, where the
+\textbf{Stable hallucination is the main lesson.} Per-frame generators put texture into the erased band that has almost no component
+along the truth and is only partly persistent. The filter keeps the persistent part, frame-difference metrics reward it, and a filter
+that preserves texture well preserves that error well. Whether this holds for diffusion VSR with temporal layers, where the
 texture is temporally coherent by construction, is the most important open question; measuring the bias $\beta$ per band requires only
 ground truth and the generator's output, and we release the code to do it.
 \textbf{Three notions of temporal quality.} Perceptual quality (LPIPS, DISTS), temporal stability (warp error) and temporal truthfulness
@@ -463,7 +481,8 @@ not all metrics at once, and the texture it keeps is mostly the generator's cohe
 degradations from our simulator and no real-world benchmark such as VideoLQ; generators that share the Real-ESRGAN architecture plus one
 diffusion model on four clips; natural clips of at most 100 frames (400 for the controlled experiments); DIS flow
 inside the filter; no public benchmark beyond REDS4 and no user study. The independent-flow evaluation, the DGAF-VSR comparison and E8/E9
-are post hoc. Theorem~\ref{thm:minimax} is a worst-case bound for the joint null space; how large that space is for realistic blurs and
+are post hoc, and so is the real-video measurement of $\beta$ and persistence; the latter uses DIS flow on the ground truth and
+bilinear warping, which also weaken real texture (hence the normalisation by it). Theorem~\ref{thm:minimax} is a worst-case bound for the joint null space; how large that space is for realistic blurs and
 multi-frame motion is not quantified here. Error contraction of limited BFECC is only guaranteed for $a<0.5$.
 
 \section{Conclusion}

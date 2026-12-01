@@ -68,6 +68,30 @@ export function indepTable() {
   </table></div>`;
 }
 
+export function betaTable() {
+  const d = load('beta.json');
+  const LO = 3, HI = 9;
+  const rows = Object.entries(d.summary).map(([k, v]) => {
+    const [gen, lvl] = CELL[k];
+    const n = Math.min(...v['scenes_beta_below_-0.5'].slice(LO));
+    const p = v.persistence;
+    const pct = (x) => `${Math.round(100 * x)}%`;
+    return `<tr><td class="l">${gen}</td><td class="l">${lvl}</td><td>${f(v.beta_median[LO], 2)}</td><td>${f(v.beta_median[HI], 2)}</td>
+      <td>${n}/${v.n_scenes}</td><td>${pct(v.kappa_median[LO])}</td><td>${pct(p.erased_mid.pi_median)}</td><td>${pct(p.erased_high.pi_median)}</td></tr>`;
+  }).join('');
+  return `<div class="table-wrap"><table class="data" id="tab-beta">
+  <thead><tr><th class="l" scope="col">Generator</th><th class="l" scope="col">Degradation</th><th scope="col">β at 0.15–0.2</th><th scope="col">β at 0.45–0.5</th>
+  <th scope="col">Scenes with β &lt; −0.5 in every band ≥ 0.15</th><th scope="col">Energy vs truth (κ)</th><th scope="col">Persistence π, 0.125–0.25</th><th scope="col">Persistence π, 0.25–0.5</th></tr></thead>
+  <tbody>${rows}</tbody>
+  <caption>Stable hallucination on real video (post hoc; the 60 validation-B scenes; output before the post-hoc filter; no new inference).
+  β: component of the error along the truth per radial band (cycles/pixel; the 4× input's Nyquist frequency is 0.125). κ: the output's
+  energy at 0.15–0.2 relative to the truth's. π: frame-to-frame correlation of the part orthogonal to the truth, warped along DIS flow
+  on the ground truth, relative to that of the true texture. Our pipeline already contains a recursive filter (a = 0.5) in its fusion
+  step, so its rows show texture after one filter; it differs from the other two in generator and input.
+  <span class="source">source: texflux/results/indep/beta_real.json · texflux/experiments/compare/beta_real.py · paper Table 4</span></caption>
+  </table></div>`;
+}
+
 const ITEMS = ['Lemma 1', 'Proposition 1', 'Proposition 2', 'Proposition 3', 'Proposition 4', 'Proposition 5', 'Eqs. (19)–(21)',
   'Proposition 6', 'Theorem 1', 'Discussion (stability)'];
 const ITEM_NAME = { 'Lemma 1': 'two-tap transports', 'Proposition 1': 'moments and consistency', 'Proposition 2': 'recursive and joint response',
@@ -105,4 +129,4 @@ export function leanMatrix() {
   numbering follows the current manuscript (texflux/paper/main.tex); some comments inside the Lean files still use older numbers.</caption></table></div>`;
 }
 
-export const TABLES = { val6: val6Table, indep: indepTable, leanStats, leanMatrix };
+export const TABLES = { val6: val6Table, indep: indepTable, beta: betaTable, leanStats, leanMatrix };

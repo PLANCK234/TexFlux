@@ -21,7 +21,7 @@ for (const f of readdirSync(DATA).filter((x) => x.endsWith('.json'))) {
 }
 const SCHEMA = {
   'convergence.json': ['e7', 'e7b'], 'e1.json': ['rows', 'omega', 'curves'], 'e6.json': ['v', 'band_edges'], 'e8.json': ['a_grid', 'v'],
-  'e9.json': ['summary', 'columns', 'cells'], 'stats.json': ['stats', 'verdict6'], 'indep.json': ['analysis'], 'explorer.json': ['columns', 'rows', 'metric_direction'],
+  'e9.json': ['summary', 'columns', 'cells'], 'stats.json': ['stats', 'verdict6'], 'indep.json': ['analysis'], 'beta.json': ['band_edges', 'summary'], 'explorer.json': ['columns', 'rows', 'metric_direction'],
   'studio.json': ['clips'], 'lean.json': ['counts', 'decls', 'source'],
 };
 for (const [f, keys] of Object.entries(SCHEMA)) { const d = load(f); for (const k of keys) need(k in d, `${f}: missing key ${k}`); }

@@ -1,6 +1,6 @@
 <!-- {
   "title": "TexFlux — Benefits and Limits of Temporal Propagation in Generative Video Super-Resolution",
-  "description": "A video can be stably wrong: how flow-guided recursive filtering of per-frame generative super-resolution removes texture, why the texture a generator repeats consistently is largely not the true texture, and what no controller can recover. Interactive figures and pre-registered experiments.",
+  "description": "A video can be stably wrong: how flow-guided recursive filtering of per-frame generative super-resolution removes texture, why the texture it keeps is largely not the true texture, and what no controller can recover. Interactive figures and pre-registered experiments.",
   "toc": [["overview","Overview"],["summary","In 30 seconds"],["problem","The problem"],["mechanism","Mechanism"],["benefit","Stable hallucination"],["control","Limits of control"],["evidence","Evidence"],["studio","Visual comparison"],["dgaf","DGAF-VSR and cost"],["limitations","Limitations"],["story","Motivation"],["reproduce","Reproduce"],["cite","Cite"]]
 } -->
 <section class="hero" id="overview">
@@ -39,7 +39,7 @@
 <section class="section" id="summary" data-kind="general">
   <p class="kicker"><span class="num">01</span>In 30 seconds</p>
   <div class="section-head">
-    <h2>The texture a generator repeats consistently is largely not the true texture. A filter that preserves texture well preserves that error well.</h2>
+    <h2>Generated fine texture is largely not the true texture. The filter keeps the part that persists, and a filter that preserves texture well preserves that error well.</h2>
     <p class="lede">Per-frame generative super-resolution invents texture that flickers in video. A flow-guided recursive filter
     applied afterwards removes the flicker and much of the texture with it. TexFlux analyses this post-processing setting: where the
     texture goes, when removing it helps, and why a video can be stable and wrong at the same time. The contribution is understanding,
@@ -49,11 +49,12 @@
     <article class="finding">
       <p class="kicker">Main finding</p>
       <h3>Stable hallucination</h3>
-      <p>In the band the degradations erase, the official Real-ESRGAN's persistent texture <em>opposes</em> the truth, and frame
-      differences cannot see it. Dissipation filters it along with true detail, so a more accurate transport keeps more of it: better
+      <p>Above the input's Nyquist frequency, generated texture has almost no component along the truth, on all three generators
+      and 60 real scenes. Only part of it persists from frame to frame; the filter averages away the rest and keeps the persistent,
+      still wrong, part. Dissipation filters it along with true detail, so a more accurate transport keeps more of it: better
       LPIPS, lower PSNR, lower correlation with the truth, and a higher temporal error against the truth that tracks the lost correlation.</p>
-      <p class="stat">β = −0.66 to −0.98</p>
-      <p class="stat-label">component of the generator's stable high-band texture along the truth (E8); excess temporal error vs. lost correlation: r = 0.63 / 0.78</p>
+      <p class="stat">β &lt; −0.5 in 418 of 420 clips</p>
+      <p class="stat-label">component of the error along the truth, every band above 0.15 cycles/pixel (E8 under exact translation: −0.66 to −0.98); excess temporal error vs. lost correlation: r = 0.63 / 0.78</p>
       <a class="more" href="#benefit">Stable hallucination →</a>
     </article>
     <article class="finding">
@@ -217,6 +218,18 @@
     0.7% for every weight. Luma PSNR is 24.24 dB without propagation and 25.12 dB with the best single weight (\(a=0.8\)). At high
     frequencies the generator's stable texture has little component along the truth (\(\beta=-0.66\) to \(-0.98\)), so the ideal weight
     is large there (0.9–0.95) and small at low frequencies (0–0.5).</p>
+    <div class="callout caveat" id="beta-real">
+      <p class="callout-title">Wrong, and stable, on real video?</p>
+      <p>E8 uses one generator under exact translation. On all 60 validation-B scenes, every generator and degradation level (420 clips,
+      post hoc, CPU only, no new inference) the first half holds everywhere: above 0.15 cycles/pixel, β &lt; −0.5 in every band in
+      418 of 420 clips. The generators put 33–75% of the true energy there, but almost none of it along the truth.</p>
+      <p>The second half needs qualifying. Along the true motion, the wrong part of a per-frame generator's texture is only
+      32–46% as persistent as real texture at 0.125–0.25 and 11–22% above 0.25. Our pipeline, whose fusion step already contains
+      a recursive filter, reaches 69–84% and 40–69% with β as negative as before. <strong>Stability is largely produced by the filter:</strong>
+      it averages away the part of the hallucination that changes and keeps the part that persists. “Stably wrong” describes the
+      filtered video, not the generator. (Our pipeline differs from the other two in generator and input, so that comparison is not paired.)</p>
+    </div>
+    {{table:beta}}
   </div>
   <figure class="fig wide">
     <img class="paper-fig" src="figures/fig_phase.png" alt="Left: sign of the local benefit criterion with markers for ten frequency bands of two sequences, coloured by the measured optimal weight. Right: luma PSNR against the fixed propagation weight, with oracle and observation-only per-frequency weights." loading="lazy">
