@@ -82,3 +82,13 @@ open TexFlux
 #print axioms TexFlux.up_block
 #print axioms TexFlux.weighted_mem
 #print axioms TexFlux.zero_order_drift
+#print axioms TexFlux.bracket_eq_re_inner
+#print axioms TexFlux.harm_requires_weak_texture
+#print axioms TexFlux.keptAtt_one
+#print axioms TexFlux.keptAtt_zero
+#print axioms TexFlux.keptAtt_deriv
+#print axioms TexFlux.benefitFh_zero
+#print axioms TexFlux.benefitFh_deriv
+#print axioms TexFlux.small_weight_helps_att
+#print axioms TexFlux.small_weight_hurts_att
+#print axioms TexFlux.beta_estimator

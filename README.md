@@ -68,7 +68,7 @@ limited **BFECC** gives a second-order, range-bounded transport at **2.4 ms** pe
   maximum principle for **any** flow.
 - DGAF-VSR's OGWM is a two-tap interpolator with weight $\mathrm{clip}(4r-1.5,\,0,\,1)$: it trades dissipation for dispersion.
 - Moment conditions explain why cubic / Lanczos-4 warps do not converge, and a minimal moment correction fixes them.
-- **82 theorems and lemmas in Lean 4 / Mathlib**, standard axioms only, no `sorry`.
+- **92 theorems and lemmas in Lean 4 / Mathlib**, standard axioms only, no `sorry`.
 
 </td>
 <td width="50%" valign="top">
@@ -148,7 +148,7 @@ TexFlux/
 │   ├── results/          every number in the paper, as JSON
 │   ├── figures/          paper figures (PDF + PNG)
 │   └── paper/            LaTeX source and PDF (ICCV format)
-├── formal/               Lean 4 / Mathlib proofs of every proposition (82 theorems)
+├── formal/               Lean 4 / Mathlib proofs of every proposition (92 theorems)
 ├── generative_vsr/       where the study came from: STAR + temporal LoRA, RDG pipeline, validations 1–4
 ├── vsr_reproduction/     self-written EDVR / TecoGAN reproduction (learning study)
 └── baselines/            self-written bicubic / Lanczos / temporal / EDSR baselines (learning study)

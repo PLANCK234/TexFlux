@@ -497,7 +497,10 @@ information about the generator's bias would.
 \clearpage\appendix
 \section{What is formally verified}\label{app:formal}
 Every lemma, proposition and theorem in Sec.~\ref{sec:theory} is proved in Lean~4 with Mathlib, together with the supporting algebra
-(82 theorems; each depends only on Lean's standard axioms, and no proof is left open). The development is in the \texttt{formal/}
+(92 theorems; each depends only on Lean's standard axioms, and no proof is left open). This includes the remarks inside
+Prop.~\ref{prop:benefit} (the bracket equals $\Re\langle b,g+b\rangle$; $\Lambda<0$ requires $-1<\beta<0$; the $(1-h\rho)\sigma^2$
+variant) and the identity behind Table~\ref{tab:beta}: if $x=(1+\beta)g+b_\perp$ with $b_\perp\perp g$ over a band, the per-band
+regression $\Re\langle g,x\rangle/\|g\|^2-1$ returns $\beta$. The development is in the \texttt{formal/}
 directory of the code release. Three modelling steps are assumed rather than formalised: that a translation-invariant operator on a
 periodic grid is diagonal in the Fourier basis; that the stationary second moments of the processes satisfy the linear recursions used
 in Prop.~\ref{prop:incoh} and \eqref{eq:Etime}; and that OpenCV implements the kernels analysed, which we verify numerically (E1, E7b).
