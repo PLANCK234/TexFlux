@@ -95,3 +95,11 @@ open TexFlux
 #print axioms TexFlux.two_point_pointwise
 #print axioms TexFlux.noisy_two_point
 #print axioms TexFlux.noisy_two_point_identical
+#print axioms TexFlux.gamma_estimator
+#print axioms TexFlux.bracket_gamma
+#print axioms TexFlux.gamma_bracket_eq
+#print axioms TexFlux.small_weight_helps_gamma
+#print axioms TexFlux.small_weight_hurts_gamma
+#print axioms TexFlux.small_weight_helps_att_gamma
+#print axioms TexFlux.small_weight_hurts_att_gamma
+#print axioms TexFlux.harm_requires_partial_texture

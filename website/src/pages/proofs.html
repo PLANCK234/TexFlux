@@ -22,14 +22,15 @@
     <div class="limit"><h4><span class="tag posthoc" style="margin:0">assumed modelling steps</span></h4>
       <ul class="clean small" style="margin:0" data-assumed>
         <li>A translation-invariant operator on a periodic grid is diagonal in the Fourier basis.</li>
-        <li>The stationary second moments of the processes satisfy the linear recursions used in Proposition 5 and Eq. (21).</li>
-        <li>OpenCV implements the kernels analysed (checked numerically in E1 and E7b, not formally).</li>
+        <li>The stationary second moments of the processes satisfy the linear recursions used in Proposition 3 and Eq. (18).</li>
+        <li>OpenCV implements the kernels analysed (checked numerically, not formally).</li>
+        <li>The Gaussian evaluation of the total variation distance after Theorem 1, and that quantisation cannot increase it (standard, cited).</li>
       </ul></div>
     <div class="limit"><h4><span class="tag sim" style="margin:0">numerical implementation</span></h4>
       <p>The Python propagation code (<code>texflux/eptp/</code>) and this website's JavaScript engine are <strong>not</strong> verified. They are
       tested against closed forms and float64 references.</p></div>
     <div class="limit"><h4><span class="tag empirical" style="margin:0">empirical validation</span></h4>
-      <p>Whether real generators, flows and videos behave like the model is an experimental question (E6–E9, validations 5 and 6), not a theorem.
+      <p>Whether real generators, flows and videos behave like the model is an experimental question (the controlled tests and the pilot and main validations), not a theorem.
       The VSR system as a whole is not formally verified.</p></div>
   </div>
 </section>

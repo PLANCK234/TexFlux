@@ -20,7 +20,7 @@ transports_more.install()
 from eptp import flow, propagate  # noqa: E402
 from benchmark import read_dir  # noqa: E402
 
-COLS = [('GT', None), ('generator', None), ('bilinear', ('lin', 'plain')), ('BFECC (ours)', ('lin', 'bfecc')),
+COLS = [('GT', None), ('generator', None), ('bilinear', ('lin', 'plain')), ('limited BFECC', ('lin', 'bfecc')),
         ('Lanczos-4', ('lz', 'plain')), ('OGWM', ('lin', 'ogwmc'))]
 A, F, W = 0.8, 40, 96
 
@@ -67,7 +67,7 @@ def figure(v6, clips, out, title):
                 for sp in ax.spines.values():
                     sp.set_linewidth(0.4); sp.set_color('#888888')
             if r == 0:
-                a1.set_title(name, fontsize=7.5, fontweight='bold' if 'ours' in name else 'normal')
+                a1.set_title(name, fontsize=7.5, fontweight='normal')
         axs[3 * r, 0].set_ylabel(f'{label}\nclip {clip}', fontsize=7)
         axs[3 * r + 1, 0].set_ylabel('high band ×4', fontsize=7)
         axs[3 * r + 2, 0].set_ylabel('x–t slice', fontsize=7)

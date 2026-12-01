@@ -1,14 +1,14 @@
 <!-- {
   "title": "Interactive Research Lab — TexFlux",
   "description": "Numerical transport sandbox, Fourier analysis of interpolation kernels, measured convergence orders, temporal statistics and out-of-sample prediction, the propagation-benefit phase diagram and a non-identifiability demonstration.",
-  "toc": [["lab-intro","About the lab"],["transport","Transport laboratory"],["fourier","Fourier laboratory"],["moments","Moment defect"],["convergence","Convergence paradox"],["temporal","Temporal statistics"],["e9","Out-of-sample (E9)"],["phase","Benefit phase diagram"],["nullspace","Non-identifiability"]]
+  "toc": [["lab-intro","About the lab"],["transport","Transport laboratory"],["fourier","Fourier laboratory"],["moments","Moment defect"],["convergence","Convergence paradox"],["temporal","Temporal statistics"],["e9","Out-of-sample prediction"],["phase","Benefit phase diagram"],["nullspace","Non-identifiability"]]
 } -->
 <section class="hero" id="lab-intro" style="padding-bottom:1rem">
   <p class="kicker">Interactive Research Lab</p>
   <h1 style="font-size:clamp(2rem,1.3rem+2.6vw,3.2rem)">Change the parameters, watch the mathematics.</h1>
   <p class="lede prose">Every instrument on this page computes the paper's operators and closed forms directly in your browser. The
-  numerical engine is regression-tested against the paper's float64 reference results (moment defects, convergence errors, E1 responses)
-  and against the Lean model of Proposition 6.</p>
+  numerical engine is regression-tested against the paper's float64 reference results (moment defects, convergence errors, transport
+  responses) and against the Lean model of Proposition 4.</p>
   <div class="prose">
     <p class="small"><span class="tag theory">theory</span> closed forms from the paper ·
     <span class="tag sim">simulation</span> educational simulations with fixed seeds, <em>not</em> new evidence ·
@@ -71,8 +71,8 @@
   <p class="kicker"><span class="num">04</span>The convergence paradox <span class="tag empirical">empirical</span></p>
   <div class="section-head">
     <h2>Sharper kernels, zero order of accuracy</h2>
-    <p>A smooth periodic field is translated at fixed CFL while the grid is refined (E7: 2-D, OpenCV remap; E7b: 1-D float64 reference
-    kernels). Bilinear is first order, limited BFECC and MacCormack second order. OpenCV's cubic and Lanczos-4 level off: refining the
+    <p>A smooth periodic field is translated at fixed CFL (displacement per step in grid cells) while the grid is refined (2-D, OpenCV
+    remap; and 1-D float64 reference kernels). Bilinear is first order, limited BFECC and MacCormack second order. OpenCV's cubic and Lanczos-4 level off: refining the
     grid does not reduce their error. Float64 reference kernels reproduce the OpenCV errors exactly, so this is a property of the kernels,
     not of the library.</p>
   </div>
@@ -99,7 +99,7 @@
 </section>
 
 <section class="section" id="e9" data-kind="empirical">
-  <p class="kicker"><span class="num">06</span>Out-of-sample prediction (E9) <span class="tag empirical">empirical</span> <span class="tag posthoc">post hoc</span></p>
+  <p class="kicker"><span class="num">06</span>Out-of-sample prediction <span class="tag empirical">empirical</span> <span class="tag posthoc">post hoc</span></p>
   <div class="section-head">
     <h2>Fitted on frames 100–199, predicted on 200–399</h2>
     <p>On 400 frames of official Real-ESRGAN output for a translating REDS4 region, the texture statistics are estimated on frames 100–199
@@ -117,22 +117,22 @@
   <p class="kicker"><span class="num">07</span>Propagation benefit phase diagram <span class="tag theory">theory</span></p>
   <div class="section-head">
     <h2>When does propagation help fidelity?</h2>
-    <p>Single frequency, real transport amplitude \(h\le1\), bias \(b=\beta g+b_\perp\) with \(b_\perp\perp g\) (\(|g|=G,\ |b_\perp|=P\)), random texture with
+    <p>Single frequency, real transport amplitude \(h\le1\), coherent output \(\gamma g+b_\perp\) with \(b_\perp\perp g\) (\(|g|=G,\ |b_\perp|=P\)), random texture with
     variance \(\sigma^2\) and lag-one correlation \(\rho\). The error to the truth at weight \(a\) is exactly the closed form proved in
     Lean (<a href="proofs.html#benefitF_deriv">benefitF</a>):</p>
-    <div class="eq">\[ \begin{aligned} \E|s-g|^2(a) &= \bigl((R-1+R\beta)G\bigr)^2 + (RP)^2 \\ &\quad + \sigma^2\,\frac{(1-a)(1+a\rho)}{(1+a)(1-a\rho)},\qquad R=\frac{1-a}{1-ah}. \end{aligned} \]</div>
-    <p>Its slope at \(a=0\) is \(-2\Lambda\), with \(\Lambda=(1-h)\bigl(\beta(1+\beta)G^2+P^2\bigr)+(1-\rho)\sigma^2\) (Proposition 6).
+    <div class="eq">\[ \begin{aligned} \E|s-g|^2(a) &= \bigl((R\gamma-1)G\bigr)^2 + (RP)^2 \\ &\quad + \sigma^2\,\frac{(1-a)(1+a\rho)}{(1+a)(1-a\rho)},\qquad R=\frac{1-a}{1-ah}. \end{aligned} \]</div>
+    <p>Its slope at \(a=0\) is \(-2\Lambda\), with \(\Lambda=(1-h)\bigl(\gamma(\gamma-1)G^2+P^2\bigr)+(1-\rho)\sigma^2\) (Proposition 4).
     The map shows the <strong>actual</strong> change in error at the chosen weight, not just the sign of \(\Lambda\); the line marks
     \(\Lambda=0\), where the local criterion switches.</p>
     <div class="callout caveat">
       <p class="callout-title">Read the model's assumptions</p>
       <p>As in the formal model, the transport amplitude \(h\) acts on the coherent texture, and the random texture follows the
-      exact-transport AR(1) law (Eq. 17). Proposition 6 is a <strong>local</strong> criterion: \(\Lambda&gt;0\) guarantees that small
+      exact-transport AR(1) law (Eq. 14). Proposition 4 is a <strong>local</strong> criterion: \(\Lambda&gt;0\) guarantees that small
       weights help, not that every weight does. Press <em>Counterexample</em> to see the error vanish at \(a=2/3\) and grow again.</p>
     </div>
   </div>
   <div class="lab" data-module="lab-phase" data-e8="data/e8.json">
-    <div class="lab-head"><h3>Benefit map and error curve</h3><span class="small muted">Proposition 6 · E8 band summaries overlaid</span></div>
+    <div class="lab-head"><h3>Benefit map and error curve</h3><span class="small muted">Proposition 4 · benefit-test band summaries overlaid</span></div>
     <div class="lab-body"><div class="controls"></div><div class="lab-main"><p class="loading">Loading…</p></div></div>
   </div>
 </section>

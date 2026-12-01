@@ -1,13 +1,17 @@
+\newcommand{\w}[1]{{\color{gray}\scriptsize(#1)}}
 \begin{table*}[t]\centering\small\setlength{\tabcolsep}{4pt}
 \resizebox{\textwidth}{!}{\begin{tabular}{l|ccccc|ccc}\toprule
- & \multicolumn{5}{c|}{RDG input (20 scenes)} & \multicolumn{3}{c}{official Real-ESRGAN (20 scenes)}\\
-transport vs.\ bilinear & $\Delta$LPIPS$\downarrow$ & $\Delta$DISTS$\downarrow$ & $\Delta$PSNR$\uparrow$ & $\Delta E_{\rm temporal}\downarrow$ & $\Delta\rho_4\uparrow$ & $\Delta$LPIPS$\downarrow$ & $\Delta$PSNR$\uparrow$ & $\Delta E_{\rm temporal}\downarrow$\\\midrule
-\textbf{BFECC + limiter (ours)} & $-$0.0055 (20) & $-$0.0040 (20) & $-$0.075 (0) & +0.020 (0) & $-$0.0050 (0) & $-$0.0037 (20) & $-$0.044 (0) & +0.013 (0)\\
-MacCormack + limiter & +0.0018 (1) & +0.0009 (5) & $-$0.037 (1) & +0.015 (0) & $-$0.0017 (1) & +0.0002 (8) & $-$0.010 (5) & +0.006 (2)\\
-Lanczos-4 & $-$0.0087 (20) & $-$0.0042 (20) & $-$0.117 (0) & +0.030 (0) & $-$0.0082 (0) & $-$0.0026 (19) & $-$0.080 (0) & +0.019 (0)\\
-Lanczos-4 + limiter & $-$0.0089 (20) & $-$0.0041 (20) & $-$0.113 (0) & +0.030 (0) & $-$0.0079 (0) & $-$0.0029 (19) & $-$0.073 (0) & +0.018 (0)\\
-OGWM (DGAF-VSR) & $-$0.0032 (19) & $-$0.0010 (16) & $-$0.118 (0) & +0.049 (0) & $-$0.0079 (0) & $-$0.0020 (19) & $-$0.067 (0) & +0.024 (0)\\
-adaptive BFECC & $-$0.0057 (20) & $-$0.0037 (20) & $-$0.064 (0) & +0.016 (0) & $-$0.0044 (0) & $-$0.0029 (20) & $-$0.033 (0) & +0.009 (0)\\
+ & \multicolumn{5}{c|}{our pipeline (20 scenes)} & \multicolumn{3}{c}{official Real-ESRGAN (20 scenes)}\\
+transport vs.\ bilinear & $\Delta$LPIPS$\downarrow$ & $\Delta$DISTS$\downarrow$ & $\Delta$PSNR$\uparrow$ & $\Delta\Et\downarrow$ & $\Delta\corrHF\uparrow$ & $\Delta$LPIPS$\downarrow$ & $\Delta$PSNR$\uparrow$ & $\Delta\Et\downarrow$\\\midrule
+limited BFECC & $\mathbf{-0.0055}$\,\w{20} & $\mathbf{-0.0040}$\,\w{20} & $-$0.075\,\w{0} & +0.020\,\w{0} & $-$0.0050\,\w{0} & $\mathbf{-0.0037}$\,\w{20} & $-$0.044\,\w{0} & +0.013\,\w{0}\\
+limited MacCormack & +0.0018\,\w{1} & +0.0009\,\w{5} & $-$0.037\,\w{1} & +0.015\,\w{0} & $-$0.0017\,\w{1} & +0.0002\,\w{8} & $-$0.010\,\w{5} & +0.006\,\w{2}\\
+Lanczos-4 & $\mathbf{-0.0087}$\,\w{20} & $\mathbf{-0.0042}$\,\w{20} & $-$0.117\,\w{0} & +0.030\,\w{0} & $-$0.0082\,\w{0} & $\mathbf{-0.0026}$\,\w{19} & $-$0.080\,\w{0} & +0.019\,\w{0}\\
+limited Lanczos-4 & $\mathbf{-0.0089}$\,\w{20} & $\mathbf{-0.0041}$\,\w{20} & $-$0.113\,\w{0} & +0.030\,\w{0} & $-$0.0079\,\w{0} & $\mathbf{-0.0029}$\,\w{19} & $-$0.073\,\w{0} & +0.018\,\w{0}\\
+OGWM (DGAF-VSR) & $\mathbf{-0.0032}$\,\w{19} & $-$0.0010\,\w{16} & $-$0.118\,\w{0} & +0.049\,\w{0} & $-$0.0079\,\w{0} & $\mathbf{-0.0020}$\,\w{19} & $-$0.067\,\w{0} & +0.024\,\w{0}\\
+adaptive BFECC & $\mathbf{-0.0057}$\,\w{20} & $\mathbf{-0.0037}$\,\w{20} & $-$0.064\,\w{0} & +0.016\,\w{0} & $-$0.0044\,\w{0} & $\mathbf{-0.0029}$\,\w{20} & $-$0.033\,\w{0} & +0.009\,\w{0}\\
 \bottomrule\end{tabular}}
-\caption{Independent evaluation (post hoc, validation-B hard scenes): mean difference to bilinear at equal warp error measured with RAFT flow on the ground truth ($a\in\{0.2,\dots,0.9\}$ frontiers); in brackets the number of scenes (of 20) where the transport is better. $E_{\rm temporal}$ compares motion-compensated residuals with those of the ground truth.}\label{tab:indep}
+\caption{Keeping more texture buys perceptual scores and costs truth, also under a flow the filter never sees. Post-hoc evaluation on
+20 main-validation scenes (hard): mean difference to bilinear at equal warp error measured with RAFT flow on the ground truth
+($a\in\{0.2,\dots,0.9\}$ frontiers). Grey: number of scenes (of 20) where the transport is better than bilinear; bold: better in at
+least 18. PSNR in dB; $\Et$ in grey levels (0--255); $\corrHF$: correlation with the ground-truth high band.}\label{tab:indep}
 \end{table*}

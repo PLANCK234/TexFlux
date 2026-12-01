@@ -135,7 +135,7 @@ export function mount(root) {
       <tr><td class="l">error to the truth E|s − g|² (Eq. 19)</td><td>${fmt(eG, 4)}</td><td>${fmt(errTh, 4)}</td><td>—</td></tr>
       <tr><td class="l">same without propagation, |b|² + σ²</td><td>—</td><td>${fmt(err0, 4)}</td><td>—</td></tr>
       </tbody><caption>Simulation: ${T - w0} frames after a ${w0}-frame transient, so sample values scatter around the closed forms. With h &lt; 1 the
-      random texture is transported with the same amplitude, x = a·h in Eq. (16). Propagation ${errTh < err0 ? 'lowers' : 'raises'} the error to the truth here
+      random texture is transported with the same amplitude, x = a·h in Eq. (13). Propagation ${errTh < err0 ? 'lowers' : 'raises'} the error to the truth here
       (${fmt(errTh, 3)} vs ${fmt(err0, 3)}).</caption></table></div>`;
   }
   run();

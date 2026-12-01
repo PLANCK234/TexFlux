@@ -37,7 +37,7 @@ function lanczos4(d) {
   return { ks, w: w.map((v) => v / s) }; // OpenCV normalises the Lanczos-4 weights to sum 1
 }
 
-/** Minimal correction w + α + βk restoring M0 = 1 and M1 = d (Proposition 1, item 3; moments.py moment_correct). */
+/** Minimal correction w + c0 + c1·k restoring M0 = 1 and M1 = d (Proposition 1, item 3; moments.py moment_correct). */
 export function momentCorrect({ ks, w }, d) {
   const S0 = ks.length, S1 = ks.reduce((p, k) => p + k, 0), S2 = ks.reduce((p, k) => p + k * k, 0);
   const r0 = 1 - w.reduce((p, q) => p + q, 0), r1 = d - ks.reduce((p, k, i) => p + k * w[i], 0);
@@ -80,7 +80,7 @@ export function response(kernel, d, omega) {
   return { re: re * c - im * s, im: re * s + im * c };
 }
 
-/** BFECC response under uniform translation (Proposition 3): B̂ = Ĥ (3 − |Ĥ|²)/2 (symmetric kernel). */
+/** BFECC response under uniform translation (Proposition B.1): B̂ = Ĥ (3 − |Ĥ|²)/2 (symmetric kernel). */
 export function bfeccResponse(H) {
   const f = (3 - (H.re * H.re + H.im * H.im)) / 2;
   return { re: H.re * f, im: H.im * f };
@@ -263,7 +263,7 @@ export function gaussian(rand) {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand());
 }
 
-// ------------------------------------------------------------------ temporal statistics (Proposition 5, Eq. 21)
+// ------------------------------------------------------------------ temporal statistics (Proposition 3, Eq. 18)
 /** Autocovariance C(d)/C(0) of a stationary AR(2) n_t = φ1 n_{t−1} + φ2 n_{t−2} + ε_t (Yule–Walker). AR(1): φ2 = 0. */
 export function ar2Acf(phi1, phi2, L) {
   const r = new Float64Array(L + 1);
@@ -273,19 +273,19 @@ export function ar2Acf(phi1, phi2, L) {
 }
 export const ar2Stationary = (phi1, phi2) => Math.abs(phi2) < 1 && phi1 + phi2 < 1 && phi2 - phi1 < 1;
 
-/** Eq. (16) for real x = aĤ (real transport amplitude h): E|ν|²/C(0) = (1−a)²/(1−x²) [1 + 2 Σ_{d≥1} r(d) x^d]. */
+/** Eq. (13) for real x = aĤ (real transport amplitude h): E|ν|²/C(0) = (1−a)²/(1−x²) [1 + 2 Σ_{d≥1} r(d) x^d]. */
 export function keptIncoherent(a, h, acf) {
   const x = a * h;
   let s = 1, p = 1;
   for (let d = 1; d < acf.length; d++) { p *= x; s += 2 * acf[d] * p; }
   return ((1 - a) ** 2 / (1 - x * x)) * s;
 }
-/** Eq. (17): AR(1), exact transport. */
+/** Eq. (14): AR(1), exact transport. */
 export const ar1Kept = (a, rho) => ((1 - a) / (1 + a)) * ((1 + a * rho) / (1 - a * rho));
-/** Eq. (18): flicker ratio, AR(1), exact transport. */
+/** Eq. (15): flicker ratio, AR(1), exact transport. */
 export const ar1Flicker = (a, rho) => (1 - a) ** 2 / ((1 + a) * (1 - a * rho));
 
-/** Eq. (21) with real x: E_temp/C(0) = 2V − 2(xV + (1−a)² Σ_{j≥0} x^j r(j+1)), V normalised. */
+/** Eq. (18) with real x: E_temp/C(0) = 2V − 2(xV + (1−a)² Σ_{j≥0} x^j r(j+1)), V normalised. */
 export function tempError(a, h, acf) {
   const x = a * h, V = keptIncoherent(a, h, acf);
   let s = 0, p = 1;
@@ -293,7 +293,7 @@ export function tempError(a, h, acf) {
   return 2 * V - 2 * (x * V + (1 - a) ** 2 * s);
 }
 
-// ------------------------------------------------------------------ Proposition 6 (local benefit criterion)
+// ------------------------------------------------------------------ Proposition 4 (local benefit criterion; the paper writes beta = gamma - 1)
 /** benefitF of formal/TexFlux/Benefit.lean: ground-truth error at weight a minus the error without propagation.
  *  Coherent part uses R = (1−a)/(1−ah); the random part uses the exact-transport AR(1) law (Eq. 17), as in the Lean model. */
 export function benefitF(h, beta, G, P, s2, rho, a) {
@@ -301,7 +301,7 @@ export function benefitF(h, beta, G, P, s2, rho, a) {
   return ((R - 1 + R * beta) * G) ** 2 + (R * P) ** 2 + s2 * ar1Kept(a, rho) - (beta * beta * G * G + P * P + s2);
 }
 export const groundTruthError = (h, beta, G, P, s2, rho, a) => benefitF(h, beta, G, P, s2, rho, a) + beta * beta * G * G + P * P + s2;
-/** Λ of Eq. (23). benefitF'(0) = −2Λ (theorem benefitF_deriv). */
+/** Λ of Eq. (20). benefitF'(0) = −2Λ (theorem benefitF_deriv). */
 export const Lambda = (h, beta, G, P, s2, rho) => (1 - h) * (beta * (1 + beta) * G * G + P * P) + (1 - rho) * s2;
 
 /** argmin over a ∈ [0, amax] of the closed form, by dense 1-D search (the paper: "one-dimensional search"). */
@@ -314,7 +314,7 @@ export function optimalWeight(h, beta, G, P, s2, rho, amax = 0.99, n = 991) {
   return { a: best, error: bestE };
 }
 
-// ------------------------------------------------------------------ OGWM effective weights (Proposition 4)
+// ------------------------------------------------------------------ OGWM effective weights (Proposition B.2)
 export const lamC = (r) => Math.min(1, Math.max(0, 4 * r - 1.5));
 export const lamT = (r) => Math.min(1, 4 * r);
 

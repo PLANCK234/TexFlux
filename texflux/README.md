@@ -4,23 +4,23 @@ Flow-guided recursive filtering removes the flicker of generative video super-re
 directory holds everything behind the paper: the transports, the experiments, every result as JSON, the figures and the LaTeX source.
 The proofs live in [`../formal/`](../formal/).
 
-**Paper:** [`paper/main.pdf`](paper/main.pdf) — *TexFlux: Understanding the Benefits and Limits of Temporal Propagation in Generative
-Video Super-Resolution* (ICCV format).
+**Paper:** [`paper/main.pdf`](paper/main.pdf) — *Stably Wrong: Temporal Filtering Stabilises Hallucination in Generative Video
+Super-Resolution* (ICCV format). The paper names experiments by their question; the IDs below are the code's (paper App. A maps them).
 
 ## Experiments and where their results are
 
 | ID | Question | Status | Script | Result |
 |---|---|---|---|---|
 | E1–E5 | Mechanism on controlled sequences: dissipation, incoherent averaging, energy correction, flow error | exploratory | `experiments/synthetic/synth.py` | `results/synthetic/` |
-| E6 | Does a real generator's steady state follow the closed forms? | pre-registered | `experiments/longseq/steady_state.py` | `results/longseq/E6*.json` |
-| E6b | Does a correlated (AR(1)) texture model explain the residual? | pre-registered, **pass** | `experiments/longseq/ar1_check.py` | `results/longseq/E6b_*.json` |
-| E7 / E7b | Order of accuracy of each transport; kernel moment defects | confirmatory check | `experiments/theory_checks/convergence_order.py`, `moments.py` | `results/theory/` |
-| E8 | Local benefit criterion and the headroom of ideal control | post hoc | `experiments/longseq/benefit_check.py` | `results/longseq/E8_benefit.json` |
-| E9 | Out-of-sample prediction of kept energy and temporal error | post hoc | `experiments/longseq/oos_check.py` | `results/longseq/E9_oos.json` |
-| Val. 5 | Transports on real generative VSR, 30 scenes, 2 generators | pre-registered, **pass** | `experiments/benchmark/run_val5.sh` | `results/val5/` |
-| Val. 6 | Scaling: 60 unseen scenes, 3 degradations, 3 generators, texture truthfulness | pre-registered, **pass** | `experiments/benchmark/run_val6.sh` | `results/val6/` |
+| E6 (steady-state test) | Does a real generator's steady state follow the closed forms? | pre-registered | `experiments/longseq/steady_state.py` | `results/longseq/E6*.json` |
+| E6b (correlated averaging) | Does a correlated (AR(1)) texture model explain the residual? | pre-registered, **pass** | `experiments/longseq/ar1_check.py` | `results/longseq/E6b_*.json` |
+| E7 / E7b (transport convergence) | Order of accuracy of each transport; kernel moment defects | confirmatory check | `experiments/theory_checks/convergence_order.py`, `moments.py` | `results/theory/` |
+| E8 (benefit test) | Local benefit criterion and the headroom of ideal control | post hoc | `experiments/longseq/benefit_check.py` | `results/longseq/E8_benefit.json` |
+| E9 (out-of-sample prediction) | Out-of-sample prediction of kept energy and temporal error | post hoc | `experiments/longseq/oos_check.py` | `results/longseq/E9_oos.json` |
+| Val. 5 (pilot validation) | Transports on real generative VSR, 30 scenes, 2 generators | pre-registered, **pass** | `experiments/benchmark/run_val5.sh` | `results/val5/` |
+| Val. 6 (main validation) | Scaling: 60 unseen scenes, 3 degradations, 3 generators, texture truthfulness | pre-registered, **pass** | `experiments/benchmark/run_val6.sh` | `results/val6/` |
 | Indep. | RAFT-flow warp error, DISTS, ground-truth temporal error, more transports; why a sharper transport raises the temporal error against the truth | post hoc | `experiments/compare/indep_eval.py`, `etemp_analyse.py` | `results/indep/` |
-| β, π | Stable hallucination on real video: per-band component of the error along the truth, persistence along ground-truth flow (420 clips, CPU) | post hoc | `experiments/compare/beta_real.py`, `tools/beta_table.py` | `results/indep/beta_real.json` |
+| γ, π (main finding) | Stable hallucination on real video: per-band share γ of the true texture reproduced (the JSON stores β = γ − 1), persistence along ground-truth flow (420 clips, CPU) | post hoc | `experiments/compare/beta_real.py`, `tools/beta_table.py` | `results/indep/beta_real.json` |
 | DGAF | Operator comparison with OGWM; plug-in on DGAF-VSR (REDS4) | post hoc | `experiments/compare/` | `results/compare/` |
 | Stats | Exact sign tests, Holm correction, effect sizes | — | `experiments/stats/hypothesis_stats.py` | `results/stats/` |
 | Cost | Time, memory, FLOPs on one RTX A6000 | — | `experiments/cost/` | `results/cost/` |

@@ -162,7 +162,7 @@ for (const [pkg, file] of [
 // research assets from the repository (copied, never modified)
 const ASSETS = [
   ['texflux/paper/main.pdf', 'paper/texflux.pdf'],
-  ...['fig_budget', 'fig_theory_checks', 'fig_phase', 'fig_frontier', 'fig_qualitative_typical', 'fig_qualitative_best_worst'].flatMap((f) => [[`texflux/figures/${f}.png`, `figures/${f}.png`], [`texflux/figures/${f}.pdf`, `figures/${f}.pdf`]]),
+  ...['fig_teaser', 'fig_budget', 'fig_theory_checks', 'fig_phase', 'fig_frontier', 'fig_qualitative_typical', 'fig_qualitative_best_worst'].flatMap((f) => [[`texflux/figures/${f}.png`, `figures/${f}.png`], [`texflux/figures/${f}.pdf`, `figures/${f}.pdf`]]),
 ];
 const provenance = { generated: BUILD.date, commit: BUILD.commit, paperDirty: BUILD.dirty, assets: [], data: [] };
 for (const [src, dst] of ASSETS) {
@@ -178,7 +178,7 @@ for (const f of readdirSync(join(WEB, 'public', 'data')).filter((x) => x.endsWit
 }
 provenance.media = {
   note: 'Presentation frames produced by website/scripts/make_media.py from cached outputs (no inference): '
-    + 'validation-6 clips 120/192/096 (hard, our pipeline) re-propagated with texflux/eptp at a = 0.8; '
+    + 'main-validation (val6) clips 120/192/096 (hard, our pipeline) re-propagated with texflux/eptp at a = 0.8; '
     + 'Motivating-pipeline panels cropped from texflux/videos/compare_*.mp4.',
   script: 'website/scripts/make_media.py',
 };

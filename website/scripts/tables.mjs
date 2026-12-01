@@ -17,7 +17,7 @@ const CELL = {
 };
 const HYP = {
   H1: 'LPIPS lower (BFECC vs bilinear)', H2: 'PSNR lower <span class="muted">(predicted cost)</span>',
-  H3: 'ρ<sub>4</sub> lower <span class="muted">(predicted cost)</span>', H4: 'LPIPS lower', H5: 'LPIPS lower',
+  H3: 'corr<sub>HF</sub> lower <span class="muted">(predicted cost)</span>', H4: 'LPIPS lower', H5: 'LPIPS lower',
 };
 const UNIT = { H1: '', H2: ' dB', H3: '', H4: '', H5: '' };
 
@@ -35,9 +35,11 @@ export function val6Table() {
   <thead><tr><th class="l" scope="col">Pre-registered hypothesis</th><th class="l" scope="col">Generator</th><th class="l" scope="col">Degradation</th>
   <th scope="col">Scenes with predicted sign</th><th scope="col">Holm <i>p</i></th><th scope="col">Mean effect [95% CI]</th><th scope="col"><i>d<sub>z</sub></i></th><th scope="col">Verdict</th></tr></thead>
   <tbody>${rows}</tbody>
-  <caption>Validation B (pre-registered; 60 REDS train scenes never used for training). Limited BFECC vs bilinear at equal warp
-  error, exact one-sided sign tests, Holm correction over the 13 cells, threshold ≥ 37/60 scenes per cell. Effects are in the
-  predicted direction; H2 and H3 are predicted <em>costs</em>.
+  <caption>The probe gains LPIPS and loses fidelity in nearly every scene, as predicted. Main validation (pre-registered; 60 REDS
+  train scenes never used for training): limited BFECC vs bilinear at equal warp error. Scenes: number with the predicted sign
+  (threshold ≥ 37/60 per cell); Holm <i>p</i>: exact one-sided sign test, Holm-corrected over the 13 cells; mean: paired difference
+  with bootstrap interval; <i>d<sub>z</sub></i>: mean over the standard deviation of the paired differences. H2 and H3 are predicted
+  <em>costs</em>; corr<sub>HF</sub> is the correlation with the ground-truth high band. Paper Table 4.
   <span class="source">source: texflux/results/stats/hypothesis_stats.json (round6) · verdict: texflux/results/val6/val6_verdict.json</span></caption>
   </table></div>`;
 }
@@ -58,13 +60,15 @@ export function indepTable() {
     ${cell(G[k], 'lpips', 4, 'lower')}${cell(G[k], 'psnr', 3, 'higher')}${cell(G[k], 'e_temporal', 3, 'lower')}</tr>`).join('');
   const th = (t, dir) => `<th scope="col"><button class="sort" type="button">${t} <span class="dir">${dir}</span></button></th>`;
   return `<div class="table-wrap"><table class="data sortable" id="tab-indep">
-  <thead><tr><th class="l" scope="col">Transport vs bilinear</th>${th('ΔLPIPS', '↓')}${th('ΔDISTS', '↓')}${th('ΔPSNR', '↑')}${th('ΔE<sub>temp</sub>', '↓')}${th('Δρ<sub>4</sub>', '↑')}
+  <thead><tr><th class="l" scope="col">Transport vs bilinear</th>${th('ΔLPIPS', '↓')}${th('ΔDISTS', '↓')}${th('ΔPSNR', '↑')}${th('ΔE<sub>temp</sub>', '↓')}${th('Δcorr<sub>HF</sub>', '↑')}
   ${th('ΔLPIPS <span class="muted">R-ESRGAN</span>', '↓')}${th('ΔPSNR <span class="muted">R-ESRGAN</span>', '↑')}${th('ΔE<sub>temp</sub> <span class="muted">R-ESRGAN</span>', '↓')}</tr></thead>
   <tbody>${rows}</tbody>
-  <caption>Independent evaluation (post hoc; 20 validation-B scenes, hard degradation). Mean difference to bilinear at equal warp
-  error measured with RAFT flow on the ground truth; in brackets the number of scenes (of ${R.B.lpips.n}) where the transport is
-  better. First five columns: our pipeline; last three: official Real-ESRGAN. Green = better than bilinear on that metric, red = worse.
-  <span class="source">source: texflux/results/indep/analysis.json (warp_raft frontiers) · paper Table 2</span></caption>
+  <caption>Keeping more texture buys perceptual scores and costs truth, also under a flow the filter never sees (post hoc; 20
+  main-validation scenes, hard degradation). Mean difference to bilinear at equal warp error measured with RAFT flow on the ground
+  truth; in brackets the number of scenes (of ${R.B.lpips.n}) where the transport is better. First five columns: our pipeline; last
+  three: official Real-ESRGAN. Green = better than bilinear on that metric, red = worse. PSNR in dB, E<sub>temp</sub> in grey levels
+  (0–255), corr<sub>HF</sub>: correlation with the ground-truth high band.
+  <span class="source">source: texflux/results/indep/analysis.json (warp_raft frontiers) · paper Table 5</span></caption>
   </table></div>`;
 }
 
@@ -76,27 +80,29 @@ export function betaTable() {
     const n = Math.min(...v['scenes_beta_below_-0.5'].slice(LO));
     const p = v.persistence;
     const pct = (x) => `${Math.round(100 * x)}%`;
-    return `<tr><td class="l">${gen}</td><td class="l">${lvl}</td><td>${f(v.beta_median[LO], 2)}</td><td>${f(v.beta_median[HI], 2)}</td>
+    return `<tr><td class="l">${gen}</td><td class="l">${lvl}</td><td>${f(1 + v.beta_median[LO], 2)}</td><td>${f(1 + v.beta_median[HI], 2)}</td>
       <td>${n}/${v.n_scenes}</td><td>${pct(v.kappa_median[LO])}</td><td>${pct(p.erased_mid.pi_median)}</td><td>${pct(p.erased_high.pi_median)}</td></tr>`;
   }).join('');
   return `<div class="table-wrap"><table class="data" id="tab-beta">
-  <thead><tr><th class="l" scope="col">Generator</th><th class="l" scope="col">Degradation</th><th scope="col">β at 0.15–0.2</th><th scope="col">β at 0.45–0.5</th>
-  <th scope="col">Scenes with β &lt; −0.5 in every band ≥ 0.15</th><th scope="col">Energy vs truth (κ)</th><th scope="col">Persistence π, 0.125–0.25</th><th scope="col">Persistence π, 0.25–0.5</th></tr></thead>
+  <thead><tr><th class="l" scope="col">Generator</th><th class="l" scope="col">Degradation</th><th scope="col">γ at 0.15–0.2</th><th scope="col">γ at 0.45–0.5</th>
+  <th scope="col">Scenes with γ &lt; 0.5 in every band ≥ 0.15</th><th scope="col">Energy vs truth (κ)</th><th scope="col">Persistence π, 0.125–0.25</th><th scope="col">Persistence π, 0.25–0.5</th></tr></thead>
   <tbody>${rows}</tbody>
-  <caption>Stable hallucination on real video (post hoc; the 60 validation-B scenes; output before the post-hoc filter; no new inference).
-  β: component of the error along the truth per radial band (cycles/pixel; the 4× input's Nyquist frequency is 0.125). κ: the output's
-  energy at 0.15–0.2 relative to the truth's. π: frame-to-frame correlation of the part orthogonal to the truth, warped along DIS flow
-  on the ground truth, relative to that of the true texture. Our pipeline already contains a recursive filter (a = 0.5) in its fusion
+  <caption>Generated fine texture is almost unrelated to the truth, and only part of it persists (post hoc; the 60 main-validation
+  scenes; output before the post-hoc filter; no new inference). γ: share of the true texture the output reproduces per radial band
+  (cycles/pixel; the 4× input's Nyquist frequency is 0.125; the result file stores β = γ − 1). κ: the output's energy at 0.15–0.2
+  relative to the truth's. π: frame-to-frame correlation of the part unrelated to the truth, warped along DIS flow on the ground truth,
+  relative to that of the true texture. Our pipeline already contains a recursive filter (a = 0.5) in its fusion
   step, so its rows show texture after one filter; it differs from the other two in generator and input.
-  <span class="source">source: texflux/results/indep/beta_real.json · texflux/experiments/compare/beta_real.py · paper Table 4</span></caption>
+  <span class="source">source: texflux/results/indep/beta_real.json · texflux/experiments/compare/beta_real.py · paper Table 2</span></caption>
   </table></div>`;
 }
 
-const ITEMS = ['Lemma 1', 'Proposition 1', 'Proposition 2', 'Proposition 3', 'Proposition 4', 'Proposition 5', 'Eqs. (19)–(21)',
-  'Proposition 6', 'Theorem 1', 'Theorem 2', 'Table 4 (β estimator)', 'Discussion (stability)'];
+const ITEMS = ['Lemma 1', 'Proposition 1', 'Proposition 2', 'Proposition 3', 'Eqs. (16)–(18)', 'Proposition 4', 'Theorem 1',
+  'Eq. (2) (γ estimator)', 'Proposition B.1', 'Proposition B.2', 'Discussion (stability)'];
 const ITEM_NAME = { 'Lemma 1': 'two-tap transports', 'Proposition 1': 'moments and consistency', 'Proposition 2': 'recursive and joint response',
-  'Proposition 3': 'BFECC', 'Proposition 4': 'upsampled-grid warp (OGWM)', 'Proposition 5': 'incoherent averaging, correlated texture',
-  'Eqs. (19)–(21)': 'error to the truth, temporal error', 'Proposition 6': 'local benefit criterion', 'Theorem 1': 'indistinguishable scenes', 'Theorem 2': 'nearly indistinguishable scenes (noisy)', 'Table 4 (β estimator)': 'per-band regression recovers β',
+  'Proposition 3': 'incoherent averaging, correlated texture', 'Eqs. (16)–(18)': 'error to the truth, temporal error',
+  'Proposition 4': 'local benefit criterion', 'Theorem 1': 'indistinguishable scenes (noiseless and noisy)',
+  'Eq. (2) (γ estimator)': 'per-band regression recovers γ', 'Proposition B.1': 'BFECC (appendix)', 'Proposition B.2': 'upsampled-grid warp, OGWM (appendix)',
   'Discussion (stability)': 'range bound, norm bound, contraction for a < ½' };
 
 export function leanStats() {

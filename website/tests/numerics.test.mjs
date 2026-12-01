@@ -88,7 +88,7 @@ test('2-D engine: linear transports of a sinusoid follow |Ĥ|^N (no limiter)', (
   for (let i = 0; i < w; i++) close(ex[i], Math.cos((2 * Math.PI * (i - 2.5)) / period), 1e-9, 'exact shift');
 });
 
-test('Proposition 5: AR(1) closed forms; 2.85× the i.i.d. value at a = 0.8, ρ = 0.6', () => {
+test('Proposition 3: AR(1) closed forms; 2.85× the i.i.d. value at a = 0.8, ρ = 0.6', () => {
   const acf = N.ar2Acf(0.6, 0, 400);
   close(N.keptIncoherent(0.8, 1, acf), N.ar1Kept(0.8, 0.6), 1e-10, 'series vs closed form');
   close(N.ar1Kept(0.8, 0.6) / N.ar1Kept(0.8, 0), 2.85, 2e-3, 'paper 2.85');
@@ -96,7 +96,7 @@ test('Proposition 5: AR(1) closed forms; 2.85× the i.i.d. value at a = 0.8, ρ 
   close(N.tempError(0.6, 1, N.ar2Acf(0.4, 0, 400)), 2 * (1 - 0.4) * N.ar1Flicker(0.6, 0.4), 1e-9, 'E_temp');
 });
 
-test('Proposition 6: benefitF matches the Lean model; derivative −2Λ; the a = 2/3 counterexample', () => {
+test('Proposition 4: benefitF matches the Lean model; derivative −2Λ; the a = 2/3 counterexample', () => {
   const r = N.mulberry32(7);
   for (let i = 0; i < 50; i++) {
     const p = [r(), r() * 3 - 1.5, 0.5 + r(), r(), r(), r() * 1.8 - 0.9];

@@ -1,11 +1,11 @@
-// Propagation-benefit phase diagram (Proposition 6). Exact closed form of formal/TexFlux/Benefit.lean (benefitF), G = 1.
+// Propagation-benefit phase diagram (Proposition 4). Exact closed form of formal/TexFlux/Benefit.lean (benefitF), G = 1.
 // Heatmap: relative change of the error to the truth at the chosen weight a, over two selectable parameters; dotted
 // contour: Λ = 0 (local criterion). Linked 1-D curve E(a)/E(0) with tangent at 0 (slope −2Λ) and the optimum.
 import * as N from './numerics.js';
 import { chart, legend, slider, loadJSON, fmt, cssColor, hexToRgb, el } from './plot.js';
 
 const PARAMS = {
-  beta: { label: 'β (bias along g)', min: -1.5, max: 1.5, step: 0.01, sym: 'β' },
+  gamma: { label: 'γ (share of g reproduced)', min: -0.5, max: 2.5, step: 0.01, sym: 'γ' },
   P: { label: '|b⊥| (orthogonal bias)', min: 0, max: 1.5, step: 0.01, sym: '|b⊥|' },
   s2: { label: 'σ² (random texture)', min: 0, max: 1.5, step: 0.01, sym: 'σ²' },
   rho: { label: 'ρ (lag-one correlation)', min: -0.9, max: 0.99, step: 0.01, sym: 'ρ' },
@@ -13,10 +13,10 @@ const PARAMS = {
   a: { label: 'a (propagation weight)', min: 0, max: 0.99, step: 0.01, sym: 'a' },
 };
 const PRESETS = {
-  counter: { label: 'Counterexample (a = 2/3)', v: { beta: 1, P: 0, s2: 0, rho: 0, h: 0.5, a: 0.667 } },
-  harm: { label: 'Small weights hurt', v: { beta: -0.5, P: 0, s2: 0.02, rho: 0.9, h: 0.5, a: 0.3 } },
-  hall: { label: 'Hallucination-dominated', v: { beta: -0.9, P: 0.5, s2: 0.3, rho: 0.6, h: 0.6, a: 0.8 } },
-  exact: { label: 'Exact transport', v: { beta: 0.3, P: 0.3, s2: 0.3, rho: 0.5, h: 1, a: 0.8 } },
+  counter: { label: 'Counterexample (a = 2/3)', v: { gamma: 2, P: 0, s2: 0, rho: 0, h: 0.5, a: 0.667 } },
+  harm: { label: 'Small weights hurt', v: { gamma: 0.5, P: 0, s2: 0.02, rho: 0.9, h: 0.5, a: 0.3 } },
+  hall: { label: 'Hallucination-dominated', v: { gamma: 0.1, P: 0.5, s2: 0.3, rho: 0.6, h: 0.6, a: 0.8 } },
+  exact: { label: 'Exact transport', v: { gamma: 1.3, P: 0.3, s2: 0.3, rho: 0.5, h: 1, a: 0.8 } },
 };
 const RES = 120;
 
@@ -24,8 +24,8 @@ export async function mount(root) {
   const controls = root.querySelector('.controls'), main = root.querySelector('.lab-main');
   main.innerHTML = '';
   const e8 = await loadJSON(root.dataset.e8).catch(() => null);
-  const V = { beta: -0.9, P: 0.5, s2: 0.3, rho: 0.6, h: 0.6, a: 0.8 };
-  let ax = 'beta', ay = 'h', bandInfo = null;
+  const V = { gamma: 0.1, P: 0.5, s2: 0.3, rho: 0.6, h: 0.6, a: 0.8 };
+  let ax = 'gamma', ay = 'h', bandInfo = null;
   const sliders = {};
   const gt = (t) => { const d = document.createElement('p'); d.className = 'group-title'; d.textContent = t; controls.appendChild(d); };
   gt('Map axes');
@@ -50,7 +50,7 @@ export async function mount(root) {
   pr.addEventListener('click', (e) => { const k = e.target.closest('[data-p]')?.dataset.p; if (!k) return; setAll(PRESETS[k].v); bandInfo = null; if (k === 'counter') { ax = 'a'; ay = 'h'; syncAxes(); } draw(); });
   const syncAxes = () => { axes.querySelector('#ph-x').value = ax; axes.querySelector('#ph-y').value = ay; };
   if (e8) {
-    gt('Measured E8 bands');
+    gt('Measured bands (benefit test)');
     const bs = document.createElement('div'); bs.className = 'ctl';
     bs.innerHTML = `<label for="ph-band">Load band summary</label><select id="ph-band"><option value="">—</option>${['v1', 'v2'].flatMap((v) => Object.keys(e8.v[v].band).map((b) => `<option value="${v}:${b}">${v}, band ${b} (${e8.band_edges[+b].toFixed(2)}–${e8.band_edges[+b + 1].toFixed(2)} cyc/px)</option>`)).join('')}</select>
       <span class="hint">energy-weighted band averages from texflux/results/longseq/E8_benefit.json</span>`;
@@ -58,7 +58,7 @@ export async function mount(root) {
     bs.querySelector('select').addEventListener('change', (e) => {
       if (!e.target.value) return;
       const [v, b] = e.target.value.split(':'), d = e8.v[v].band[b];
-      setAll({ beta: d.beta_eff, P: Math.sqrt(Math.max(0, d.b_sq_over_g - d.beta_eff ** 2)), s2: d.noise_to_signal, rho: d.rho1, h: Math.min(1, d.h_mean), a: d.a_star_meas });
+      setAll({ gamma: 1 + d.beta_eff, P: Math.sqrt(Math.max(0, d.b_sq_over_g - d.beta_eff ** 2)), s2: d.noise_to_signal, rho: d.rho1, h: Math.min(1, d.h_mean), a: d.a_star_meas });
       bandInfo = { v, b, ...d }; draw();
     });
   }
@@ -67,8 +67,8 @@ export async function mount(root) {
   const grid = document.createElement('div'); grid.className = 'chart-grid'; grid.style.gridTemplateColumns = 'repeat(auto-fit, minmax(20rem, 1fr))'; main.appendChild(grid);
   const leg = document.createElement('div'); main.appendChild(leg);
 
-  const E = (v, a = v.a) => N.groundTruthError(v.h, v.beta, 1, v.P, v.s2, v.rho, a);
-  const L = (v) => N.Lambda(v.h, v.beta, 1, v.P, v.s2, v.rho);
+  const E = (v, a = v.a) => N.groundTruthError(v.h, v.gamma - 1, 1, v.P, v.s2, v.rho, a);  // numerics use beta = gamma - 1
+  const L = (v) => N.Lambda(v.h, v.gamma - 1, 1, v.P, v.s2, v.rho);
 
   function heat() {
     const px = PARAMS[ax], py = PARAMS[ay];
@@ -125,7 +125,7 @@ export async function mount(root) {
     const b = document.createElement('div'); grid.appendChild(b);
     const e0 = E(V, 0), as = Array.from({ length: 199 }, (_, i) => (0.99 * i) / 198);
     const rel = (a) => (e0 > 1e-12 ? E(V, a) / e0 : NaN);
-    const opt = N.optimalWeight(V.h, V.beta, 1, V.P, V.s2, V.rho);
+    const opt = N.optimalWeight(V.h, V.gamma - 1, 1, V.P, V.s2, V.rho);
     const ys = as.map(rel).filter(Number.isFinite), ymax = Math.min(4, Math.max(1.3, ...ys) * 1.05);
     b.innerHTML = '<p class="chart-title">Error to the truth vs propagation weight</p><p class="chart-sub">E(a)/E(0) from the closed form; dashed: tangent at a = 0 (slope −2Λ/E(0))</p>';
     const c = chart(b, { width: 440, height: 380, x: { domain: [0, 1], label: 'propagation weight a' }, y: { domain: [0, ymax], label: 'E(a) / E(0)' }, margin: { left: 56, top: 10, right: 14 } });
@@ -141,7 +141,7 @@ export async function mount(root) {
   }
   function draw() {
     grid.innerHTML = '';
-    const lam = L(V), e0 = E(V, 0), ea = E(V), opt = N.optimalWeight(V.h, V.beta, 1, V.P, V.s2, V.rho, bandInfo ? 0.95 : 0.99, bandInfo ? 96 : 991);
+    const lam = L(V), e0 = E(V, 0), ea = E(V), opt = N.optimalWeight(V.h, V.gamma - 1, 1, V.P, V.s2, V.rho, bandInfo ? 0.95 : 0.99, bandInfo ? 96 : 991);
     const verdict = Math.abs(lam) < 1e-9 ? 'undecided (Λ = 0)' : lam > 0 ? 'yes: small weights lower the error' : 'no: small weights raise the error';
     const glob = ea < e0 - 1e-12 ? 'lower' : ea > e0 + 1e-12 ? 'higher' : 'equal';
     read.innerHTML = `<div class="readouts">
@@ -150,11 +150,11 @@ export async function mount(root) {
       <div class="readout-cell"><div class="k">E(0), no propagation</div><div class="v">${fmt(e0, 4)}</div></div>
       <div class="readout-cell"><div class="k">E(a) at a = ${V.a.toFixed(2)}</div><div class="v">${fmt(ea, 4)}<small>${glob} than E(0)</small></div></div>
       <div class="readout-cell"><div class="k">${bandInfo ? "model optimum a* (a ≤ 0.95)" : "optimal weight a* (1-D search)"}</div><div class="v">${opt.a.toFixed(3)}<small>E = ${fmt(opt.error, 4)}</small></div></div>
-      ${bandInfo ? `<div class="readout-cell"><div class="k">E8 ${bandInfo.v} band ${bandInfo.b}: measured a*</div><div class="v">${bandInfo.a_star_meas.toFixed(2)}<small>observation-only rule ${bandInfo.a_star_plugin.toFixed(2)}</small></div></div>` : ''}
+      ${bandInfo ? `<div class="readout-cell"><div class="k">Benefit test ${bandInfo.v} band ${bandInfo.b}: measured a*</div><div class="v">${bandInfo.a_star_meas.toFixed(2)}<small>observation-only rule ${bandInfo.a_star_plugin.toFixed(2)}</small></div></div>` : ''}
       </div>`;
     heat(); curve();
     leg.innerHTML = bandInfo
-      ? `<p class="small muted">Band summaries are energy-weighted averages over a band, so the single-frequency model is an approximation. Searched over the same weights as E8 (a ≤ 0.95), its optimum is within 0.05 of the measured one for bands 2–9 (over a ≤ 0.99 the gap reaches 0.09); the two lowest bands sit near Λ = 0, where the error curve is flat and the summary model is ill-conditioned. Dashed vertical line: the weight chosen from the observations alone (assuming b = 0).</p>`
+      ? `<p class="small muted">Band summaries are energy-weighted averages over a band, so the single-frequency model is an approximation. Searched over the same weights as the benefit test (a ≤ 0.95), its optimum is within 0.05 of the measured one for bands 2–9 (over a ≤ 0.99 the gap reaches 0.09); the two lowest bands sit near Λ = 0, where the error curve is flat and the summary model is ill-conditioned. Dashed vertical line: the weight chosen from the observations alone (assuming b = 0).</p>`
       : '<p class="small muted">Click the map to move the current point. The curve is the exact closed form, so the optimum may lie far from where the local criterion is evaluated.</p>';
   }
   window.addEventListener('themechange', draw);

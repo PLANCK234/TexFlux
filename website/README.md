@@ -1,6 +1,6 @@
 # TexFlux website
 
-Static research website for *TexFlux: Understanding the Benefits and Limits of Temporal Propagation in Generative Video
+Static research website for TexFlux, *Stably Wrong: Temporal Filtering Stabilises Hallucination in Generative Video
 Super-Resolution*: paper overview, interactive lab, experiment explorer and Lean 4 proof explorer. No framework, no runtime
 dependencies, no external requests; works under any base path (GitHub Pages project sites included).
 

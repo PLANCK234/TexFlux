@@ -54,7 +54,7 @@ export function mount(root) {
       <div class="readout-cell"><div class="k">worst case vs bound ‖u‖²/4</div><div class="v">${fmt(Math.max(eA, eB), 3)} ≥ ${fmt(uu / 4, 3)}</div></div></div>
       <p class="small ${sol.nullDim ? '' : 'muted'}">${sol.nullDim
         ? 'The joint null space is non-empty: the two scenes are <strong>exactly</strong> indistinguishable, and no estimate beats the bound. The best any rule can do is λ = ½.'
-        : `The joint null space is empty for these frames: the closest pair of scenes differs in the observations by √λ_min·‖u‖ = ${fmt(dObs, 3)}, i.e. ${fmt(dObs / Math.sqrt(LA.reduce((p, v) => p + v * v, 0)) * 100, 2)}% of the observation norm. Theorem 1 no longer applies exactly; Theorem 2 still does, and the scenes remain practically ambiguous while this difference is small against the noise.`}</p>`;
+        : `The joint null space is empty for these frames: the closest pair of scenes differs in the observations by √λ_min·‖u‖ = ${fmt(dObs, 3)}, i.e. ${fmt(dObs / Math.sqrt(LA.reduce((p, v) => p + v * v, 0)) * 100, 2)}% of the observation norm. the noiseless case of Theorem 1 no longer applies; its noisy form still does, and the scenes remain practically ambiguous while this difference is small against the noise.`}</p>`;
     grid.innerHTML = '';
     const xs = Array.from({ length: n }, (_, i) => i);
     // 1) the two scenes

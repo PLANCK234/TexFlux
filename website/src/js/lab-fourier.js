@@ -85,7 +85,7 @@ export function mount(root) {
     }).join('');
     table.innerHTML = `<div class="table-wrap"><table class="data"><thead><tr><th class="l" scope="col">At ω = ${(P.omega / Math.PI).toFixed(3)}π, δ = ${P.d.toFixed(2)}</th>
       <th scope="col">q</th><th scope="col">φ (rad)</th><th scope="col">q<sup>N</sup></th><th scope="col">|R|</th><th scope="col">M₁ − δ (px)</th><th scope="col">Σ|w<sub>k</sub>|</th></tr></thead>
-      <tbody>${rows}</tbody><caption>BFECC row: linear scheme without limiter, B̂ = Ĥ(3 − |Ĥ|²)/2 (Proposition 3); its moments are not those of a single kernel.
+      <tbody>${rows}</tbody><caption>BFECC row: linear scheme without limiter, B̂ = Ĥ(3 − |Ĥ|²)/2 (Proposition B.1); its moments are not those of a single kernel.
       OpenCV's cubic at δ = 0.5 and period 8 (ω = π/4) has q &gt; 1 (Proposition 1, item 4).</caption></table></div>`;
   }
   draw();

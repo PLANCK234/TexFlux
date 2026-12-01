@@ -1,4 +1,4 @@
-// Comparison studio: validation-B clips 120 (typical), 192 (best), 096 (worst), hard degradation, our pipeline, a = 0.8.
+// Comparison studio: main-validation clips 120 (typical), 192 (best), 096 (worst), hard degradation, our pipeline, a = 0.8.
 import { mountPlayer } from './player.js';
 import { loadJSON, fmt } from './plot.js';
 
@@ -18,7 +18,7 @@ export async function mount(root) {
     const c = clips.find((x) => x.id === id), m = metrics.clips[id];
     const row = (k, l) => (m[k] ? `<tr><td class="l">${l}</td><td>${fmt(m[k].psnr, 2)}</td><td>${fmt(m[k].lpips, 4)}</td><td>${fmt(m[k].warp, 2)}</td></tr>` : `<tr><td class="l">${l}</td><td colspan="3" class="muted">not evaluated for this clip</td></tr>`);
     return `<dl class="clip-meta">
-      <div><dt>Scene</dt><dd>REDS train ${id} (validation B, never used for training)</dd></div>
+      <div><dt>Scene</dt><dd>REDS train ${id} (main validation, never used for training)</dd></div>
       <div><dt>Why shown</dt><dd>${c.kind}: ${WHY[c.kind]}</dd></div>
       <div><dt>Degradation · generator</dt><dd>hard (synthetic) · our pipeline</dd></div>
       <div><dt>Propagation</dt><dd>Eq. (1), a = 0.8, DIS flow + occlusion check</dd></div></dl>

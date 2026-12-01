@@ -128,7 +128,7 @@
    "id": "e7-bilinear",
    "site": "order 0.98",
    "page": "index.html",
-   "paper": "order 0.98",
+   "paper": "0.98, limited BFECC at 2.01",
    "data": {
     "file": "texflux/results/theory/convergence_order.json",
     "path": "orders.bilinear.3"
@@ -213,7 +213,7 @@
   },
   {
    "id": "e8-none",
-   "site": "24.24 dB without propagation",
+   "site": "24.24 dB without filtering",
    "page": "index.html",
    "paper": "24.24\\,dB without",
    "data": {
@@ -292,9 +292,9 @@
   },
   {
    "id": "indep-etemp",
-   "site": "7.13 without propagation, 6.02 at",
+   "site": "7.13 grey levels without filtering, 6.02 at",
    "page": "index.html",
-   "paper": "7.13 without",
+   "paper": "7.13 grey levels",
    "data": {
     "file": "texflux/results/indep/analysis.json",
     "path": "rdgcvt_hard.means_at_a.in.e_temporal"
@@ -358,14 +358,14 @@
   },
   {
    "id": "lean-count",
-   "site": "95 theorems",
+   "site": "103 theorems",
    "page": "index.html",
-   "paper": "95 theorems",
+   "paper": "103 theorems",
    "data": {
     "file": "website/public/data/lean.json",
     "path": "counts.theorems"
    },
-   "value": 95,
+   "value": 103,
    "digits": 0,
    "kind": "formal"
   },
@@ -394,7 +394,7 @@
    "id": "etemp-mech-rdg",
    "site": "r = 0.63 for our pipeline",
    "page": "index.html",
-   "paper": "($r=0.63$ for our pipeline",
+   "paper": "($r=0.63$ for our",
    "data": {
     "file": "texflux/results/indep/etemp_mechanism.json",
     "path": "rdgcvt_hard.pearson_dE_vs_minus_drho"

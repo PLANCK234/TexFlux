@@ -194,4 +194,49 @@ theorem beta_estimator {ι : Type*} (s : Finset ι) (β : ℝ) (g bp x : ι → 
   field_simp
   ring
 
+/-! ### The same statements in terms of γ = 1 + β, the share of the true texture that the coherent output reproduces
+(coherent output g + b = γ g + b⊥). The paper states Prop. 4 and Table 2 in γ. -/
+
+theorem gamma_estimator {ι : Type*} (s : Finset ι) (γ : ℝ) (g bp x : ι → ℂ)
+    (hx : ∀ i, x i = (γ : ℂ) * g i + bp i)
+    (horth : ∑ i ∈ s, (starRingEnd ℂ (g i) * bp i).re = 0)
+    (hg : ∑ i ∈ s, Complex.normSq (g i) ≠ 0) :
+    (∑ i ∈ s, (starRingEnd ℂ (g i) * x i).re) / (∑ i ∈ s, Complex.normSq (g i)) = γ := by
+  have h := beta_estimator s (γ - 1) g bp x (fun i => by rw [hx i]; push_cast; ring) horth hg
+  linarith
+
+theorem bracket_gamma (γ : ℝ) (g bp : ℂ) (horth : (starRingEnd ℂ g * bp).re = 0) :
+    (starRingEnd ℂ (((γ - 1 : ℝ) : ℂ) * g + bp) * (g + (((γ - 1 : ℝ) : ℂ) * g + bp))).re
+      = γ * (γ - 1) * Complex.normSq g + Complex.normSq bp := by
+  rw [bracket_eq_re_inner (γ - 1) g bp horth]; ring
+
+lemma gamma_bracket_eq (γ G P : ℝ) :
+    (γ - 1) * (1 + (γ - 1)) * G ^ 2 + P ^ 2 = γ * (γ - 1) * G ^ 2 + P ^ 2 := by ring
+
+theorem small_weight_helps_gamma {h γ G P σ2 ρ : ℝ}
+    (hc : 0 < (1 - h) * (γ * (γ - 1) * G ^ 2 + P ^ 2) + (1 - ρ) * σ2) :
+    ∀ᶠ a in 𝓝[>] (0 : ℝ), benefitF h (γ - 1) G P σ2 ρ a < 0 :=
+  small_weight_helps (by rw [gamma_bracket_eq]; exact hc)
+
+theorem small_weight_hurts_gamma {h γ G P σ2 ρ : ℝ}
+    (hc : (1 - h) * (γ * (γ - 1) * G ^ 2 + P ^ 2) + (1 - ρ) * σ2 < 0) :
+    ∀ᶠ a in 𝓝[>] (0 : ℝ), 0 < benefitF h (γ - 1) G P σ2 ρ a :=
+  small_weight_hurts (by rw [gamma_bracket_eq]; exact hc)
+
+theorem small_weight_helps_att_gamma {h γ G P σ2 ρ : ℝ}
+    (hc : 0 < (1 - h) * (γ * (γ - 1) * G ^ 2 + P ^ 2) + (1 - h * ρ) * σ2) :
+    ∀ᶠ a in 𝓝[>] (0 : ℝ), benefitFh h (γ - 1) G P σ2 ρ a < 0 :=
+  small_weight_helps_att (by rw [gamma_bracket_eq]; exact hc)
+
+theorem small_weight_hurts_att_gamma {h γ G P σ2 ρ : ℝ}
+    (hc : (1 - h) * (γ * (γ - 1) * G ^ 2 + P ^ 2) + (1 - h * ρ) * σ2 < 0) :
+    ∀ᶠ a in 𝓝[>] (0 : ℝ), 0 < benefitFh h (γ - 1) G P σ2 ρ a :=
+  small_weight_hurts_att (by rw [gamma_bracket_eq]; exact hc)
+
+/-- Λ < 0 requires 0 < γ < 1: harm needs a generator that reproduces part, but not all, of the true texture. -/
+theorem harm_requires_partial_texture {h γ G P σ2 ρ : ℝ} (hh : h ≤ 1) (hρ : ρ ≤ 1) (hσ : 0 ≤ σ2)
+    (hΛ : (1 - h) * (γ * (γ - 1) * G ^ 2 + P ^ 2) + (1 - ρ) * σ2 < 0) : 0 < γ ∧ γ < 1 := by
+  have hb := harm_requires_weak_texture (β := γ - 1) (G := G) (P := P) hh hρ hσ (by rw [gamma_bracket_eq]; exact hΛ)
+  constructor <;> linarith [hb.1, hb.2]
+
 end TexFlux

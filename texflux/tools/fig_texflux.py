@@ -15,7 +15,7 @@ import numpy as np  # noqa: E402
 
 PAL = {'L': '#0072B2', 'C': '#E69F00', 'B': '#009E73', 'BC': '#CC79A7', 'OGc': '#56B4E9', 'LZ': '#D55E00', 'LZl': '#F0A07A',
        'MC': '#000000', 'BA': '#7FBF9F', 'in': '#999999'}
-NAME = {'L': 'bilinear', 'C': 'cubic (OpenCV)', 'B': 'BFECC (ours)', 'BC': 'BFECC cubic', 'OGc': 'OGWM (DGAF-VSR)',
+NAME = {'L': 'bilinear', 'C': 'cubic (OpenCV)', 'B': 'limited BFECC', 'BC': 'BFECC cubic', 'OGc': 'OGWM (DGAF-VSR)',
         'LZ': 'Lanczos-4', 'LZl': 'Lanczos-4 + limiter', 'MC': 'MacCormack + limiter', 'BA': 'adaptive BFECC', 'in': 'no propagation'}
 INK, MUTED = '#222222', '#777777'
 plt.rcParams.update({'font.size': 8, 'axes.edgecolor': MUTED, 'axes.labelcolor': INK, 'xtick.color': MUTED, 'ytick.color': MUTED,
@@ -76,7 +76,7 @@ def fig_theory_checks(res, out):
     c = json.loads((res / 'theory' / 'convergence_order.json').read_text())
     N = np.array(c['N'], float)
     for s_, k in (('C', 'cubic'), ('LZ', 'Lanczos-4'), ('L', 'bilinear'), ('MC', 'MacCormack + limiter'), ('B', 'BFECC bilinear + limiter')):
-        axs[2].loglog(N, c['errors'][k], 'o-', ms=3, color=PAL[s_], label=NAME[s_] if s_ != 'B' else 'BFECC + limiter (ours)')
+        axs[2].loglog(N, c['errors'][k], 'o-', ms=3, color=PAL[s_], label=NAME[s_])
     e1, e2 = c['errors']['bilinear'], c['errors']['BFECC bilinear + limiter']
     axs[2].loglog(N, 0.55 * e1[0] * N[0] / N, '--', color=MUTED, lw=0.8)
     axs[2].loglog(N, 0.45 * e2[0] * (N[0] / N) ** 2, '--', color=MUTED, lw=0.8)
@@ -133,7 +133,7 @@ def fig_phase(res, out):
     ax.set_ylabel(r'averaging term $(1-\rho)\sigma^2/|g|^2$')
     ax.text(0.12, 3e-4, 'propagation helps', fontsize=7, color='#1b7837', ha='center')
     ax.text(-0.012, 2.5e-4, 'hurts', fontsize=7, color='#b35806', ha='center')
-    ax.set_title('(a) small-$a$ benefit condition and E8 bands', fontsize=8); ax.grid(False)
+    ax.set_title('(a) small-$a$ benefit condition and measured bands', fontsize=8); ax.grid(False)
     cb = fig.colorbar(sc, ax=ax, fraction=0.05, pad=0.02); cb.set_label('oracle $a^\star$', fontsize=7); cb.ax.tick_params(labelsize=6)
     ax = axs[1]
     ag = np.array(d['a_grid'])

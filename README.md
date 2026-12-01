@@ -2,7 +2,7 @@
 
 # TexFlux
 
-### Understanding the Benefits and Limits of Temporal Propagation in Generative Video Super-Resolution
+### Stably Wrong: Temporal Filtering Stabilises Hallucination in Generative Video Super-Resolution
 
 **Project page: [planck234.github.io/TexFlux](https://planck234.github.io/TexFlux/)** · interactive figures, experiment explorer, Lean proof browser
 
@@ -15,8 +15,13 @@
 
 ## A video can be *stably wrong*.
 
-**Per-frame generative super-resolution invents texture that flickers; a flow-guided recursive filter applied afterwards removes the flicker and much of the texture.<br>
-The texture a generator repeats consistently is largely not the true texture — and a filter that preserves texture well preserves that error well.**
+**Temporal filtering makes generated video stable, and frame-difference metrics reward it.<br>
+What it stabilises is largely hallucination — and where the degradations erase the texture, no filter that sees only the video can tell the difference.**
+
+<img src="texflux/figures/fig_teaser.png" width="55%">
+
+<p><b>Stably wrong</b> (scene 120). The per-frame generator (official Real-ESRGAN) paints rock-like texture onto the people; the
+recursive filter removes the flicker and keeps that texture. Above 0.25 cycles/pixel the generator reproduces 3–5 % of the true texture.</p>
 
 <img src="texflux/figures/fig_budget.png" width="100%">
 
@@ -41,13 +46,15 @@ filter's steady-state response is
 
 $$R(\omega) = \frac{1-a}{1-a\hat H(\omega)} .$$
 
-Three findings follow. The setting is narrow on purpose — per-frame generators with a post-hoc filter — and the contribution is understanding, not a better method.
+The setting is per-frame generators followed by a post-hoc recursive filter — cheap, training-free, and the recursion behind TAA and many video pipelines. Three findings, in order of weight:
 
 | # | Finding | Key number |
 |:-:|---|---|
-| **1** | **Stable hallucination.** Above the input's Nyquist frequency, generated texture has almost no component along the truth on all three generators and 60 real scenes, and only part of it persists from frame to frame; the filter keeps the persistent part, which frame differences cannot see. Dissipation filters it together with true detail, so a *more accurate* transport keeps more of it: better LPIPS, lower PSNR, lower ground-truth correlation, and a higher temporal error against the truth that tracks the lost correlation. | **β < −0.5 in 418 / 420** real clips (E8: −0.66 to −0.98); wrong texture **11–46 %** as persistent as real texture before filtering; predicted costs on **59–60 / 60** unseen scenes; excess temporal error vs. lost correlation **r = 0.63 / 0.78** |
-| **2** | **Generated texture is strongly correlated in time.** Averaging removes far less flicker than an i.i.d. model predicts; an AR(1) law fitted on *earlier* frames predicts the energy kept on *later* frames. | out-of-sample error **3.0%** (AR(1)) vs. **41%** (i.i.d.) |
-| **3** | **Small effects, and a ceiling for control.** The LPIPS gain of a better transport (0.005–0.009) is below the seed spread of a diffusion sampler. The ideal per-frequency weight has headroom, but it lives in the erased band, where a standard two-point argument shows the observations cannot separate truth from bias. | headroom **≈ 0.9 dB**; observation-only rule gains **nothing** |
+| **Main finding** | **Stable hallucination.** Above the input's Nyquist frequency, generated texture reproduces almost none of the true texture (share γ) on all three generators and 60 real scenes, and only part of it persists from frame to frame; the filter keeps the persistent part, which frame differences cannot see. A transport that keeps more texture keeps more of it: better LPIPS, lower PSNR, lower agreement with the true texture, and a higher temporal error against the truth. | **γ < 0.5 in 418 / 420** real clips; wrong texture **11–46 %** as persistent as real texture before filtering; predicted costs on **59–60 / 60** unseen scenes; excess temporal error vs. lost agreement **r = 0.63 / 0.78** |
+| **Two mechanisms** | **Dissipation and correlated averaging.** Re-interpolation blurs coherent texture, true and invented alike; averaging removes the flicker, but generated texture is correlated in time, so it removes far less than an i.i.d. model predicts. An AR(1) law fitted on *earlier* frames predicts the energy kept on *later* frames. | out-of-sample error **3.0%** (AR(1)) vs. **41%** (i.i.d.) |
+| **One limit** | **No controller can separate them.** Filtering helps fidelity most where the texture is invented, but that is the band every frame's degradation erases or attenuates below the noise, and a two-point bound shows the observations cannot separate truth from hallucination there. | ideal per-frequency headroom **≈ 0.9 dB**; observation-only rule gains **nothing** |
+
+The effects of the transport on real video are consistent in sign but small (LPIPS 0.005–0.009); a limited BFECC transport is used only as a probe that keeps more texture, not as a proposed method.
 
 Along the way: OpenCV's cubic and Lanczos-4 warps have **zero order of accuracy** (a first-moment defect of their kernels), and
 limited **BFECC** gives a second-order, range-bounded transport at **2.4 ms** per 720p frame.
@@ -68,7 +75,7 @@ limited **BFECC** gives a second-order, range-bounded transport at **2.4 ms** pe
   maximum principle for **any** flow.
 - DGAF-VSR's OGWM is a two-tap interpolator with weight $\mathrm{clip}(4r-1.5,\,0,\,1)$: it trades dissipation for dispersion.
 - Moment conditions explain why cubic / Lanczos-4 warps do not converge, and a minimal moment correction fixes them.
-- **95 theorems and lemmas in Lean 4 / Mathlib**, standard axioms only, no `sorry`.
+- **103 theorems and lemmas in Lean 4 / Mathlib**, standard axioms only, no `sorry`.
 
 </td>
 <td width="50%" valign="top">
@@ -92,7 +99,7 @@ limited **BFECC** gives a second-order, range-bounded transport at **2.4 ms** pe
 
 ## Results at a glance
 
-**Pre-registered validation 6** — limited BFECC vs. bilinear at equal warp error, 60 scenes never used before (threshold ≥ 37/60):
+**Pre-registered main validation** (`val6` in the code) — limited BFECC vs. bilinear at equal warp error, 60 scenes never used before (threshold ≥ 37/60):
 
 | Hypothesis | Generator, level | Wins | Holm *p* | Mean effect | *d*<sub>z</sub> |
 |---|---|:-:|:-:|:-:|:-:|
@@ -106,13 +113,13 @@ The LPIPS gain is small in absolute terms but extremely consistent — and it co
 
 <p align="center"><img src="texflux/figures/fig_theory_checks.png" width="100%"></p>
 
-**Theory and measurement on 400 frames of official Real-ESRGAN output.** (a) Coherent gain |*R*(ω)|: closed form (lines) and
+**The closed forms hold on 400 frames of official Real-ESRGAN output.** (a) Coherent gain |*R*(ω)|: closed form (lines) and
 measured (markers). (b) Incoherent energy kept, measured against the i.i.d. and AR(1) laws (*a* = 0.8, the hardest case).
 (c) Transport error at fixed CFL number: cubic and Lanczos-4 do not converge.
 
 <p align="center"><img src="texflux/figures/fig_phase.png" width="100%"></p>
 
-**When propagation helps fidelity (E8).** (a) Sign of the local criterion; markers are the frequency bands of the two controlled
+**Filtering helps fidelity most in the high bands, where the texture is hallucinated (benefit test).** (a) Sign of the local criterion; markers are the frequency bands of the two controlled
 sequences, coloured by the measured optimal weight. (b) Luma PSNR to the ground truth for fixed weights, and for per-frequency weights
 chosen with knowledge of *g* and *b* (dashed) or from the observations only (dotted).
 
@@ -148,7 +155,7 @@ TexFlux/
 │   ├── results/          every number in the paper, as JSON
 │   ├── figures/          paper figures (PDF + PNG)
 │   └── paper/            LaTeX source and PDF (ICCV format)
-├── formal/               Lean 4 / Mathlib proofs of every proposition (95 theorems)
+├── formal/               Lean 4 / Mathlib proofs of every proposition (103 theorems)
 ├── generative_vsr/       where the study came from: STAR + temporal LoRA, RDG pipeline, validations 1–4
 ├── vsr_reproduction/     self-written EDVR / TecoGAN reproduction (learning study)
 └── baselines/            self-written bicubic / Lanczos / temporal / EDSR baselines (learning study)
@@ -187,13 +194,15 @@ torchvision RAFT weights for the independent evaluation).
 
 | Experiment | Command |
 |---|---|
-| E1–E5 mechanism (CPU) | `python texflux/experiments/synthetic/synth.py OUT --gt FRAME1.png FRAME2.png` |
-| E6 steady state on a real generator | `python texflux/experiments/longseq/steady_state.py ...` |
-| E6b / E9 correlated texture, out-of-sample | `python texflux/experiments/longseq/ar1_check.py ...`, `oos_check.py ...` |
-| E7 / E7b order of accuracy, kernel moments | `python texflux/experiments/theory_checks/convergence_order.py OUT.json`, `moments.py` |
-| E8 local benefit criterion | `python texflux/experiments/longseq/benefit_check.py ...` |
-| Validation 6 | `extract_val6.py train_sharp.zip VAL6` → `bash run_val6.sh VAL6 RESULTS` → `python texflux/preregistration/val_verdict6.py RESULTS` |
+| Mechanism checks, E1–E5 (CPU) | `python texflux/experiments/synthetic/synth.py OUT --gt FRAME1.png FRAME2.png` |
+| Steady-state test, E6 | `python texflux/experiments/longseq/steady_state.py ...` |
+| Correlated averaging and out-of-sample prediction, E6b / E9 | `python texflux/experiments/longseq/ar1_check.py ...`, `oos_check.py ...` |
+| Transport convergence and kernel moments, E7 / E7b | `python texflux/experiments/theory_checks/convergence_order.py OUT.json`, `moments.py` |
+| Benefit test, E8 | `python texflux/experiments/longseq/benefit_check.py ...` |
+| Main validation, val6 | `extract_val6.py train_sharp.zip VAL6` → `bash run_val6.sh VAL6 RESULTS` → `python texflux/preregistration/val_verdict6.py RESULTS` |
 | Independent evaluation | `python texflux/experiments/compare/indep_eval.py ...` → `indep_analyse.py` |
+| γ and persistence π on real video | `python texflux/experiments/compare/beta_real.py VAL6 OUT.json` (CPU) → `python texflux/tools/beta_table.py OUT.json TABLE.tex` |
+| Teaser figure | `python texflux/tools/make_teaser.py VAL6 FIG_DIR` |
 | Statistics (sign tests, Holm, effect sizes) | `python texflux/experiments/stats/hypothesis_stats.py texflux/results OUT.json` |
 
 Details and arguments: [`texflux/README.md`](texflux/README.md).
@@ -204,7 +213,7 @@ Details and arguments: [`texflux/README.md`](texflux/README.md).
 
 ```bibtex
 @misc{texflux2026,
-  title  = {TexFlux: Understanding the Benefits and Limits of Temporal Propagation in Generative Video Super-Resolution},
+  title  = {Stably Wrong: Temporal Filtering Stabilises Hallucination in Generative Video Super-Resolution},
   author = {Tang, Guofu and Lai, Jiaxing},
   year   = {2026},
   url    = {https://github.com/PLANCK234/TexFlux}

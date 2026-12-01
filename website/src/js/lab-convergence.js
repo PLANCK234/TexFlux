@@ -29,15 +29,15 @@ export async function mount(root) {
   const grid = document.createElement('div'); grid.className = 'chart-grid'; grid.style.gridTemplateColumns = 'repeat(auto-fit, minmax(24rem, 1fr))'; main.appendChild(grid);
   const e7 = d.e7, e7b = d.e7b;
   const s7 = Object.keys(E7).filter((k) => e7.errors[k]).map((k) => ({ key: E7[k], label: E7L[k], err: e7.errors[k], order: e7.orders[k].at(-1) }));
-  panel(grid, { title: 'E7 · 2-D transports (OpenCV remap)', sub: `CFL (${e7.cfl.map((v) => v.toFixed(4)).join(', ')}), N/2 steps · last-pair order`, Ns: e7.N, series: s7, ydom: [1e-5, 2] });
+  panel(grid, { title: 'Transport convergence · 2-D transports (OpenCV remap)', sub: `CFL (${e7.cfl.map((v) => v.toFixed(4)).join(', ')}), N/2 steps · last-pair order`, Ns: e7.N, series: s7, ydom: [1e-5, 2] });
   const s7b = Object.keys(E7B).map((k) => {
     const c = e7b.conv[`${k}@c=0.375`];
     return { key: E7B[k][0], label: E7B[k][1], err: c.errors, order: c.orders.at(-1) };
   });
-  panel(grid, { title: 'E7b · 1-D float64 reference kernels', sub: 'c = 0.375, D = 3/16 of the domain · last-pair order', Ns: e7b.N, series: s7b, ydom: [1e-7, 1] });
+  panel(grid, { title: 'Kernel moments · 1-D float64 reference kernels', sub: 'c = 0.375, D = 3/16 of the domain · last-pair order', Ns: e7b.N, series: s7b, ydom: [1e-7, 1] });
   const t = document.createElement('div');
   const mm = e7b.moments, g = e7b.max_gain;
-  t.innerHTML = `<div class="table-wrap"><table class="data"><thead><tr><th class="l" scope="col">Kernel (E7b)</th><th scope="col">max |M₁ − δ| (px)</th><th scope="col">max |M₀ − 1|</th><th scope="col">max gain q</th><th scope="col">order (last pair)</th></tr></thead><tbody>
+  t.innerHTML = `<div class="table-wrap"><table class="data"><thead><tr><th class="l" scope="col">Kernel</th><th scope="col">max |M₁ − δ| (px)</th><th scope="col">max |M₀ − 1|</th><th scope="col">max gain q</th><th scope="col">order (last pair)</th></tr></thead><tbody>
     ${Object.keys(E7B).map((k) => `<tr><td class="l">${E7B[k][1]}</td><td>${fmt(mm[k].max_first_moment_defect, 4)}</td><td>${fmt(mm[k].max_zeroth_moment_defect, 1)}</td><td>${g[k].toFixed(4)}</td><td>${e7b.conv[`${k}@c=0.375`].orders.at(-1).toFixed(3)}</td></tr>`).join('')}
     </tbody><caption>Moment correction removes the defect (order 1 instead of 0) but leaves the gain above 1. Orders are log₂ of consecutive error ratios.
     <span class="source">source: texflux/results/theory/moments.json, convergence_order.json</span></caption></table></div>`;

@@ -1,6 +1,6 @@
 {
-  "paperTitle": "TexFlux: Understanding the Benefits and Limits of Temporal Propagation in Generative Video Super-Resolution",
-  "paperTitleShort": "Understanding the Benefits and Limits of Temporal Propagation in Generative Video Super-Resolution",
+  "paperTitle": "Stably Wrong: Temporal Filtering Stabilises Hallucination in Generative Video Super-Resolution",
+  "paperTitleShort": "Temporal Filtering Stabilises Hallucination in Generative Video Super-Resolution",
   "authorsHtml": "Guofu Tang · Jiaxing Lai",
   "authorNote": "The Hong Kong University of Science and Technology (Guangzhou)",
   "statusLine": "Manuscript in preparation (ICCV author-kit layout). Not peer-reviewed and not accepted at any venue.",
