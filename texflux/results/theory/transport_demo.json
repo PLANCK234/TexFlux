@@ -1,0 +1,30 @@
+{
+ "velocity": [
+  0.3,
+  0.15
+ ],
+ "steps": 32,
+ "crop": 64,
+ "columns": {
+  "exact shift": {
+   "energy": 1.0,
+   "drift_px": 0.0
+  },
+  "bilinear": {
+   "energy": 0.014,
+   "drift_px": 0.072
+  },
+  "OpenCV cubic": {
+   "energy": 1.976,
+   "drift_px": 1.778
+  },
+  "Lanczos-4": {
+   "energy": 0.88,
+   "drift_px": 0.799
+  },
+  "limited BFECC": {
+   "energy": 0.199,
+   "drift_px": 0.157
+  }
+ }
+}

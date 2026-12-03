@@ -23,6 +23,13 @@ What it stabilises is largely hallucination — and where the degradations erase
 <p><b>Stably wrong</b> (scene 120). The per-frame generator (official Real-ESRGAN) paints rock-like texture onto the people; the
 recursive filter removes the flicker and keeps that texture. Above 0.25 cycles/pixel the generator reproduces 3–5 % of the true texture.</p>
 
+<img src="texflux/figures/fig_pipeline.png" width="100%">
+
+<p><b>Overview.</b> (a) A frozen per-frame generator followed by a flow-guided recursive filter: the video becomes stable, which
+frame-difference metrics reward, while agreement with the true texture does not improve. (b) Schematic: beyond the input's resolution
+limit the generated texture is mostly persistent hallucination plus flicker; dissipation blurs coherent texture, averaging cancels flicker,
+and what remains is mostly persistent hallucination. Where the degradation erases the band, no observation-only filter can separate them.</p>
+
 <img src="texflux/figures/fig_budget.png" width="100%">
 
 <p><b>Where the texture goes</b> (400 frames of official Real-ESRGAN output, <i>a</i> = 0.8). Coherent texture is lost to
@@ -202,7 +209,7 @@ torchvision RAFT weights for the independent evaluation).
 | Main validation, val6 | `extract_val6.py train_sharp.zip VAL6` → `bash run_val6.sh VAL6 RESULTS` → `python texflux/preregistration/val_verdict6.py RESULTS` |
 | Independent evaluation | `python texflux/experiments/compare/indep_eval.py ...` → `indep_analyse.py` |
 | γ and persistence π on real video | `python texflux/experiments/compare/beta_real.py VAL6 OUT.json` (CPU) → `python texflux/tools/beta_table.py OUT.json TABLE.tex` |
-| Teaser figure | `python texflux/tools/make_teaser.py VAL6 FIG_DIR` |
+| Teaser, overview and transport figures | `python texflux/tools/make_teaser.py VAL6 FIG_DIR`, `make_pipeline.py VAL6 FIG_DIR`, `make_transport_demo.py website/public/media/patch_120.png FIG_DIR` |
 | Statistics (sign tests, Holm, effect sizes) | `python texflux/experiments/stats/hypothesis_stats.py texflux/results OUT.json` |
 
 Details and arguments: [`texflux/README.md`](texflux/README.md).
