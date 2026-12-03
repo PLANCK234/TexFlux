@@ -102,7 +102,7 @@ const theorems = all.filter((d) => d.kind !== 'def');
 const out = {
   source: { dir: 'formal/', commit: COMMIT, formalDirty: Boolean(formalDirty),
     toolchain: readFileSync(join(FORMAL, 'lean-toolchain'), 'utf8').trim(),
-    githubBlob: `https://github.com/PLANCK234/TexFlux/blob/${COMMIT}/` },
+    githubBlob: `https://github.com/PLANCK234/stably-wrong/blob/${COMMIT}/` },
   counts: { theorems: theorems.length, definitions: all.length - theorems.length, files: files.length, sorry: sorryHits.length },
   sorryHits, audit, headers,
   assumed: [

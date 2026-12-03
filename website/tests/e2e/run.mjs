@@ -1,11 +1,11 @@
-// End-to-end browser tests (Playwright). Serves dist/ under a GitHub-Pages-style base path (/TexFlux/) and checks:
+// End-to-end browser tests (Playwright). Serves dist/ under a GitHub-Pages-style base path (/stably-wrong/) and checks:
 // internal links and assets resolve, every interactive module mounts without console errors, controls change output,
 // the studio plays frame-accurately, tables sort, exports download, theme toggles, keyboard works, and no page
 // overflows horizontally at desktop and mobile sizes.  usage: node tests/e2e/run.mjs
 import { chromium } from 'playwright';
 import { browserPath, startServer } from './shot.mjs';
 
-const BASE = '/TexFlux/';
+const BASE = '/stably-wrong/';
 const port = 5300 + Math.floor(Math.random() * 400);
 const srv = await startServer(port, BASE);
 const root = `http://localhost:${port}${BASE}`;

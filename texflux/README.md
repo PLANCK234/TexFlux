@@ -1,4 +1,4 @@
-# TexFlux — the study
+# texflux/ — the study behind *Stably Wrong*
 
 Flow-guided recursive filtering removes the flicker of generative video super-resolution and much of its texture with it. This
 directory holds everything behind the paper: the transports, the experiments, every result as JSON, the figures and the LaTeX source.

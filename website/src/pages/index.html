@@ -1,5 +1,5 @@
 <!-- {
-  "title": "TexFlux — Stably wrong: temporal filtering stabilises hallucination in generative video super-resolution",
+  "title": "Stably Wrong — temporal filtering stabilises hallucination in generative video super-resolution",
   "description": "Temporal filtering makes generated video stable and the metrics reward it, but what it stabilises is largely hallucination. How the filter removes texture, why the texture it keeps is mostly not the true texture, and what no controller can recover. Interactive figures and pre-registered experiments.",
   "toc": [["overview", "Overview"], ["summary", "In 30 seconds"], ["story", "Where it started"], ["phenomenon", "Stable hallucination"], ["problem", "The filter"], ["mechanism", "Mechanism"], ["benefit", "When filtering helps"], ["control", "Limits of control"], ["evidence", "Evidence"], ["studio", "Visual comparison"], ["dgaf", "DGAF-VSR and cost"], ["related", "Related work"], ["limitations", "Scope and limitations"], ["reproduce", "Reproduce"], ["cite", "Cite"]]
 } -->
@@ -44,7 +44,7 @@
     <h2>Temporal filtering makes generated video stable, and the metrics reward it. What it stabilises is largely hallucination.</h2>
     <p class="lede">Per-frame generative super-resolution invents fine texture that flickers in video. The cheapest remedy, a
     flow-guided recursive filter applied afterwards, needs no training and works with any generator, and frame-difference metrics reward
-    the stability it brings. TexFlux shows where the texture goes, why the texture that stays is mostly not the true texture, and what no
+    the stability it brings. This study shows where the texture goes, why the texture that stays is mostly not the true texture, and what no
     filter that sees only the video can do about it.</p>
   </div>
   <div class="findings">
@@ -606,13 +606,13 @@ npm run build &amp;&amp; npm run e2e</pre>
   <div class="prose">
     <p>The manuscript has not been published or peer-reviewed; please cite the repository until a public version exists.</p>
     <div style="position:relative">
-<pre class="bib" id="bibtex">@misc{texflux2026,
+<pre class="bib" id="bibtex">@misc{tang2026stablywrong,
   title  = {Stably Wrong: Temporal Filtering Stabilises Hallucination
             in Generative Video Super-Resolution},
   author = {Tang, Guofu and Lai, Jiaxing},
   year   = {2026},
   note   = {Manuscript in preparation},
-  howpublished = {\url{https://github.com/PLANCK234/TexFlux}}
+  howpublished = {\url{https://github.com/PLANCK234/stably-wrong}}
 }</pre>
       <button class="icon-btn copy-btn" type="button" data-copy="#bibtex">Copy</button>
     </div>

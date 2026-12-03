@@ -77,7 +77,7 @@ function layout({ title, description, page, body, toc }) {
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="site-header-inner">
-    <a class="brand" href="index.html" aria-label="TexFlux home"><span class="brand-mark" aria-hidden="true"></span>TexFlux</a>
+    <a class="brand" href="index.html" aria-label="Stably Wrong home"><span class="brand-mark" aria-hidden="true"></span>Stably Wrong</a>
     <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav id="site-nav" class="site-nav" aria-label="Site">${nav}</nav>
     <button class="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme">
@@ -93,7 +93,7 @@ ${body}
 </div>
 <footer class="site-footer">
   <div class="footer-inner">
-    <p><strong>TexFlux</strong> · ${site.statusLine}</p>
+    <p><strong>Stably Wrong</strong> · ${site.statusLine}</p>
     <p>Built from repository commit <code data-build-commit>${BUILD.commit.slice(0, 7)}</code>${BUILD.dirty ? ' with uncommitted changes to the paper' : ''} on ${BUILD.date}.
     Every number on this site is read from the experiment files listed in the <a href="data/provenance.json">provenance manifest</a>.</p>
     <p>Video frames: REDS dataset (Nah et al., CVPR-W 2019), used for research illustration. No tracking, no external requests.</p>

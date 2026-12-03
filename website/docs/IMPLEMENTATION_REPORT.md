@@ -65,4 +65,4 @@ no inference) · `scripts/validate_data.mjs` (schema) · `scripts/build.mjs` (pa
 
 Not deployed. To deploy: commit `website/` (including `public/media`, `data-src/lean_audit.txt`, `package-lock.json`) and
 `.github/workflows/website.yml`; enable *Settings → Pages → Source: GitHub Actions*; push to `main`. The site will be at
-`https://planck234.github.io/TexFlux/`, which should then be checked in a browser.
+`https://planck234.github.io/stably-wrong/`, which should then be checked in a browser.

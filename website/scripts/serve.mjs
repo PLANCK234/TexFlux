@@ -1,5 +1,5 @@
 // Minimal static file server for local preview and browser tests: node scripts/serve.mjs DIR PORT [BASE]
-// BASE (e.g. /TexFlux/) emulates a GitHub Pages project path.
+// BASE (e.g. /stably-wrong/) emulates a GitHub Pages project path.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { join, extname, normalize } from 'node:path';

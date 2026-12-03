@@ -2,7 +2,7 @@
   "name": "texflux-website",
   "private": true,
   "version": "1.0.0",
-  "description": "Research website for TexFlux (static, GitHub Pages)",
+  "description": "Research website for Stably Wrong (static, GitHub Pages)",
   "type": "module",
   "scripts": {
     "data": "python scripts/extract_data.py && node scripts/extract_lean.mjs data-src/lean_audit.txt",

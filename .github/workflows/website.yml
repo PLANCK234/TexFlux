@@ -1,4 +1,4 @@
-# Build, test and (on main) deploy the TexFlux website to GitHub Pages.
+# Build, test and (on main) deploy the Stably Wrong website to GitHub Pages.
 # Pages must be enabled with "Source: GitHub Actions" in the repository settings before the deploy job can publish.
 name: website
 on:
@@ -34,7 +34,7 @@ jobs:
       - name: Build and verify the claim registry
         run: npm run build
       - run: npx playwright install --with-deps chromium
-      - name: Browser tests (served under /TexFlux/)
+      - name: Browser tests (served under /stably-wrong/)
         run: npm run e2e
       - uses: actions/upload-pages-artifact@v3
         with: { path: website/dist }
