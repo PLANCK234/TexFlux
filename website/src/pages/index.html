@@ -177,7 +177,7 @@
     <figcaption><span class="fig-num">Figure 3.</span><b class="lead">Where the texture goes (\(a=0.8\)).</b> Share of the generator's energy per band that is
     kept or lost, split into coherent and incoherent parts. Bilinear loses coherent texture to transport, BFECC keeps it, OGWM keeps the
     least coherent texture and the most flicker. <span class="tag empirical">empirical</span>
-    <span class="source">paper Fig. 6 (appendix) · <a href="figures/fig_budget.pdf">PDF</a> · texflux/figures/fig_budget.png</span></figcaption>
+    <span class="source">paper Fig. 7 (appendix) · <a href="figures/fig_budget.pdf">PDF</a> · texflux/figures/fig_budget.png</span></figcaption>
   </figure>
 </section>
 
@@ -223,7 +223,7 @@
       Below each column: high-band energy relative to the exact shift, and the remaining displacement. Bilinear keeps 1% of the high-band
       energy, OpenCV's cubic amplifies it to 198% and displaces the content by 1.8 px, Lanczos-4 keeps 88% but displaces it by 0.8 px, and
       limited BFECC keeps 20% with almost no displacement. <span class="tag sim">simulation</span>
-      <span class="source">paper Fig. 3 · texflux/tools/make_transport_demo.py → texflux/results/theory/transport_demo.json</span></figcaption>
+      <span class="source">paper Fig. 6 (appendix) · texflux/tools/make_transport_demo.py → texflux/results/theory/transport_demo.json</span></figcaption>
     </figure>
     <div class="thm" id="prop3">
       <div class="thm-head"><span class="name">Proposition 3 <i>incoherent averaging with correlated texture</i></span>
@@ -279,7 +279,7 @@
     ten frequency bands of the two sequences, coloured by the measured optimal weight. (b) Luma PSNR to the ground truth for fixed weights
     and for per-frequency weights chosen with knowledge of \(g,b\) (dashed) or from observations only (dotted).
     <span class="tag empirical">empirical</span> <span class="tag posthoc">post hoc</span>
-    <span class="source">paper Fig. 7 (appendix) · texflux/results/longseq/E8_benefit.json</span></figcaption>
+    <span class="source">paper Fig. 8 (appendix) · texflux/results/longseq/E8_benefit.json</span></figcaption>
   </figure>
 </section>
 
@@ -349,7 +349,7 @@
     <figcaption><span class="fig-num">Figure 6.</span><b class="lead">The closed forms hold on 400 frames of official Real-ESRGAN output.</b> (a) Coherent gain,
     closed form (lines) and measured (markers). (b) Incoherent energy kept, measured vs the i.i.d. and AR(1) laws (\(a=0.8\), the hardest
     case). (c) Transport error at fixed CFL. <span class="tag empirical">empirical</span>
-    <span class="source">paper Fig. 4 · texflux/results/longseq/E6*.json, texflux/results/theory/convergence_order.json</span></figcaption>
+    <span class="source">paper Fig. 3 · texflux/results/longseq/E6*.json, texflux/results/theory/convergence_order.json</span></figcaption>
   </figure>
 
   <h3 id="val6">Does keeping more texture keep more truth?</h3>
@@ -393,7 +393,7 @@
     <figcaption><span class="fig-num">Figure 7.</span><b class="lead">Under an independent flow, transports that keep more texture lower LPIPS and cost PSNR and temporal truthfulness; no filtering (star) is worst on \(\Et\).</b>
     20 scenes, hard, our pipeline: LPIPS, PSNR and \(\Et\) against the warp error under RAFT flow on the ground truth,
     \(a\in\{0.2,\dots,0.9\}\) right to left. <span class="tag empirical">empirical</span> <span class="tag posthoc">post hoc</span>
-    <span class="source">paper Fig. 8 (appendix) · texflux/results/indep/</span></figcaption>
+    <span class="source">paper Fig. 5 · texflux/results/indep/</span></figcaption>
   </figure>
   <p><a class="btn" href="results.html">Open the Experiment Explorer: 5,460 per-scene results, filters, CSV/JSON export →</a></p>
 </section>
@@ -411,11 +411,13 @@
     <div class="lab-main"><p class="loading">Loading frames…</p></div>
   </div>
   <figure class="fig wide">
-    <img class="paper-fig" src="figures/fig_qualitative_main.png" alt="Scene 192: crops, high band and the absolute error of the high band against the ground truth for ground truth, generator, bilinear, limited BFECC, Lanczos-4 and OGWM." loading="lazy">
-    <figcaption><span class="fig-num">Figure 8.</span><b class="lead">Sharper transports keep more of the generator's texture, and that texture is not the truth's (paper Fig. 5).</b>
-    Scene 192 (hard, our pipeline, \(a=0.8\)): crop of frame 40, its high band (\(\sigma=1.5\), ×4) and the absolute error of that high
-    band against the ground truth (mean in grey levels in the corner). <span class="tag empirical">empirical</span>
-    <span class="source">texflux/figures/fig_qualitative_main.png · scenes 120 and 096: <a href="figures/fig_qualitative_more.png">fig_qualitative_more</a></span></figcaption>
+    <img class="paper-fig" src="figures/fig_qualitative_main.png" alt="Scene 192: crops, high band and x-t slices for ground truth, generator, bilinear, limited BFECC, Lanczos-4 and OGWM, with high-band energy and correlation with the truth below each column." loading="lazy">
+    <figcaption><span class="fig-num">Figure 8.</span><b class="lead">Sharper transports keep more of the generator's texture, and that texture is not the truth's (paper Fig. 4).</b>
+    Scene 192 (hard, our pipeline, \(a=0.8\)): crop of frame 40, its high band (\(\sigma=1.5\), ×4) and the crop's centre row over 50
+    frames. Below each column: high-band energy relative to the ground truth and correlation with the true high band. The sharper
+    transports keep 25–30% of the true high-band energy instead of 18%, while the correlation falls from 0.072 to 0.058–0.065.
+    <span class="tag empirical">empirical</span>
+    <span class="source">texflux/figures/fig_qualitative_main.png · results/indep/qualitative_crops.json · typical scene 120: <a href="figures/fig_qualitative_more.png">fig_qualitative_more</a></span></figcaption>
   </figure>
 </section>
 

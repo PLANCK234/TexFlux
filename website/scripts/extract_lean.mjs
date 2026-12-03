@@ -25,7 +25,8 @@ const TOPIC = {
 };
 const ITEM = [
   [/^(twoTap_normSq|exp_neg_mul_I_re|exp_neg_mul_I_im|one_sub_cos_eq|normSq_rel)$/, 'Lemma 1'],
-  [/^(cubic_|abs_weighted_sum_le|moment_correction|two_by_two|zero_order_drift)/, 'Proposition 1'],
+  [/^(cubic_partition_of_unity|cubic_first_moment|zero_order_drift)$/, 'Proposition 1'],
+  [/^(cubic_|abs_weighted_sum_le|moment_correction|two_by_two)/, 'Proposition B.3'],
   [/^(resp_|steady_kappa|normSq_one_sub|dispersion_dissipates|joint_response|recursion_difference|rel_re|rel_im|abs_comb|exp_I_sub_one_sub)/, 'Proposition 2'],
   [/^(bfecc_multiplier|one_sub_f|one_add_f|f_|neg_one_le_f|abs_f_|norm_bfecc|arg_bfecc|backward_response_conj|f$)/, 'Proposition B.1'],
   [/^(up_block|ogwm|lamC|lamT|upNearest|sampleLin)/, 'Proposition B.2'],

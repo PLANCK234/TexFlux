@@ -109,7 +109,7 @@ def fig_frontier(res, out):
 
 def fig_phase(res, out):
     d = json.loads((res / 'longseq' / 'E8_benefit.json').read_text())
-    fig, axs = plt.subplots(1, 2, figsize=(FULL, 2.0), gridspec_kw={'width_ratios': [1.15, 1], 'wspace': 0.3})
+    fig, axs = plt.subplots(1, 2, figsize=(FULL, 2.0), gridspec_kw={'width_ratios': [1.15, 1], 'wspace': 0.5})
     ax = axs[0]
     X = np.linspace(-0.02, 0.2, 400); Y = np.logspace(-4, 0, 300)
     XX, YY = np.meshgrid(X, Y)
@@ -138,7 +138,7 @@ def fig_phase(res, out):
     ax.plot([], [], 'k--', lw=0.8, label=r'per-frequency, knows $g,b$')
     ax.plot([], [], 'k:', lw=0.8, label=r'per-frequency, observations only')
     ax.set_xlabel('filter weight $a$'); ax.set_ylabel('luma PSNR to ground truth (dB)')
-    panel_title(ax, 'b', 'fixed vs. per-frequency weights'); ax.legend(loc='lower center', fontsize=6)
+    panel_title(ax, 'b', 'fixed vs. per-frequency weights'); ax.legend(loc='center', bbox_to_anchor=(0.56, 0.6), fontsize=6, ncol=2, columnspacing=1.0)
     save(fig, out, 'fig_phase')
 
 

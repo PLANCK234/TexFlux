@@ -1,0 +1,57 @@
+{
+ "note": "luma high band (sigma 1.5) of the 96x96 crop of frame 40: energy relative to the ground truth, correlation with the ground-truth high band; val6 hard, our pipeline, a = 0.8",
+ "scenes": {
+  "192": {
+   "ground truth": {
+    "energy": 1.0,
+    "corr": 1.0
+   },
+   "generator": {
+    "energy": 0.5539,
+    "corr": 0.0517
+   },
+   "bilinear": {
+    "energy": 0.1843,
+    "corr": 0.0724
+   },
+   "limited BFECC": {
+    "energy": 0.2507,
+    "corr": 0.0654
+   },
+   "Lanczos-4": {
+    "energy": 0.2983,
+    "corr": 0.0581
+   },
+   "OGWM": {
+    "energy": 0.2582,
+    "corr": 0.0604
+   }
+  },
+  "120": {
+   "ground truth": {
+    "energy": 1.0,
+    "corr": 1.0
+   },
+   "generator": {
+    "energy": 0.1966,
+    "corr": 0.1975
+   },
+   "bilinear": {
+    "energy": 0.0728,
+    "corr": 0.2569
+   },
+   "limited BFECC": {
+    "energy": 0.0933,
+    "corr": 0.2536
+   },
+   "Lanczos-4": {
+    "energy": 0.1058,
+    "corr": 0.2428
+   },
+   "OGWM": {
+    "energy": 0.0892,
+    "corr": 0.2517
+   }
+  }
+ }
+}

@@ -2,13 +2,14 @@
 \resizebox{\linewidth}{!}{\begin{tabular}{llcccccc}\toprule
 & & \multicolumn{2}{c}{$\gamma$ (median)} & & & \multicolumn{2}{c}{persistence $\pi$}\\\cmidrule(lr){3-4}\cmidrule(lr){7-8}
 gen. & level & $.15$--$.2$ & $.45$--$.5$ & $\gamma<0.5$ & $\kappa$ & mid & high\\\midrule
-ours$^\dagger$ & mild & 0.24 & 0.02 & 60/60 & 0.47 & 0.84 & 0.69\\
-ours$^\dagger$ & hard & 0.16 & 0.01 & 60/60 & 0.41 & 0.81 & 0.61\\
-ours$^\dagger$ & unseen & 0.06 & 0.00 & 60/60 & 0.33 & 0.69 & 0.40\\
-R-ESRGAN ft & mild & 0.22 & 0.01 & 60/60 & 0.53 & 0.44 & 0.22\\
-R-ESRGAN ft & hard & 0.10 & 0.01 & 60/60 & 0.45 & 0.32 & 0.11\\
 R-ESRGAN & mild & 0.26 & 0.02 & 58/60 & 0.75 & 0.46 & 0.21\\
 R-ESRGAN & hard & 0.12 & 0.00 & 60/60 & 0.65 & 0.36 & 0.14\\
+R-ESRGAN ft & mild & 0.22 & 0.01 & 60/60 & 0.53 & 0.44 & 0.22\\
+R-ESRGAN ft & hard & 0.10 & 0.01 & 60/60 & 0.45 & 0.32 & 0.11\\
+\midrule
+ours, filtered$^\dagger$ & mild & 0.24 & 0.02 & 60/60 & 0.47 & 0.84 & 0.69\\
+ours, filtered$^\dagger$ & hard & 0.16 & 0.01 & 60/60 & 0.41 & 0.81 & 0.61\\
+ours, filtered$^\dagger$ & unseen & 0.06 & 0.00 & 60/60 & 0.33 & 0.69 & 0.40\\
 \bottomrule\end{tabular}}
 \caption{Generated fine texture is almost unrelated to the truth, and only part of it persists. Main-validation scenes (60 per row),
 output before any post-hoc filter. $\gamma$: share of the true texture the output reproduces per radial band (cycles/pixel; the

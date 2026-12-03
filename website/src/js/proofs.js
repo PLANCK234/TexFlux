@@ -45,7 +45,7 @@ export async function mount(root) {
   for (const d of decls) for (const x of d.deps) usedBy.get(x)?.push(d.name);
   const topics = [...new Set(decls.map((d) => d.topic))];
   const items = [...new Set(decls.filter((d) => d.kind !== 'def').map((d) => d.item))];
-  const ORDER = ['Lemma 1', 'Proposition 1', 'Proposition 2', 'Proposition 3', 'Eqs. (10)–(12)', 'Proposition 4', 'Theorem 1', 'Eq. (2) (γ estimator)', 'Proposition B.1', 'Proposition B.2', 'Discussion (stability)'];
+  const ORDER = ['Lemma 1', 'Proposition 1', 'Proposition 2', 'Proposition 3', 'Eqs. (10)–(12)', 'Proposition 4', 'Theorem 1', 'Eq. (2) (γ estimator)', 'Proposition B.1', 'Proposition B.2', 'Proposition B.3', 'Discussion (stability)'];
   items.sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
   const S = { q: '', topic: 'all', item: 'all', defs: false, sel: null };
 

@@ -438,9 +438,9 @@
   },
   {
    "id": "beta-real-pi-high-min",
-   "site": "11–22% above 0.25",
+   "site": "11–22%",
    "page": "index.html",
-   "paper": "11--22\\% above 0.25",
+   "paper": "11--22\\%",
    "data": {
     "file": "texflux/results/indep/beta_real.json",
     "path": "summary.rrdb_hard.persistence.erased_high.pi_median"
@@ -453,9 +453,9 @@
   },
   {
    "id": "beta-real-pi-high-max",
-   "site": "11–22% above 0.25",
+   "site": "11–22%",
    "page": "index.html",
-   "paper": "11--22\\% above 0.25",
+   "paper": "11--22\\%",
    "data": {
     "file": "texflux/results/indep/beta_real.json",
     "path": "summary.rrdb_mild.persistence.erased_high.pi_median"

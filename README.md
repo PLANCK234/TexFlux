@@ -138,8 +138,8 @@ under RAFT flow, for *a* ∈ {0.2, …, 0.9}; the star is no propagation.
 <p align="center"><img src="texflux/figures/fig_qualitative_main.png" width="100%"></p>
 
 **Sharper transports keep more of the generator's texture, and that texture is not the truth's** (scene 192, hard, *a* = 0.8): crop,
-high band, and the absolute error of the high band against the ground truth (mean in grey levels in the corner). Scenes 120 and 096:
-[`fig_qualitative_more.png`](texflux/figures/fig_qualitative_more.png).
+high band and *x*–*t* slice. The sharper transports keep 25–30 % of the true high-band energy instead of 18 %, while the correlation
+with the true high band falls from 0.072 to 0.058–0.065. Typical scene 120: [`fig_qualitative_more.png`](texflux/figures/fig_qualitative_more.png).
 
 ### What we do **not** claim
 

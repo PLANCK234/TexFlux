@@ -4,14 +4,20 @@ usage: beta_table.py BETA_JSON OUT_TEX"""
 import json
 import sys
 
-NAMES = {'rdg': r'ours$^\dagger$', 'rrdb': 'R-ESRGAN ft', 'resrgan': 'R-ESRGAN'}
+NAMES = {'rdg': r'ours, filtered$^\dagger$', 'rrdb': 'R-ESRGAN ft', 'resrgan': 'R-ESRGAN'}
 LO, HI = 3, 9  # bands (0.15, 0.20] and (0.45, 0.50] cycles/pixel
 
 
 def main():
     d = json.load(open(sys.argv[1]))
     rows = []
-    for key, s in d['summary'].items():
+    # per-frame generators first; our pipeline, which already contains a recursive filter, last and separated
+    order = ['resrgan_mild', 'resrgan_hard', 'rrdb_mild', 'rrdb_hard', None, 'rdg_mild', 'rdg_hard', 'rdg_unseen']
+    for key in order:
+        if key is None:
+            rows.append(r'\midrule')
+            continue
+        s = d['summary'][key]
         g, lv = key.split('_')
         n = min(s['scenes_beta_below_-0.5'][LO:])  # beta < -0.5  <=>  gamma < 0.5
         p = s['persistence']
