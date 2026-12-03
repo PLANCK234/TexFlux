@@ -87,5 +87,37 @@
   ],
   "size": 128,
   "mirror": true
+ },
+ "hero": {
+  "clip": "120",
+  "generator": "resrgan_mild (official Real-ESRGAN, mild degradation)",
+  "a": 0.4,
+  "frames": 50,
+  "size": 120,
+  "window": [
+   216,
+   184,
+   120
+  ],
+  "layers": [
+   "gt",
+   "generator",
+   "filtered"
+  ],
+  "stats": {
+   "gt": {
+    "warp_error": 6.18,
+    "corr_hf": 1.0
+   },
+   "generator": {
+    "warp_error": 15.37,
+    "corr_hf": 0.138
+   },
+   "filtered": {
+    "warp_error": 8.89,
+    "corr_hf": 0.182
+   }
+  },
+  "note": "warp_error: mean |frame - previous frame warped along DIS flow on the ground truth|, grey levels, luma; corr_hf: correlation of the luma high band (sigma 1.5) with the ground truth, mean over frames; crop only"
  }
 }

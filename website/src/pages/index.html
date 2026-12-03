@@ -1,7 +1,7 @@
 <!-- {
   "title": "TexFlux — Stably wrong: temporal filtering stabilises hallucination in generative video super-resolution",
   "description": "Temporal filtering makes generated video stable and the metrics reward it, but what it stabilises is largely hallucination. How the filter removes texture, why the texture it keeps is mostly not the true texture, and what no controller can recover. Interactive figures and pre-registered experiments.",
-  "toc": [["overview","Overview"],["summary","In 30 seconds"],["phenomenon","Stable hallucination"],["problem","The filter"],["mechanism","Mechanism"],["benefit","When filtering helps"],["control","Limits of control"],["evidence","Evidence"],["studio","Visual comparison"],["dgaf","DGAF-VSR and cost"],["related","Related work"],["limitations","Limitations"],["story","Motivation"],["reproduce","Reproduce"],["cite","Cite"]]
+  "toc": [["overview", "Overview"], ["summary", "In 30 seconds"], ["story", "Where it started"], ["phenomenon", "Stable hallucination"], ["problem", "The filter"], ["mechanism", "Mechanism"], ["benefit", "When filtering helps"], ["control", "Limits of control"], ["evidence", "Evidence"], ["studio", "Visual comparison"], ["dgaf", "DGAF-VSR and cost"], ["related", "Related work"], ["limitations", "Scope and limitations"], ["reproduce", "Reproduce"], ["cite", "Cite"]]
 } -->
 <section class="hero" id="overview">
   <div class="hero-eyebrow">
@@ -21,18 +21,20 @@
   </div>
 
   <p class="colour-key" aria-label="Colour key"><span><i style="background:var(--k-theory)"></i>theory &amp; Lean proofs</span><span><i style="background:var(--k-empirical)"></i>empirical, measured</span><span><i style="background:var(--k-sim)"></i>simulation</span><span><i style="background:var(--k-caveat)"></i>caveat, post hoc</span><span><i style="background:var(--k-limit)"></i>limitation, negative result</span></p>
-  <div class="teaser" data-module="teaser" data-patch="media/patch_120.png" role="group" aria-labelledby="teaser-cap">
-    <div class="teaser-grid"></div>
-    <div class="teaser-bar">
-      <span class="step" data-step>step 0 / 64</span>
-      <button class="icon-btn" type="button" data-play aria-pressed="false">Play</button>
-      <button class="icon-btn" type="button" data-stepbtn>Step</button>
-      <button class="icon-btn" type="button" data-reset>Reset</button>
-      <span id="teaser-cap">Live numerical demonstration: a real ground-truth texture patch (REDS, main-validation scene 120) moved by
-      (0.30, 0.15) px per step, up to 64 steps, with pure transport (no generator, no averaging; periodic grid). Bilinear blurs the
-      texture away. BFECC keeps it. OpenCV's cubic drifts, as its first-moment defect predicts, and slightly amplifies mid
-      frequencies (Proposition 1). "Energy" is the high-band energy relative to the exact translation.</span>
+  <div class="hero-demo" data-module="hero" data-media="media/media.json" role="group" aria-labelledby="hero-cap">
+    <div class="hero-player">
+      <figure class="hero-fallback"><img src="figures/fig_teaser.png" alt="Ground truth, per-frame generator and recursively filtered output for scene 120, with x-t slices: the generator paints rock-like texture onto the people and the filter keeps it." loading="eager"></figure>
+      <div class="hero-bar">
+        <button class="icon-btn" type="button" data-play aria-pressed="false">Play</button>
+        <button class="icon-btn" type="button" data-step>Step</button>
+        <span class="step" data-frame>frame 01 / 50</span>
+      </div>
     </div>
+    <p class="hero-cap" id="hero-cap">Scene 120 of our main validation (official Real-ESRGAN, mild degradation), played frame by frame. Below each
+    panel, its x–t slice: the centre row of every frame, time downwards; straight streaks are stable texture, jitter is flicker. The
+    filter cuts the frame difference from 15.4 to 8.9 grey levels, so the video looks right to a stability metric, but the agreement of its
+    fine texture with the truth barely moves (0.14 to 0.18, where the truth is 1): the rock texture painted onto the people stays.
+    <span class="source">crop of scene 120 · website/scripts/make_media.py → media/media.json (hero)</span></p>
   </div>
 </section>
 
@@ -102,8 +104,28 @@
   </div>
 </section>
 
+<section class="section" id="story" data-kind="general">
+  <p class="kicker"><span class="num">02</span>Where it started</p>
+  <div class="section-head">
+    <h2>A pipeline that wins on the metrics and loses its texture</h2>
+    <p>The study began with a paradox. We built a restore–generate–stabilise pipeline: a multi-frame regressor (EDVR fine-tuned on our
+    synthetic degradations) restores the frames, a Real-ESRGAN generator adds texture, and the recursive filter (bilinear, \(a=0.4\))
+    stabilises the result. In pre-registered tests on REDS it beat STAR with our best temporal adapter at mild degradation on all three
+    scores, PSNR, LPIPS and warp error (27.09 / 0.275 / 2.93 vs 26.13 / 0.330 / 4.10); it tied on warp error at hard degradation and lost
+    at an unseen one. Yet watch the pipeline's panel below: it is stable, and it is smooth. That raised the two questions the rest of this page
+    answers: <strong>where does the texture go, and is the texture that stays the right one?</strong></p>
+  </div>
+  <div class="lab" data-module="story" data-media="media/media.json">
+    <div class="lab-head"><h3>Motivating pipeline on REDS validation clips (hard degradation)</h3><span class="small muted">6 fps · 42 frames · cached outputs</span></div>
+    <div class="lab-main"><p class="loading">Loading frames…</p></div>
+  </div>
+  <p class="small muted prose">REDS <em>val</em> clips 015 and 003 from the earlier pre-registered round; the panels are cropped from the cached
+  comparison videos (texflux/videos/compare_*.mp4) with their burnt-in labels removed. The STAR panel is not pixel-aligned with the others in
+  these cached videos.</p>
+</section>
+
 <section class="section" id="phenomenon" data-kind="empirical">
-  <p class="kicker"><span class="num">02</span>Stable hallucination</p>
+  <p class="kicker"><span class="num">03</span>Stable hallucination</p>
   <div class="section-head">
     <h2>Wrong everywhere, stable only after filtering</h2>
     <p>For every generator and degradation level of the main validation (60 REDS scenes never used for training, 420 clips) the output
@@ -140,7 +162,7 @@
 </section>
 
 <section class="section" id="problem" data-kind="general">
-  <p class="kicker"><span class="num">03</span>The filter</p>
+  <p class="kicker"><span class="num">04</span>The filter</p>
   <div class="section-head">
     <h2>A filter that removes flicker, and texture with it</h2>
     <p>The flow-guided recursive filter that underlies temporal antialiasing, motion-compensated denoising and recurrent VSR blends
@@ -182,7 +204,7 @@
 </section>
 
 <section class="section" id="mechanism" data-kind="theory">
-  <p class="kicker"><span class="num">04</span>Mechanism</p>
+  <p class="kicker"><span class="num">05</span>Mechanism</p>
   <div class="section-head">
     <h2>What one transport step does, and what a recursion makes of it</h2>
     <p>Under uniform translation on a periodic grid, every claim below is a statement about \(\Hr\). The algebra is machine-checked
@@ -225,6 +247,19 @@
       limited BFECC keeps 20% with almost no displacement. <span class="tag sim">simulation</span>
       <span class="source">paper Fig. 6 (appendix) · texflux/tools/make_transport_demo.py → texflux/results/theory/transport_demo.json</span></figcaption>
     </figure>
+  <div class="teaser" data-module="teaser" data-patch="media/patch_120.png" role="group" aria-labelledby="teaser-cap">
+    <div class="teaser-grid"></div>
+    <div class="teaser-bar">
+      <span class="step" data-step>step 0 / 64</span>
+      <button class="icon-btn" type="button" data-play aria-pressed="false">Play</button>
+      <button class="icon-btn" type="button" data-stepbtn>Step</button>
+      <button class="icon-btn" type="button" data-reset>Reset</button>
+      <span id="teaser-cap">Live version of paper Fig. 6: a real ground-truth texture patch (REDS, main-validation scene 120) moved by
+      (0.30, 0.15) px per step, up to 64 steps, with pure transport (no generator, no averaging; periodic grid). Bilinear blurs the
+      texture away. BFECC keeps it. OpenCV's cubic drifts, as its first-moment defect predicts, and slightly amplifies mid
+      frequencies (Proposition 1). "Energy" is the high-band energy relative to the exact translation.</span>
+    </div>
+  </div>
     <div class="thm" id="prop3">
       <div class="thm-head"><span class="name">Proposition 3 <i>incoherent averaging with correlated texture</i></span>
         <a class="lean-badge" href="proofs.html#ar1_variance">Lean: ar1_variance</a><a class="lean-badge" href="proofs.html#correlated_variance">correlated_variance</a></div>
@@ -237,7 +272,7 @@
 </section>
 
 <section class="section" id="benefit" data-kind="theory">
-  <p class="kicker"><span class="num">05</span>When filtering helps</p>
+  <p class="kicker"><span class="num">06</span>When filtering helps</p>
   <div class="section-head">
     <h2>Dissipation is also a hallucination filter</h2>
     <p>Split the generated coherent texture into the true texture \(g\) and the generator's persistent part \(b\): \(x_t = g+b+n_t\),
@@ -284,7 +319,7 @@
 </section>
 
 <section class="section" id="control" data-kind="limit">
-  <p class="kicker"><span class="num">06</span>Limits of control</p>
+  <p class="kicker"><span class="num">07</span>Limits of control</p>
   <div class="section-head">
     <h2>Two scenes, one observation</h2>
     <p>The headroom sits in the band that every frame's degradation suppresses, which is exactly where the generator hallucinates.
@@ -322,7 +357,7 @@
 </section>
 
 <section class="section" id="evidence" data-kind="empirical">
-  <p class="kicker"><span class="num">07</span>Evidence</p>
+  <p class="kicker"><span class="num">08</span>Evidence</p>
   <div class="section-head">
     <h2>Theory checked on a real generator, then pre-registered on new scenes</h2>
     <p>For an exact test, a REDS4 region is translated by sub-pixel velocities for 400 frames, degraded, regenerated with the official
@@ -399,7 +434,7 @@
 </section>
 
 <section class="section" id="studio" data-kind="empirical">
-  <p class="kicker"><span class="num">08</span>Visual comparison</p>
+  <p class="kicker"><span class="num">09</span>Visual comparison</p>
   <div class="section-head">
     <h2>Same frames, same flow, different transport</h2>
     <p>Three main-validation scenes (hard degradation, our pipeline) chosen in the paper by the per-scene LPIPS gain of BFECC over bilinear:
@@ -422,7 +457,7 @@
 </section>
 
 <section class="section" id="dgaf" data-kind="empirical">
-  <p class="kicker"><span class="num">09</span>DGAF-VSR and cost</p>
+  <p class="kicker"><span class="num">10</span>DGAF-VSR and cost</p>
   <div class="section-head">
     <h2>A fair comparison is an operator comparison</h2>
     <p>A system-level ranking would be unfair in both directions: DGAF-VSR is trained on REDS train, which contains the main-validation scenes,
@@ -457,7 +492,7 @@
 </section>
 
 <section class="section" id="related" data-kind="general">
-  <p class="kicker"><span class="num">10</span>Related work</p>
+  <p class="kicker"><span class="num">11</span>Related work</p>
   <div class="section-head">
     <h2>What existing work does, and what it leaves open</h2>
     <p>The paper's Section 2 in brief: four lines of work, what each assumes, and how this study differs.</p>
@@ -486,7 +521,7 @@
 </section>
 
 <section class="section" id="limitations" data-kind="limit">
-  <p class="kicker"><span class="num">11</span>Limitations and negative results</p>
+  <p class="kicker"><span class="num">12</span>Scope and limitations</p>
   <div class="section-head">
     <h2>What this study does not show</h2>
     <p>Reported with the same care as the positive results. Every item below is stated in the paper or its result files.</p>
@@ -514,26 +549,6 @@
     <div class="limit"><h4>Failed predictions kept</h4><p>Two predictions of the steady-state test (limited cubic BFECC off by 0.093; DIS flow
     did not add dissipation) failed and are reported. Error contraction of limited BFECC is guaranteed only for \(a&lt;0.5\).</p></div>
   </div>
-</section>
-
-<section class="section" id="story" data-kind="general">
-  <p class="kicker"><span class="num">12</span>Motivation</p>
-  <div class="section-head">
-    <h2>A motivating pipeline</h2>
-    <p>The study starts from a restore–generate–stabilise pipeline: restore with a multi-frame regressor (EDVR fine-tuned on the synthetic degradations),
-    re-sample, generate texture with a Real-ESRGAN generator, fuse frequency bands, and stabilise with the recursive filter (bilinear,
-    \(a=0.4\)). In pre-registered tests on REDS it beat STAR with the best temporal LoRA adapter at mild degradation on PSNR, LPIPS and warp
-    error (27.09 / 0.275 / 2.93 vs 26.13 / 0.330 / 4.10), tied on warp error at hard degradation and lost at an unseen one, and its output
-    visibly lost texture. A filter that improves every temporal score while removing texture raised two questions: where does the texture
-    go, and is the texture that stays the right one?</p>
-  </div>
-  <div class="lab" data-module="story" data-media="media/media.json">
-    <div class="lab-head"><h3>Motivating pipeline on REDS validation clips (hard degradation)</h3><span class="small muted">6 fps · 42 frames · cached outputs</span></div>
-    <div class="lab-main"><p class="loading">Loading frames…</p></div>
-  </div>
-  <p class="small muted prose">REDS <em>val</em> clips 015 and 003 from the earlier pre-registered round; the panels are cropped from the cached
-  comparison videos (texflux/videos/compare_*.mp4) with their burnt-in labels removed. The STAR panel is not pixel-aligned with the others in
-  these cached videos.</p>
 </section>
 
 <section class="section" id="reproduce" data-kind="general">

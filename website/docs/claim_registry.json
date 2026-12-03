@@ -480,6 +480,62 @@
    "kind": "empirical, post hoc",
    "experiment": "beta_real",
    "siteOptional": false
+  },
+  {
+   "id": "hero-warp-generator",
+   "site": "from 15.4 to 8.9 grey levels",
+   "page": "index.html",
+   "paper": "",
+   "data": {
+    "file": "website/public/media/media.json",
+    "path": "hero.stats.generator.warp_error"
+   },
+   "value": 15.4,
+   "digits": 1,
+   "kind": "website-only measurement on the hero crop (not in the paper)",
+   "siteOptional": false
+  },
+  {
+   "id": "hero-warp-filtered",
+   "site": "from 15.4 to 8.9 grey levels",
+   "page": "index.html",
+   "paper": "",
+   "data": {
+    "file": "website/public/media/media.json",
+    "path": "hero.stats.filtered.warp_error"
+   },
+   "value": 8.9,
+   "digits": 1,
+   "kind": "website-only measurement on the hero crop (not in the paper)",
+   "siteOptional": false
+  },
+  {
+   "id": "hero-corr-generator",
+   "site": "(0.14 to 0.18, where the truth is 1)",
+   "page": "index.html",
+   "paper": "",
+   "data": {
+    "file": "website/public/media/media.json",
+    "path": "hero.stats.generator.corr_hf"
+   },
+   "value": 0.14,
+   "digits": 2,
+   "kind": "website-only measurement on the hero crop (not in the paper)",
+   "siteOptional": false
+  },
+  {
+   "id": "hero-corr-filtered",
+   "site": "(0.14 to 0.18, where the truth is 1)",
+   "page": "index.html",
+   "paper": "",
+   "data": {
+    "file": "website/public/media/media.json",
+    "path": "hero.stats.filtered.corr_hf"
+   },
+   "value": 0.18,
+   "digits": 2,
+   "kind": "website-only measurement on the hero crop (not in the paper)",
+   "siteOptional": false
   }
  ]
 }

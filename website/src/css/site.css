@@ -652,3 +652,28 @@ pre.cmd { font-size: .8rem; }
 .site-footer { background: var(--band); }
 /* long paths and code never force horizontal scrolling on phones */
 .source, figcaption, .caption, table.data caption, .callout, .prose p, .section-head p, .prose li { overflow-wrap: anywhere; }
+
+/* ---------------------------------------------------------------- hero player (stably wrong, scene 120) */
+.hero-demo { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem; box-shadow: var(--shadow); max-width: 58rem; margin: 0 auto; }
+.hero-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; }
+.hero-panel { margin: 0; display: flex; flex-direction: column; gap: .4rem; }
+.hero-head { display: flex; flex-direction: column; line-height: 1.25; font-size: .86rem; }
+.hero-head span { color: var(--muted); font-size: .8rem; }
+.hero-frame { width: 100%; aspect-ratio: 1; image-rendering: pixelated; display: block; border-radius: 4px; background: #000; }
+.hero-slice { width: 100%; aspect-ratio: 120 / 50; image-rendering: pixelated; display: block; border-radius: 3px; background: #000; }
+.hero-panel { border-top: 3px solid var(--border-strong); padding-top: .55rem; }
+.hero-generator { border-top-color: var(--error); }
+.hero-filtered { border-top-color: var(--m-bilinear); }
+.hero-gt { border-top-color: var(--m-gt); }
+.hero-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; margin: .1rem 0 0; }
+.hero-stats div { background: var(--surface-2); border-radius: 4px; padding: .3rem .45rem; }
+.hero-stats dt { font-size: .68rem; color: var(--muted); line-height: 1.2; }
+.hero-stats dd { margin: 0; font-family: var(--mono); font-size: .95rem; }
+.hero-generator .hero-stats div:first-child dd { color: var(--error); }
+.hero-filtered .hero-stats div:first-child dd { color: var(--verified); }
+.hero-filtered .hero-stats div:last-child dd, .hero-generator .hero-stats div:last-child dd { color: var(--error); }
+.hero-bar { display: flex; align-items: center; gap: .6rem; margin-top: .8rem; font-size: .82rem; }
+.hero-bar .step { font-family: var(--mono); color: var(--muted); }
+.hero-cap { font-size: .84rem; line-height: 1.5; color: var(--ink-2); margin: .8rem 0 0; text-align: left; }
+.hero-fallback { margin: 0; } .hero-fallback img { width: 100%; max-width: 30rem; display: block; margin: 0 auto; }
+@media (max-width: 640px) { .hero-grid { gap: .4rem; } .hero-stats { grid-template-columns: 1fr; } .hero-head span { display: none; } .hero-stats dt { font-size: .6rem; } }

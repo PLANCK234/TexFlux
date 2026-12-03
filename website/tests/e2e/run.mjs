@@ -82,8 +82,22 @@ await t('proof links from the paper page point to existing theorems', async () =
   await ctx.close();
 });
 
+await t('hero: three synchronised layers, x–t slices and stepping', async () => {
+  const { page, ctx } = await open('index.html');
+  await page.waitForSelector('.hero-demo[data-ready=true]');
+  assert((await page.locator('.hero-panel').count()) === 3, 'three panels');
+  assert((await page.locator('.hero-slice').count()) === 3, 'three x–t slices');
+  await page.click('.hero-demo [data-play]');               // pause (autoplay is on unless reduced motion)
+  const f0 = await page.locator('.hero-demo [data-frame]').textContent();
+  await page.click('.hero-demo [data-step]');
+  const f1 = await page.locator('.hero-demo [data-frame]').textContent();
+  assert(f0 !== f1, `frame counter advances: ${f0} -> ${f1}`);
+  await ctx.close();
+});
+
 await t('teaser: stepping transports the texture and reports drift', async () => {
   const { page, ctx } = await open('index.html');
+  await page.locator('.teaser').scrollIntoViewIfNeeded();
   await page.waitForSelector('.teaser[data-ready=true]');
   const before = await page.locator('.teaser [data-r]').nth(3).textContent();
   for (let i = 0; i < 10; i++) await page.click('.teaser [data-stepbtn]');
