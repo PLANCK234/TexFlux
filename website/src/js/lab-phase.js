@@ -145,7 +145,7 @@ export async function mount(root) {
     const verdict = Math.abs(lam) < 1e-9 ? 'undecided (Λ = 0)' : lam > 0 ? 'yes: small weights lower the error' : 'no: small weights raise the error';
     const glob = ea < e0 - 1e-12 ? 'lower' : ea > e0 + 1e-12 ? 'higher' : 'equal';
     read.innerHTML = `<div class="readouts">
-      <div class="readout-cell"><div class="k">Λ (Eq. 23)</div><div class="v">${fmt(lam, 4)}</div></div>
+      <div class="readout-cell"><div class="k">Λ (Eq. 13)</div><div class="v">${fmt(lam, 4)}</div></div>
       <div class="readout-cell"><div class="k">local improvement predicted</div><div class="v" style="font-size:.95rem">${verdict}</div></div>
       <div class="readout-cell"><div class="k">E(0), no propagation</div><div class="v">${fmt(e0, 4)}</div></div>
       <div class="readout-cell"><div class="k">E(a) at a = ${V.a.toFixed(2)}</div><div class="v">${fmt(ea, 4)}<small>${glob} than E(0)</small></div></div>

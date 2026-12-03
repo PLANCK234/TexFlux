@@ -1,0 +1,92 @@
+% Overview figure (paper Fig. 2). Thumbnails come from tools/make_pipeline.py; the spectra in (b) are schematic.
+\documentclass[border=2pt]{standalone}
+\usepackage{mathptmx}\usepackage{amssymb}
+\usepackage{graphicx,xcolor,tikz,pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{arrows.meta,positioning,calc,patterns,backgrounds,fit}
+\definecolor{true}{HTML}{2E8B57}\definecolor{hall}{HTML}{E08A1E}\definecolor{flick}{HTML}{C8423A}
+\definecolor{filt}{HTML}{2F6FDE}\definecolor{ink}{HTML}{222222}\definecolor{muted}{HTML}{6A6A6A}
+\tikzset{
+  >={Stealth[length=4.5pt,width=3.8pt]}, every node/.style={font=\footnotesize, text=ink},
+  thumb/.style={inner sep=0pt, draw=muted, line width=0.35pt},
+  blk/.style={rounded corners=2.5pt, draw=#1, line width=0.7pt, fill=#1!6, align=center, inner sep=2.5pt},
+  lbl/.style={font=\scriptsize, text=muted, align=center},
+  flow/.style={->, line width=0.7pt, draw=ink!80},
+  tag/.style={rounded corners=2pt, fill=#1!10, draw=#1, line width=0.5pt, font=\scriptsize, inner sep=2.4pt, align=center},
+  panel/.style={font=\small\bfseries, anchor=west, inner sep=0pt},
+}
+\newcommand{\Th}{1.62cm}
+\begin{document}
+\begin{tikzpicture}
+%=== (a) the setting ================================================================================================================
+\node[panel] at (-0.81, 2.0) {(a)\enspace Setting\textmd{: a frozen per-frame generator, then a flow-guided recursive filter}};
+\node[thumb] (lr) at (0,0) {\includegraphics[width=\Th]{thumb_lr.png}};
+\node[lbl, below=2pt of lr] {low-res frames};
+\node[blk=muted, minimum width=1.75cm, minimum height=0.9cm] (G) at (2.45,0) {per-frame\\generator};
+\node[thumb] (xb) at (4.62,0.12) {\includegraphics[width=\Th]{thumb_gen2.png}};
+\node[thumb] (x) at (4.5,0) {\includegraphics[width=\Th]{thumb_gen.png}};
+\node[lbl, below=2pt of x] {$x_t$: sharp, flickers};
+\node[circle, draw=filt, fill=filt!8, line width=0.8pt, inner sep=0pt, minimum size=0.55cm] (sum) at (7.55,0) {\large$+$};
+\node[thumb] (s) at (9.95,0) {\includegraphics[width=\Th]{thumb_out.png}};
+\node[lbl, above=2pt of s] (slab) {$s_t$: stable};
+\node[blk=filt, minimum width=2.3cm, minimum height=0.78cm] (T) at (7.55,-1.75) {warp along the flow, $T_t$\\[-1pt]{\scriptsize\color{muted}bilinear\,/\,OGWM\,/\,BFECC}};
+\node[blk=filt, minimum width=1.05cm, minimum height=0.78cm] (D) at (9.95,-1.75) {delay};
+\draw[flow] (lr) -- (G); \draw[flow] (G) -- (x.west);
+\draw[flow] (xb.east |- sum) -- node[above, font=\scriptsize] {$1-a$} (sum);
+\draw[flow] (sum) -- (s.west);
+\draw[flow] (s.south) -- (D.north);
+\draw[flow] (D) -- node[below, font=\scriptsize, inner sep=2pt] {$s_{t-1}$} (T);
+\draw[flow] (T) -- node[right, font=\scriptsize] {$a$} (sum);
+\begin{scope}[on background layer]
+  \node[draw=filt, dashed, rounded corners=4pt, line width=0.5pt, fit=(sum)(T)(D)(s)(slab), inner xsep=7pt, inner ysep=5pt] (filter) {};
+\end{scope}
+\node[font=\scriptsize, text=filt, anchor=north west, inner sep=2pt] at (filter.south west) {recursive filter};
+\node[tag=true, minimum width=2.9cm, anchor=west] (ok) at (11.6,0.42) {frame differences: stable \,\checkmark};
+\node[tag=flick, minimum width=2.9cm, anchor=west] (bad) at (11.6,-0.42) {agreement with the truth\\[-1pt]($\gamma$, $E_{\mathrm{temp}}$): wrong \,$\times$};
+\draw[flow] (s.east) -- ++(0.4,0) |- (ok.west); \draw[flow] (s.east) -- ++(0.4,0) |- (bad.west);
+\node[thumb] (gt) at (16.15,0) {\includegraphics[width=\Th]{thumb_gt.png}};
+\node[lbl, below=2pt of gt] {ground truth};
+\draw[densely dashed, draw=flick, line width=0.6pt] (bad.east) -- (gt.west |- bad.east);
+%=== (b) what the filter does to generated fine texture (schematic) ===============================================================
+\node[panel] at (-0.81, -3.15) {(b)\enspace What the filter does to generated fine texture \textmd{\color{muted}(schematic spectra)}};
+\pgfmathdeclarefunction{T}{1}{\pgfmathparse{exp(-(#1/0.08)^2)}}
+\pgfmathdeclarefunction{H}{1}{\pgfmathparse{0.8*(1-exp(-(#1/0.1)^2))*exp(-0.9*#1)}}
+\pgfmathdeclarefunction{N}{1}{\pgfmathparse{0.6*(1-exp(-(#1/0.09)^2))*exp(-0.5*#1)}}
+\pgfmathdeclarefunction{D}{1}{\pgfmathparse{exp(-(#1/0.32)^2)}}
+\pgfplotsset{spec/.style={scale only axis, width=4.3cm, height=1.75cm, xmin=0, xmax=0.5, ymin=0, ymax=1.5,
+  axis lines=left, axis line style={muted, line width=0.5pt, -{Stealth[length=3pt]}}, tick style={muted}, xtick={0,0.125,0.5},
+  xticklabels={$0$,$0.125$,$0.5$}, ytick=\empty, tick label style={font=\scriptsize, text=muted},
+  xlabel={frequency (cycles/pixel)}, xlabel style={font=\scriptsize, text=muted, yshift=3pt},
+  stack plots=y, area style, domain=0:0.5, samples=60, clip=false,
+  title style={font=\scriptsize\bfseries, yshift=-2pt}}}
+\begin{axis}[spec, at={(-0.55cm,-6.1cm)}, anchor=south west, name=b1, title={generated frame $x_t$}]
+  \addplot[fill=true, draw=none] {T(x)} \closedcycle;
+  \addplot[fill=hall, draw=none] {H(x)} \closedcycle;
+  \addplot[fill=flick, draw=none] {N(x)} \closedcycle;
+\end{axis}
+\begin{axis}[spec, at={(-0.55cm,-6.1cm)}, anchor=south west, stack plots=false, axis lines=none, title={}]
+  \fill[pattern=north east lines, pattern color=muted!55] (axis cs:0.125,0) rectangle (axis cs:0.5,1.5);
+  \draw[densely dashed, muted, line width=0.5pt] (axis cs:0.125,0) -- (axis cs:0.125,1.5);
+\end{axis}
+\begin{axis}[spec, at={(8.0cm,-6.1cm)}, anchor=south west, name=b2, title={filtered frame $s_t$}]
+  \addplot[fill=true, draw=none] {T(x)*D(x)} \closedcycle;
+  \addplot[fill=hall, draw=none] {H(x)*D(x)} \closedcycle;
+  \addplot[fill=flick, draw=none] {0.22*N(x)} \closedcycle;
+\end{axis}
+\begin{axis}[spec, at={(8.0cm,-6.1cm)}, anchor=south west, stack plots=false, axis lines=none, title={}]
+  \fill[pattern=north east lines, pattern color=muted!55] (axis cs:0.125,0) rectangle (axis cs:0.5,1.5);
+  \draw[densely dashed, muted, line width=0.5pt] (axis cs:0.125,0) -- (axis cs:0.125,1.5);
+\end{axis}
+\coordinate (mid) at ($(b1.east)!0.5!(b2.west)$);
+\node[tag=hall, minimum width=2.9cm] (diss) at ($(mid)+(0,0.48)$) {\textbf{dissipation} blurs coherent\\texture, true and invented};
+\node[tag=flick, minimum width=2.9cm] (avg) at ($(mid)+(0,-0.42)$) {\textbf{averaging} cancels flicker,\\less if it is correlated in time};
+\draw[flow] ($(b1.east)+(0.05,0.03)$) -- ($(b2.west)+(-0.05,0.03)$);
+\node[anchor=north west, align=left, font=\scriptsize, inner sep=0pt] (leg) at ($(b2.north east)+(0.55,0.1)$) {%
+  \tikz\fill[true] (0,0) rectangle (0.26,0.15);\; true texture (share $\gamma$)\\[2pt]
+  \tikz\fill[hall] (0,0) rectangle (0.26,0.15);\; persistent hallucination\\[2pt]
+  \tikz\fill[flick] (0,0) rectangle (0.26,0.15);\; flicker\\[2pt]
+  \tikz\fill[pattern=north east lines, pattern color=muted] (0,0) rectangle (0.26,0.15);\; beyond the input's Nyquist frequency:\\[-1pt]
+  \hspace{0.42cm}true and invented texture reach\\[-1pt]\hspace{0.42cm}the observations only as a sum};
+\node[tag=hall, anchor=north west, align=left, font=\scriptsize\bfseries] at ($(leg.south west)+(0,-0.18)$) {what is kept is mostly persistent\\hallucination: \emph{stably wrong}};
+\end{tikzpicture}
+\end{document}

@@ -103,7 +103,7 @@
   <div class="section-head">
     <h2>Fitted on frames 100–199, predicted on 200–399</h2>
     <p>On 400 frames of official Real-ESRGAN output for a translating REDS4 region, the texture statistics are estimated on frames 100–199
-    and used to predict the kept incoherent energy (Eq. 13) and the temporal error (Eq. 18) on frames 200–399, over 144 cells (two
+    and used to predict the kept incoherent energy (Eq. 7) and the temporal error (Eq. 12) on frames 200–399, over 144 cells (two
     velocities, three transports, three weights, eight bands). Transfer uses statistics from the other velocity. This is a temporal hold-out
     on the same sequences, not a cross-dataset validation.</p>
   </div>
@@ -127,7 +127,7 @@
     <div class="callout caveat">
       <p class="callout-title">Read the model's assumptions</p>
       <p>As in the formal model, the transport amplitude \(h\) acts on the coherent texture, and the random texture follows the
-      exact-transport AR(1) law (Eq. 14). Proposition 4 is a <strong>local</strong> criterion: \(\Lambda&gt;0\) guarantees that small
+      exact-transport AR(1) law (Eq. 8). Proposition 4 is a <strong>local</strong> criterion: \(\Lambda&gt;0\) guarantees that small
       weights help, not that every weight does. Press <em>Counterexample</em> to see the error vanish at \(a=2/3\) and grow again.</p>
     </div>
   </div>

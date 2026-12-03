@@ -9,12 +9,11 @@ import sys
 from pathlib import Path
 
 import cv2
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
+import numpy as np
 
 R = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(R / 'tools'))
+from paperstyle import COL, badge, clean_image_axes, plt, save  # noqa: E402,F401
 sys.path.insert(0, str(R / 'eptp'))
 try:  # eptp imports shared pipeline modules, one of which imports skimage metrics that this figure does not use
     import skimage.metrics  # noqa: F401
@@ -77,21 +76,27 @@ def main():
         return g - cv2.GaussianBlur(g, (0, 0), 1.5)
     e_ref = float((crop(hp(ref)) ** 2).sum())
     stats = {}
-    fig, axs = plt.subplots(2, len(cols), figsize=(3.3, 1.75), gridspec_kw={'hspace': 0.05, 'wspace': 0.05})
-    for c, (name, img) in enumerate(cols):
-        energy = float((crop(hp(img)) ** 2).sum()) / e_ref
-        stats[name] = {'energy': round(energy, 3), 'drift_px': round(drift(ref, img, n), 3)}
+    for name, img in cols:
+        stats[name] = {'energy': round(float((crop(hp(img)) ** 2).sum()) / e_ref, 3), 'drift_px': round(drift(ref, img, n), 3)}
+    shown = [cols[i] for i in (0, 1, 2, 4)]  # exact, bilinear, OpenCV cubic, limited BFECC; Lanczos-4 is reported in the caption
+    # reference crosshair through the strongest vertical and horizontal edges of the exact shift: displacement shows against it
+    hr = crop(hp(ref)); gx = np.abs(np.diff(hr, axis=1)).sum(0); gy = np.abs(np.diff(hr, axis=0)).sum(1)
+    xc, yc = int(np.argmax(gx[8:-8])) + 8.5, int(np.argmax(gy[8:-8])) + 8.5
+    cell = (COL - 0.02) / len(shown)
+    h = 2 * cell + 0.32
+    fig, axs = plt.subplots(2, len(shown), figsize=(COL, h))
+    for c, (name, img) in enumerate(shown):
         axs[0, c].imshow(np.clip(crop(img)[..., ::-1] / 255, 0, 1), interpolation='nearest')
         axs[1, c].imshow(np.clip(0.5 + 4 * crop(hp(img)) / 255, 0, 1), cmap='gray', vmin=0, vmax=1, interpolation='nearest')
-        axs[0, c].set_title(name, fontsize=6)
-        axs[1, c].set_xlabel(f'{100 * energy:.0f}%  ·  {stats[name]["drift_px"]:.2f}px', fontsize=5.5)
+        axs[0, c].set_title(name, fontsize=7.5)
+        st = stats[name]
+        axs[1, c].set_xlabel(f'{100 * st["energy"]:.0f}% · {st["drift_px"]:.1f} px', fontsize=6.5, labelpad=2)
         for ax in axs[:, c]:
-            ax.set_xticks([]); ax.set_yticks([])
-            for sp in ax.spines.values():
-                sp.set_linewidth(0.4); sp.set_color('#888888')
-    axs[0, 0].set_ylabel('patch', fontsize=6); axs[1, 0].set_ylabel('high band ×4', fontsize=6)
-    fig.subplots_adjust(left=0.06, right=0.995, top=0.9, bottom=0.12)
-    fig.savefig(out / 'fig_transport.pdf', dpi=300); fig.savefig(out / 'fig_transport.png', dpi=220); plt.close(fig)
+            clean_image_axes(ax)
+            ax.axvline(xc, color='#00B4D8', lw=0.6, ls=(0, (2, 1.5))); ax.axhline(yc, color='#00B4D8', lw=0.6, ls=(0, (2, 1.5)))
+    badge(axs[0, 0], 'patch', fs=6); badge(axs[1, 0], 'high band ×4', fs=6)
+    fig.subplots_adjust(left=0.003, right=0.997, top=1 - 0.15 / h, bottom=0.14 / h, wspace=0.03, hspace=0.04)
+    save(fig, out, 'fig_transport', dpi=300)
     (R / 'results' / 'theory' / 'transport_demo.json').write_text(json.dumps({'velocity': V, 'steps': T, 'crop': C, 'columns': stats}, indent=1))
     print(json.dumps(stats))
 

@@ -127,15 +127,15 @@ export function mount(root) {
       c.dots(per(nn.map((v) => v)), { key: 'generator', r: 2.5 });
       c.dots(per(nu_), { key: 'bilinear', r: 2.5 });
       c.hover([{ key: 'generator', label: 'input S_n(ν)', at: Sn }, { key: 'bilinear', label: 'output |G(ν)|² S_n(ν)', at: (v) => G2(v) * Sn(v) }], { title: (v) => `ν = ${(v / Math.PI).toFixed(3)}π`, format: (v) => v.toExponential(2) });
-      legend(b, [{ key: 'generator', label: 'random input texture' }, { key: 'bilinear', label: 'after recursion (joint response G, Eq. 10)' }]);
+      legend(b, [{ key: 'generator', label: 'random input texture' }, { key: 'bilinear', label: 'after recursion (joint response G, Prop. 2)' }]);
     }
     table.innerHTML = `<div class="table-wrap"><table class="data"><thead><tr><th class="l" scope="col">Steady-state quantity</th><th scope="col">simulation</th><th scope="col">closed form</th><th scope="col">i.i.d. law</th></tr></thead><tbody>
-      <tr><td class="l">kept incoherent energy E|ν|² (Eq. 16)</td><td>${fmt(vNu, 4)}</td><td>${fmt(Vth, 4)}</td><td>${fmt(Viid, 4)}</td></tr>
-      <tr><td class="l">temporal error E|ν_t − ν_{t−1}|² (Eq. 21)</td><td>${fmt(eT, 4)}</td><td>${fmt(Eth, 4)}</td><td>—</td></tr>
-      <tr><td class="l">error to the truth E|s − g|² (Eq. 19)</td><td>${fmt(eG, 4)}</td><td>${fmt(errTh, 4)}</td><td>—</td></tr>
+      <tr><td class="l">kept incoherent energy E|ν|² (Eq. 7)</td><td>${fmt(vNu, 4)}</td><td>${fmt(Vth, 4)}</td><td>${fmt(Viid, 4)}</td></tr>
+      <tr><td class="l">temporal error E|ν_t − ν_{t−1}|² (Eq. 12)</td><td>${fmt(eT, 4)}</td><td>${fmt(Eth, 4)}</td><td>—</td></tr>
+      <tr><td class="l">error to the truth E|s − g|² (Eq. 10)</td><td>${fmt(eG, 4)}</td><td>${fmt(errTh, 4)}</td><td>—</td></tr>
       <tr><td class="l">same without propagation, |b|² + σ²</td><td>—</td><td>${fmt(err0, 4)}</td><td>—</td></tr>
       </tbody><caption>Simulation: ${T - w0} frames after a ${w0}-frame transient, so sample values scatter around the closed forms. With h &lt; 1 the
-      random texture is transported with the same amplitude, x = a·h in Eq. (13). Propagation ${errTh < err0 ? 'lowers' : 'raises'} the error to the truth here
+      random texture is transported with the same amplitude, x = a·h in Eq. (7). Propagation ${errTh < err0 ? 'lowers' : 'raises'} the error to the truth here
       (${fmt(errTh, 3)} vs ${fmt(err0, 3)}).</caption></table></div>`;
   }
   run();

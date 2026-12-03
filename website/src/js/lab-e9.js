@@ -12,7 +12,7 @@ export async function mount(root) {
   const idx = Object.fromEntries(d.columns.map((c, i) => [c, i]));
   let metric = 'err_V';
   const head = document.createElement('div'); main.appendChild(head);
-  seg(head, { label: 'Predicted quantity', options: [['err_V', 'Kept incoherent energy (Eq. 16)'], ['err_Etime', 'Temporal error (Eq. 21)']], value: metric, onChange: (v) => { metric = v; draw(); } });
+  seg(head, { label: 'Predicted quantity', options: [['err_V', 'Kept incoherent energy (Eq. 7)'], ['err_Etime', 'Temporal error (Eq. 12)']], value: metric, onChange: (v) => { metric = v; draw(); } });
   const grid = document.createElement('div'); grid.className = 'chart-grid'; grid.style.marginTop = '.8rem'; main.appendChild(grid);
   const table = document.createElement('div'); main.appendChild(table);
   const colors = { iid: 'var(--m-neutral)', ar1: 'var(--m-bilinear)', ar2: 'var(--m-bfecc)', emp: 'var(--m-cubic)' };

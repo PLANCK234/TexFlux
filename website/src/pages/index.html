@@ -167,7 +167,7 @@
         <tr><td class="l">γ</td><td class="l">share of the true texture the output reproduces (1 all, 0 none)</td></tr>
         <tr><td class="l">π</td><td class="l">persistence of the texture unrelated to the truth, relative to real texture</td></tr>
       </tbody>
-      <caption>Vocabulary (paper Table 1). Figure 3 shows the first four terms as the colours of an energy budget.</caption>
+      <caption>Vocabulary (paper Sec. 3.1). Figure 3 shows the first four terms as the colours of an energy budget.</caption>
     </table></div>
   </div>
 
@@ -177,7 +177,7 @@
     <figcaption><span class="fig-num">Figure 3.</span><b class="lead">Where the texture goes (\(a=0.8\)).</b> Share of the generator's energy per band that is
     kept or lost, split into coherent and incoherent parts. Bilinear loses coherent texture to transport, BFECC keeps it, OGWM keeps the
     least coherent texture and the most flicker. <span class="tag empirical">empirical</span>
-    <span class="source">paper Fig. 5 · <a href="figures/fig_budget.pdf">PDF</a> · texflux/figures/fig_budget.png</span></figcaption>
+    <span class="source">paper Fig. 6 (appendix) · <a href="figures/fig_budget.pdf">PDF</a> · texflux/figures/fig_budget.png</span></figcaption>
   </figure>
 </section>
 
@@ -279,7 +279,7 @@
     ten frequency bands of the two sequences, coloured by the measured optimal weight. (b) Luma PSNR to the ground truth for fixed weights
     and for per-frequency weights chosen with knowledge of \(g,b\) (dashed) or from observations only (dotted).
     <span class="tag empirical">empirical</span> <span class="tag posthoc">post hoc</span>
-    <span class="source">paper Fig. 6 · texflux/results/longseq/E8_benefit.json</span></figcaption>
+    <span class="source">paper Fig. 7 (appendix) · texflux/results/longseq/E8_benefit.json</span></figcaption>
   </figure>
 </section>
 
@@ -393,7 +393,7 @@
     <figcaption><span class="fig-num">Figure 7.</span><b class="lead">Under an independent flow, transports that keep more texture lower LPIPS and cost PSNR and temporal truthfulness; no filtering (star) is worst on \(\Et\).</b>
     20 scenes, hard, our pipeline: LPIPS, PSNR and \(\Et\) against the warp error under RAFT flow on the ground truth,
     \(a\in\{0.2,\dots,0.9\}\) right to left. <span class="tag empirical">empirical</span> <span class="tag posthoc">post hoc</span>
-    <span class="source">paper Fig. 8 · texflux/results/indep/</span></figcaption>
+    <span class="source">paper Fig. 8 (appendix) · texflux/results/indep/</span></figcaption>
   </figure>
   <p><a class="btn" href="results.html">Open the Experiment Explorer: 5,460 per-scene results, filters, CSV/JSON export →</a></p>
 </section>
@@ -411,11 +411,11 @@
     <div class="lab-main"><p class="loading">Loading frames…</p></div>
   </div>
   <figure class="fig wide">
-    <img class="paper-fig" src="figures/fig_qualitative_typical.png" alt="Crops, high band and x-t slices of ground truth, generator, bilinear, BFECC, Lanczos-4 and OGWM for clip 120." loading="lazy">
-    <figcaption><span class="fig-num">Figure 8.</span><b class="lead">Static version (paper Fig. 7):</b> crop, high band (\(\sigma=1.5\), ×4) and \(x\)–\(t\)
-    slice. Bilinear smooths the generator's high band away, BFECC and Lanczos keep more of it, and none recovers the ground truth's
-    texture at this degradation. <span class="tag empirical">empirical</span>
-    <span class="source">texflux/figures/fig_qualitative_typical.png · best/worst: <a href="figures/fig_qualitative_best_worst.png">fig_qualitative_best_worst</a></span></figcaption>
+    <img class="paper-fig" src="figures/fig_qualitative_main.png" alt="Scene 192: crops, high band and the absolute error of the high band against the ground truth for ground truth, generator, bilinear, limited BFECC, Lanczos-4 and OGWM." loading="lazy">
+    <figcaption><span class="fig-num">Figure 8.</span><b class="lead">Sharper transports keep more of the generator's texture, and that texture is not the truth's (paper Fig. 5).</b>
+    Scene 192 (hard, our pipeline, \(a=0.8\)): crop of frame 40, its high band (\(\sigma=1.5\), ×4) and the absolute error of that high
+    band against the ground truth (mean in grey levels in the corner). <span class="tag empirical">empirical</span>
+    <span class="source">texflux/figures/fig_qualitative_main.png · scenes 120 and 096: <a href="figures/fig_qualitative_more.png">fig_qualitative_more</a></span></figcaption>
   </figure>
 </section>
 
@@ -449,7 +449,7 @@
         <tr><td class="l">EDVR restorer</td><td>324 ms</td><td>5.0 TFLOPs</td></tr>
         <tr><td class="l">DGAF-VSR</td><td>17–22 s</td><td>≈292 TFLOPs · 12.9 GiB</td></tr>
       </tbody>
-      <caption>Cost (paper §5.6). GPU and network rows: RTX A6000; the DIS-flow row was timed separately on a 16-thread desktop CPU, as the paper states. <span class="source">source: texflux/results/cost/*.json</span></caption>
+      <caption>Cost (paper App. D). GPU and network rows: RTX A6000; the DIS-flow row was timed separately on a 16-thread desktop CPU, as the paper states. <span class="source">source: texflux/results/cost/*.json</span></caption>
     </table></div>
   </div>
 </section>
@@ -504,7 +504,7 @@
     <div class="limit"><h4>Statistics depend on motion</h4><p>Temporal statistics fitted at one velocity predict the other velocity's kept
     energy with a median error of 14–15% (temporal error: 22–24%), versus 0.8–3% within a velocity.</p></div>
     <div class="limit"><h4>Bias is invisible to temporal differences</h4><p>Persistent generator bias does not appear in the
-    ground-truth-relative temporal error at all (Eq. 17), and in the band the degradations erase it cannot be separated from true texture.</p></div>
+    ground-truth-relative temporal error at all (Eq. 11), and in the band the degradations erase it cannot be separated from true texture.</p></div>
     <div class="limit"><h4>Oracle ≠ controller</h4><p>The 0.9 dB per-frequency headroom needs the truth; the observation-only rule gets 25.10 dB
     vs 25.12 dB for the best fixed weight. Scene-level transport selection gains almost nothing.</p></div>
     <div class="limit"><h4>Small effects</h4><p>The probe's LPIPS gain is 0.005–0.009, with a PSNR cost and lower correlation with the
@@ -545,7 +545,7 @@
   </div>
   <div class="trace" aria-label="Traceability chain">
     <div><b>Claim</b>LPIPS ↓ with BFECC, 59/60 scenes (hard)</div>
-    <div><b>Paper</b>Table 4, H1, §5.3</div>
+    <div><b>Paper</b>Table 2, H1, §5.3</div>
     <div><b>Source data</b>results/stats/hypothesis_stats.json</div>
     <div><b>Script</b>experiments/stats/hypothesis_stats.py</div>
     <div><b>Shown as</b>Table on this page · Explorer</div>

@@ -27,3 +27,6 @@ texflux/paper/*.brf
 texflux/paper/*.synctex.gz
 texflux/paper/*.fls
 texflux/paper/*.fdb_latexmk
+texflux/figures/src/*.aux
+texflux/figures/src/*.log
+texflux/figures/src/*.pdf

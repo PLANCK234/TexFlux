@@ -1,35 +1,35 @@
-"""Qualitative figure (review 4.3): local crops and space-time slices for GT, the generator output (no propagation) and the
-transports at a = 0.8, on validation-6 hard clips chosen by the per-clip LPIPS gain of B over L (best / typical / worst).
-Crop: the 96x96 window of frame 40 with the highest ground-truth sigma-1.5 high-band energy. Space-time slice: the crop's centre
-row over all 50 frames (time runs downwards); straight, sharp streaks = stable texture, blur = dissipation, jitter = flicker.
+"""Qualitative comparison on main-validation (val6) hard clips, our pipeline, a = 0.8: ground truth, the generator output (no
+filtering) and four transports. Rows: the 96x96 crop of frame 40 with the most ground-truth high-band energy, its high band
+(sigma 1.5, x4), the absolute error of that high band against the ground truth (mean in grey levels printed in the panel), and
+optionally the crop's centre row over all 50 frames (time downwards; straight streaks = stable texture, jitter = flicker).
+  fig_qualitative_main  scene 192 (best by the LPIPS gain of BFECC over bilinear), three rows (paper Fig. 7)
+  fig_qualitative_more  scenes 120 (typical) and 096 (worst), four rows (appendix)
 usage: make_qualitative.py VAL6_DIR FIG_DIR"""
 import sys
 from pathlib import Path
 
 import cv2
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
+import numpy as np
 
 R = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(R / 'eptp')); sys.path.insert(0, str(R.parent / 'generative_vsr')); sys.path.insert(0, str(R.parent / 'vsr_reproduction'))
+sys.path.insert(0, str(R / 'tools')); sys.path.insert(0, str(R / 'eptp'))
+sys.path.insert(0, str(R.parent / 'generative_vsr')); sys.path.insert(0, str(R.parent / 'vsr_reproduction'))
+from paperstyle import FULL, badge, clean_image_axes, plt, save  # noqa: E402
 import transports_more  # noqa: E402
 
 transports_more.install()
 from eptp import flow, propagate  # noqa: E402
 from benchmark import read_dir  # noqa: E402
 
-COLS = [('GT', None), ('generator', None), ('bilinear', ('lin', 'plain')), ('limited BFECC', ('lin', 'bfecc')),
+COLS = [('ground truth', None), ('generator', None), ('bilinear', ('lin', 'plain')), ('limited BFECC', ('lin', 'bfecc')),
         ('Lanczos-4', ('lz', 'plain')), ('OGWM', ('lin', 'ogwmc'))]
-A, F, W = 0.8, 40, 96
+A, F, W, EMAX = 0.8, 40, 96, 40
 
 
 def best_window(img):
     g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float32)
     hp = (g - cv2.GaussianBlur(g, (0, 0), 1.5)) ** 2
     e = cv2.boxFilter(hp, -1, (W, W), normalize=False)
-    h, w = g.shape
     e[:W // 2 + 8], e[-W // 2 - 8:], e[:, :W // 2 + 8], e[:, -W // 2 - 8:] = 0, 0, 0, 0
     y, x = np.unravel_index(np.argmax(e), e.shape)
     return y - W // 2, x - W // 2
@@ -38,57 +38,65 @@ def best_window(img):
 def panels(v6, clip):
     gt = read_dir(Path(v6) / 'gt' / clip); x = read_dir(Path(v6) / 'rdgcvt_hard' / clip)
     flows = [None] + [(flow(x[t], x[t - 1]), flow(x[t - 1], x[t])) for t in range(1, len(x))]
-    seqs = {'GT': gt, 'generator': x}
+    seqs = {COLS[0][0]: gt, COLS[1][0]: x}
     for name, spec in COLS[2:]:
-        seqs[name] = [np.clip(np.rint(y), 0, 255).astype(np.uint8)
-                      for y in propagate(x, A, spec[0], spec[1], True, 1.0, flows=flows)]
+        seqs[name] = [np.clip(np.rint(y), 0, 255).astype(np.uint8) for y in propagate(x, A, spec[0], spec[1], True, 1.0, flows=flows)]
     y0, x0 = best_window(gt[F])
-    crops = {k: s[F][y0:y0 + W, x0:x0 + W, ::-1] for k, s in seqs.items()}
+    crops = {k: np.ascontiguousarray(s[F][y0:y0 + W, x0:x0 + W, ::-1]) for k, s in seqs.items()}
     slices = {k: np.stack([f[y0 + W // 2, x0:x0 + W, ::-1] for f in s], 0) for k, s in seqs.items()}
-
-    def hp(img):
-        g = cv2.cvtColor(np.ascontiguousarray(img[..., ::-1]), cv2.COLOR_BGR2GRAY).astype(np.float32)
-        return np.clip(0.5 + 4 * (g - cv2.GaussianBlur(g, (0, 0), 1.5)) / 255, 0, 1)
-    highs = {k: hp(c) for k, c in crops.items()}
 
     def band(img):  # luma high band in grey levels
         g = cv2.cvtColor(np.ascontiguousarray(img[..., ::-1]), cv2.COLOR_BGR2GRAY).astype(np.float32)
         return g - cv2.GaussianBlur(g, (0, 0), 1.5)
-    errs = {k: np.abs(band(c) - band(crops['GT'])) for k, c in crops.items()}
+    highs = {k: np.clip(0.5 + 4 * band(c) / 255, 0, 1) for k, c in crops.items()}
+    errs = {k: np.abs(band(c) - band(crops[COLS[0][0]])) for k, c in crops.items()}
     return crops, highs, slices, errs
 
 
-def figure(v6, clips, out, title):
-    K = 4
-    fig, axs = plt.subplots(K * len(clips), len(COLS), figsize=(6.9, 4.6 * len(clips)),
-                            gridspec_kw={'height_ratios': [96, 96, 96, 50] * len(clips)})
-    for r, (clip, label) in enumerate(clips):
+def figure(v6, clips, out, title, xt=True):
+    rows = ['crop', 'high', 'err'] + (['xt'] if xt else [])
+    ratios = {'crop': 96, 'high': 96, 'err': 96, 'xt': 50}
+    K, n = len(rows), len(COLS)
+    w = FULL; cell = (w - 0.02) / n
+    h = sum(ratios[r] / 96 * cell for r in rows) * len(clips) + 0.18 + 0.08 * (len(clips) - 1)
+    fig, axs = plt.subplots(K * len(clips), n, figsize=(w, h), gridspec_kw={'height_ratios': [ratios[r] for r in rows] * len(clips)})
+    label = {'crop': f'frame {F}', 'high': 'high band ×4', 'err': '|error| of high band', 'xt': 'x–t slice'}
+    for ci, (clip, tag) in enumerate(clips):
         crops, highs, slices, errs = panels(v6, clip)
         for c, (name, _) in enumerate(COLS):
-            a1, a3, a4, a2 = axs[K * r, c], axs[K * r + 1, c], axs[K * r + 2, c], axs[K * r + 3, c]
-            a1.imshow(crops[name], interpolation='nearest'); a2.imshow(slices[name], interpolation='nearest', aspect='auto')
-            a3.imshow(highs[name], cmap='gray', vmin=0, vmax=1, interpolation='nearest')
-            a4.imshow(errs[name], cmap='inferno', vmin=0, vmax=40, interpolation='nearest')
-            if name != 'GT':
-                a4.text(3, 90, f'{errs[name].mean():.1f}', color='white', fontsize=6.5, va='bottom')
-            for ax in (a1, a2, a3, a4):
-                ax.set_xticks([]); ax.set_yticks([])
-                for sp in ax.spines.values():
-                    sp.set_linewidth(0.4); sp.set_color('#888888')
-            if r == 0:
-                a1.set_title(name, fontsize=7.5, fontweight='normal')
-        axs[K * r, 0].set_ylabel(f'{label}\nclip {clip}', fontsize=7)
-        axs[K * r + 1, 0].set_ylabel('high band ×4', fontsize=7)
-        axs[K * r + 2, 0].set_ylabel('|error| of\nhigh band', fontsize=7)
-        axs[K * r + 3, 0].set_ylabel('x–t slice', fontsize=7)
-    fig.subplots_adjust(left=0.07, right=0.995, top=0.95 if len(clips) == 1 else 0.97, bottom=0.01, wspace=0.04, hspace=0.06)
-    fig.savefig(out / f'{title}.pdf', dpi=300); fig.savefig(out / f'{title}.png', dpi=200); plt.close(fig)
+            for ri, row in enumerate(rows):
+                ax = axs[K * ci + ri, c]; clean_image_axes(ax)
+                if row == 'crop':
+                    ax.imshow(crops[name], interpolation='nearest')
+                elif row == 'high':
+                    ax.imshow(highs[name], cmap='gray', vmin=0, vmax=1, interpolation='nearest')
+                elif row == 'err':
+                    if c == 0:  # the ground truth has no error: show the colour scale instead of a black square
+                        ax.axis('off')
+                        cax = ax.inset_axes([0.42, 0.08, 0.13, 0.84])
+                        cb = fig.colorbar(plt.cm.ScalarMappable(cmap='inferno', norm=plt.Normalize(0, EMAX)), cax=cax)
+                        cb.set_ticks([0, EMAX // 2, EMAX]); cb.ax.tick_params(labelsize=6, length=2, width=0.5)
+                        cb.outline.set_linewidth(0.4)
+                        ax.text(0.33, 0.5, 'grey levels', rotation=90, transform=ax.transAxes, ha='center', va='center', fontsize=6)
+                        continue
+                    ax.imshow(errs[name], cmap='inferno', vmin=0, vmax=EMAX, interpolation='nearest')
+                    badge(ax, f'{errs[name].mean():.1f}', loc='br')
+                else:
+                    ax.imshow(slices[name], interpolation='nearest', aspect='auto')
+                if c == 0 and not (row == 'err'):
+                    badge(ax, label[row] if not (row == 'crop' and len(clips) > 1) else f'scene {clip} ({tag})', loc='tl')
+                elif c == 1 and row == 'err':
+                    badge(ax, label['err'], loc='tl')
+            if ci == 0:
+                axs[0, c].set_title(name, fontsize=7.5)
+    fig.subplots_adjust(left=0.003, right=0.997, top=1 - 0.17 / h, bottom=0.004, wspace=0.03, hspace=0.04)
+    save(fig, out, title, dpi=250)
 
 
 def main():
     v6, out = sys.argv[1], Path(sys.argv[2])
-    figure(v6, [('120', 'typical')], out, 'fig_qualitative_typical')
-    figure(v6, [('192', 'best'), ('096', 'worst')], out, 'fig_qualitative_best_worst')
+    figure(v6, [('192', 'best')], out, 'fig_qualitative_main', xt=False)
+    figure(v6, [('120', 'typical'), ('096', 'worst')], out, 'fig_qualitative_more')
     print('ok')
 
 

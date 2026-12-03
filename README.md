@@ -135,10 +135,11 @@ chosen with knowledge of *g* and *b* (dashed) or from the observations only (dot
 **Independent evaluation** (20 scenes, hard degradation). LPIPS, PSNR and the ground-truth temporal error against the warp error
 under RAFT flow, for *a* ∈ {0.2, …, 0.9}; the star is no propagation.
 
-<p align="center"><img src="texflux/figures/fig_qualitative_typical.png" width="100%"></p>
+<p align="center"><img src="texflux/figures/fig_qualitative_main.png" width="100%"></p>
 
-**Typical scene** (hard, *a* = 0.8): crop, high band and an *x*–*t* slice. Bilinear smooths the generator's high band away; BFECC
-and Lanczos keep more of it; none recovers the ground-truth texture.
+**Sharper transports keep more of the generator's texture, and that texture is not the truth's** (scene 192, hard, *a* = 0.8): crop,
+high band, and the absolute error of the high band against the ground truth (mean in grey levels in the corner). Scenes 120 and 096:
+[`fig_qualitative_more.png`](texflux/figures/fig_qualitative_more.png).
 
 ### What we do **not** claim
 
@@ -209,7 +210,7 @@ torchvision RAFT weights for the independent evaluation).
 | Main validation, val6 | `extract_val6.py train_sharp.zip VAL6` → `bash run_val6.sh VAL6 RESULTS` → `python texflux/preregistration/val_verdict6.py RESULTS` |
 | Independent evaluation | `python texflux/experiments/compare/indep_eval.py ...` → `indep_analyse.py` |
 | γ and persistence π on real video | `python texflux/experiments/compare/beta_real.py VAL6 OUT.json` (CPU) → `python texflux/tools/beta_table.py OUT.json TABLE.tex` |
-| Teaser, overview and transport figures | `python texflux/tools/make_teaser.py VAL6 FIG_DIR`, `make_pipeline.py VAL6 FIG_DIR`, `make_transport_demo.py website/public/media/patch_120.png FIG_DIR` |
+| Teaser, overview (TikZ) and transport figures | `python texflux/tools/make_teaser.py VAL6 FIG_DIR`, `make_pipeline.py VAL6 FIG_DIR` (compiles `figures/src/fig_pipeline.tex`), `make_transport_demo.py website/public/media/patch_120.png FIG_DIR`; all plots share `texflux/tools/paperstyle.py` |
 | Statistics (sign tests, Holm, effect sizes) | `python texflux/experiments/stats/hypothesis_stats.py texflux/results OUT.json` |
 
 Details and arguments: [`texflux/README.md`](texflux/README.md).

@@ -7,12 +7,11 @@ import sys
 from pathlib import Path
 
 import cv2
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
+import numpy as np
 
 R = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(R / 'tools'))
+from paperstyle import COL, badge, clean_image_axes, plt, save  # noqa: E402,F401
 sys.path.insert(0, str(R / 'eptp'))
 try:  # eptp imports the shared pipeline modules, one of which imports skimage metrics that this figure does not use
     import skimage.metrics  # noqa: F401
@@ -56,20 +55,20 @@ def main():
         g = cv2.cvtColor(np.ascontiguousarray(img[..., ::-1]), cv2.COLOR_BGR2GRAY).astype(np.float32)
         return np.clip(0.5 + 4 * (g - cv2.GaussianBlur(g, (0, 0), 1.5)) / 255, 0, 1)
 
-    fig, axs = plt.subplots(3, 3, figsize=(3.3, 3.25), gridspec_kw={'height_ratios': [96, 96, 50]})
+    cell = (COL - 0.02) / 3
+    h = cell * (2 + 50 / 96) + 0.17
+    fig, axs = plt.subplots(3, 3, figsize=(COL, h), gridspec_kw={'height_ratios': [96, 96, 50]})
     for c, name in enumerate(COLS):
         axs[0, c].imshow(crops[name], interpolation='nearest')
         axs[1, c].imshow(hp(crops[name]), cmap='gray', vmin=0, vmax=1, interpolation='nearest')
         axs[2, c].imshow(slices[name], interpolation='nearest', aspect='auto')
-        axs[0, c].set_title(name, fontsize=6.5)
+        axs[0, c].set_title(name, fontsize=7.5)
         for ax in axs[:, c]:
-            ax.set_xticks([]); ax.set_yticks([])
-            for sp in ax.spines.values():
-                sp.set_linewidth(0.4); sp.set_color('#888888')
-    for r, lab in enumerate(['frame 40', 'high band ×4', 'x–t slice']):
-        axs[r, 0].set_ylabel(lab, fontsize=6.5)
-    fig.subplots_adjust(left=0.07, right=0.995, top=0.94, bottom=0.01, wspace=0.04, hspace=0.06)
-    fig.savefig(out / 'fig_teaser.pdf', dpi=300); fig.savefig(out / 'fig_teaser.png', dpi=200); plt.close(fig)
+            clean_image_axes(ax)
+    for r, lab in enumerate([f'frame {F}', 'high band ×4', 'x–t slice']):
+        badge(axs[r, 0], lab, fs=6)
+    fig.subplots_adjust(left=0.003, right=0.997, top=1 - 0.16 / h, bottom=0.004, wspace=0.03, hspace=0.04)
+    save(fig, out, 'fig_teaser', dpi=300)
     print('ok')
 
 

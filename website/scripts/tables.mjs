@@ -39,7 +39,7 @@ export function val6Table() {
   train scenes never used for training): limited BFECC vs bilinear at equal warp error. Scenes: number with the predicted sign
   (threshold ≥ 37/60 per cell); Holm <i>p</i>: exact one-sided sign test, Holm-corrected over the 13 cells; mean: paired difference
   with bootstrap interval; <i>d<sub>z</sub></i>: mean over the standard deviation of the paired differences. H2 and H3 are predicted
-  <em>costs</em>; corr<sub>HF</sub> is the correlation with the ground-truth high band. Paper Table 4.
+  <em>costs</em>; corr<sub>HF</sub> is the correlation with the ground-truth high band. Paper Table 2.
   <span class="source">source: texflux/results/stats/hypothesis_stats.json (round6) · verdict: texflux/results/val6/val6_verdict.json</span></caption>
   </table></div>`;
 }
@@ -68,7 +68,7 @@ export function indepTable() {
   truth; in brackets the number of scenes (of ${R.B.lpips.n}) where the transport is better. First five columns: our pipeline; last
   three: official Real-ESRGAN. Green = better than bilinear on that metric, red = worse. PSNR in dB, E<sub>temp</sub> in grey levels
   (0–255), corr<sub>HF</sub>: correlation with the ground-truth high band.
-  <span class="source">source: texflux/results/indep/analysis.json (warp_raft frontiers) · paper Table 5</span></caption>
+  <span class="source">source: texflux/results/indep/analysis.json (warp_raft frontiers) · paper Table 4 (appendix)</span></caption>
   </table></div>`;
 }
 
@@ -93,14 +93,14 @@ export function betaTable() {
   relative to the truth's. π: frame-to-frame correlation of the part unrelated to the truth, warped along DIS flow on the ground truth,
   relative to that of the true texture. Our pipeline already contains a recursive filter (a = 0.5) in its fusion
   step, so its rows show texture after one filter; it differs from the other two in generator and input.
-  <span class="source">source: texflux/results/indep/beta_real.json · texflux/experiments/compare/beta_real.py · paper Table 2</span></caption>
+  <span class="source">source: texflux/results/indep/beta_real.json · texflux/experiments/compare/beta_real.py · paper Table 1</span></caption>
   </table></div>`;
 }
 
-const ITEMS = ['Lemma 1', 'Proposition 1', 'Proposition 2', 'Proposition 3', 'Eqs. (16)–(18)', 'Proposition 4', 'Theorem 1',
+const ITEMS = ['Lemma 1', 'Proposition 1', 'Proposition 2', 'Proposition 3', 'Eqs. (10)–(12)', 'Proposition 4', 'Theorem 1',
   'Eq. (2) (γ estimator)', 'Proposition B.1', 'Proposition B.2', 'Discussion (stability)'];
 const ITEM_NAME = { 'Lemma 1': 'two-tap transports', 'Proposition 1': 'moments and consistency', 'Proposition 2': 'recursive and joint response',
-  'Proposition 3': 'incoherent averaging, correlated texture', 'Eqs. (16)–(18)': 'error to the truth, temporal error',
+  'Proposition 3': 'incoherent averaging, correlated texture', 'Eqs. (10)–(12)': 'error to the truth, temporal error',
   'Proposition 4': 'local benefit criterion', 'Theorem 1': 'indistinguishable scenes (noiseless and noisy)',
   'Eq. (2) (γ estimator)': 'per-band regression recovers γ', 'Proposition B.1': 'BFECC (appendix)', 'Proposition B.2': 'upsampled-grid warp, OGWM (appendix)',
   'Discussion (stability)': 'range bound, norm bound, contraction for a < ½' };

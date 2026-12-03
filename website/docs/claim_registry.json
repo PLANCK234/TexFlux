@@ -170,7 +170,7 @@
    "id": "e7b-keys-defect",
    "site": "0.048",
    "page": "lab.html",
-   "paper": "up to 0.048",
+   "paper": "reaches 0.048",
    "data": {
     "file": "texflux/results/theory/moments.json",
     "path": "moments.keys(-0.75).max_first_moment_defect"
@@ -186,7 +186,7 @@
    "id": "e7b-lanczos-defect",
    "site": "0.015",
    "page": "proofs.html",
-   "paper": "up to 0.015",
+   "paper": "and 0.015",
    "data": {
     "file": "texflux/results/theory/moments.json",
     "path": "moments.lanczos4.max_first_moment_defect"

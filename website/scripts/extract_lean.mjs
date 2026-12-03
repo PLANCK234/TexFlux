@@ -30,7 +30,7 @@ const ITEM = [
   [/^(bfecc_multiplier|one_sub_f|one_add_f|f_|neg_one_le_f|abs_f_|norm_bfecc|arg_bfecc|backward_response_conj|f$)/, 'Proposition B.1'],
   [/^(up_block|ogwm|lamC|lamT|upNearest|sampleLin)/, 'Proposition B.2'],
   [/^(iid_|ar1_|re_one_add_div|correlated_variance|restore_energy_flicker|energy_split|fusion_energy)/, 'Proposition 3'],
-  [/^(temporal_error_static_part|temporal_difference_energy|geometric_cross_sum)$/, 'Eqs. (16)–(18)'],
+  [/^(temporal_error_static_part|temporal_difference_energy|geometric_cross_sum)$/, 'Eqs. (10)–(12)'],
   [/^(mse_split|exact_transport_never_hurts|benefitF|small_weight_|harm_needs_weak_texture|harm_requires_weak_texture|harm_requires_partial_texture|bracket_eq_re_inner|bracket_gamma|gamma_bracket_eq|keptAtt|local_is_not_global)/, 'Proposition 4'],
   [/^(beta_estimator|gamma_estimator)$/, 'Eq. (2) (γ estimator)'],
   [/^(minimax_lower_bound|controller_lower_bound|nullspace_indistinguishable|two_point_pointwise|noisy_two_point|noisy_two_point_identical)$/, 'Theorem 1'],
